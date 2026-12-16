@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>読書クエスト | 読書活性化アプリ</title>
-  <meta name="description" content="ポモドーロとゲーミフィケーションで読書を続けるPWA">
+  <title>読書クエスト | 読書記録</title>
+  <meta name="description" content="何日に何の本を何ページ読んだかを記録するシンプルな読書アプリ">
   <meta name="theme-color" content="#1a1f2e">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書クエスト">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <main class="wrap">
@@ -23,19 +23,16 @@
       </div>
       <div class="player-card">
         <div class="player-top">
-          <span id="levelLabel" class="level">Lv.1 読書見習い</span>
-          <span id="coinLabel" class="coins">🪙 0</span>
-          <span id="streakLabel" class="streak">🔥 0日</span>
+          <span id="streakLabel" class="streak">🔥 0日連続</span>
+          <span id="todaySummary">今日 0ページ</span>
         </div>
-        <div class="xpbar"><div id="xpFill" class="xpfill"></div></div>
-        <div id="xpText" class="xp-text">XP 0 / 100</div>
       </div>
     </header>
 
     <nav class="tabs" aria-label="メニュー">
       <button type="button" data-tab="today" class="active">📖 読む</button>
       <button type="button" data-tab="shelf">📚 本棚</button>
-      <button type="button" data-tab="records">📊 記録</button>
+      <button type="button" data-tab="records">📅 記録</button>
     </nav>
 
     <section id="today" class="grid" data-panel="today">
@@ -67,28 +64,19 @@
           <button id="timerReset" type="button">リセット</button>
           <button id="timerSkip" type="button">終了して記録</button>
         </div>
-        <p class="note">集中が終わると、ページ数と「今日の1行」を記録して経験値がもらえます。</p>
+        <p class="note">終わったら「何ページ読んだか」だけ記録します。</p>
       </div>
 
       <div class="panel">
-        <h2>今日の進み具合</h2>
-        <div class="goal-row">
-          <div>
-            <div class="goal-num"><span id="todayMinutes">0</span> / <span id="goalMinutesLabel">25</span>分</div>
-            <div class="bar"><div id="goalMinutesFill" class="bar-fill"></div></div>
-          </div>
-          <div>
-            <div class="goal-num"><span id="todayPages">0</span> / <span id="goalPagesLabel">10</span>ページ</div>
-            <div class="bar"><div id="goalPagesFill" class="bar-fill pages"></div></div>
-          </div>
-        </div>
-        <details class="goal-details"><summary>目標を変更</summary>
-        <div class="goal-settings">
-          <label>目標（分）<input id="goalMinutesInput" type="number" min="1" max="600" value="25"></label>
-          <label>目標（ページ）<input id="goalPagesInput" type="number" min="1" max="1000" value="10"></label>
-          <button id="goalSave" type="button">保存</button>
-        </div></details>
-
+        <h2>今日の記録</h2>
+        <ul id="todayList" class="simple-list"></ul>
+        <h2>手動で記録</h2>
+        <form id="manualForm" class="manual-form">
+          <label>日付<input id="manualDate" type="date" required></label>
+          <label>ページ<input id="manualPages" type="number" min="1" value="10" required></label>
+          <label class="wide">本<select id="manualBookSelect"></select></label>
+          <button class="primary" type="submit">記録する</button>
+        </form>
       </div>
     </section>
 
@@ -98,7 +86,6 @@
         <div class="filters" role="group" aria-label="本棚フィルター">
           <button type="button" data-filter="all" class="active">すべて</button>
           <button type="button" data-filter="reading">読んでいる</button>
-          <button type="button" data-filter="want">積読</button>
           <button type="button" data-filter="finished">読了</button>
           <button type="button" data-filter="favorite">★ お気に入り</button>
         </div>
@@ -109,7 +96,6 @@
         <input id="bookTotalPages" type="number" min="1" placeholder="総ページ数">
         <select id="bookStatus">
           <option value="reading">読んでいる</option>
-          <option value="want">積読</option>
           <option value="finished">読了</option>
         </select>
         <button class="primary" type="submit">本を追加</button>
@@ -117,7 +103,7 @@
       <div id="bookList" class="book-list"></div>
     </section>
 
-    <section id="records" class="grid" data-panel="records" hidden>
+    <section id="records" data-panel="records" hidden>
       <div class="panel">
         <h2>読了の記録</h2>
         <div class="stat-cards">
@@ -130,44 +116,25 @@
         <ul id="finishedMonthList" class="simple-list"></ul>
         <h3>今年読了した本</h3>
         <ul id="finishedYearList" class="simple-list"></ul>
-
-        <h2>デイリークエスト</h2>
-        <ul id="dailyQuests" class="quest-list"></ul>
-
-        <h2>過去の1行</h2>
-        <p id="pastMemo" class="past-memo">まだメモがありません。読んだら1行残してみましょう。</p>
-        <button id="pastMemoBtn" type="button">別の1行を表示</button>
       </div>
 
       <div class="panel">
-        <h2>読書カレンダー</h2>
-        <div id="heatmap" class="heatmap" aria-label="最近12週間の読書記録"></div>
-        <p class="note">色が濃いほど、その日に長く読んでいます。</p>
-        <h2>読書の旅</h2>
-        <p id="journeyText" class="journey">累計0ページ</p>
-        <div class="bar"><div id="journeyFill" class="bar-fill journey-fill"></div></div>
-        <h2>バッジ</h2>
-        <div id="badgeList" class="badge-list"></div>
-      </div>
-    </section>
-
-    <section id="quests" class="grid" data-panel="records" hidden>
-      <div class="panel">
-        <h2>ウィークリークエスト</h2>
-        <ul id="weeklyQuests" class="quest-list"></ul>
-        <h2>手動で記録</h2>
-        <form id="manualForm" class="manual-form">
-          <label>分数<input id="manualMinutes" type="number" min="1" value="25" required></label>
-          <label>ページ<input id="manualPages" type="number" min="0" value="10"></label>
-          <label>本<select id="manualBookSelect"></select></label>
-          <label class="wide">今日の1行<input id="manualMemo" type="text" placeholder="心に残った一文や感想"></label>
-          <button class="primary" type="submit">記録して経験値を得る</button>
-        </form>
+        <div class="section-head">
+          <h2>読書カレンダー</h2>
+          <div class="cal-nav">
+            <button id="calPrev" type="button">← 前月</button>
+            <span id="calTitle" class="cal-title"></span>
+            <button id="calNext" type="button">翌月 →</button>
+          </div>
+        </div>
+        <div class="cal-weekdays"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+        <div id="calendar" class="calendar"></div>
+        <p class="note">日付を押すと、その日に読んだ本とページ数、読了した本が表示されます。</p>
+        <h3 id="dayDetailTitle">日付を選んでください</h3>
+        <ul id="dayDetail" class="simple-list"></ul>
       </div>
 
       <div class="panel">
-        <h2>コインショップ</h2>
-        <div id="shopList" class="shop-list"></div>
         <h2>データ</h2>
         <p class="note">データはこの端末に自動保存されます。MacとiPhoneの間で移すときはエクスポート／インポートを使ってください。</p>
         <div class="data-actions">
@@ -177,7 +144,7 @@
       </div>
     </section>
 
-    <footer class="footer">読書クエスト — Mac / iPhone対応PWA。iPhoneでは共有メニューから「ホーム画面に追加」してください。</footer>
+    <footer class="footer">読書クエスト — Mac / iPhone対応。iPhoneでは共有メニューから「ホーム画面に追加」してください。</footer>
   </main>
 
   <div id="sessionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sessionTitle">
@@ -187,7 +154,6 @@
       <form id="sessionForm" class="manual-form">
         <label>読んだページ<input id="sessionPages" type="number" min="0" value="10"></label>
         <label>本<select id="sessionBookSelect"></select></label>
-        <label class="wide">今日の1行<input id="sessionMemo" type="text" placeholder="心に残った一文や感想（経験値ボーナス）"></label>
         <div class="modal-actions">
           <button class="primary" type="submit">記録する</button>
           <button id="sessionSkip" type="button">記録しない</button>
@@ -197,7 +163,6 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
