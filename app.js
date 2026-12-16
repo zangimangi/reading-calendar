@@ -390,17 +390,7 @@ function renderSpines() {
     spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} 読了 ${book.finishedAt || "日付不明"}`;
     return spine;
   };
-  if (spineExpanded) {
-    // すべて見る：横25冊ごとに段を追加
-    for (let i = 0; i < shown.length; i += 25) {
-      const row = document.createElement("div");
-      row.className = "spine-shelf spine-row";
-      shown.slice(i, i + 25).forEach((book) => row.appendChild(makeSpine(book)));
-      els.spineShelf.appendChild(row);
-    }
-  } else {
-    shown.forEach((book) => els.spineShelf.appendChild(makeSpine(book)));
-  }
+  shown.forEach((book) => els.spineShelf.appendChild(makeSpine(book)));
 }
 els.spineToggle.addEventListener("click", () => { spineExpanded = !spineExpanded; renderSpines(); });
 

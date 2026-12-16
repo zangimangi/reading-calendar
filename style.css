@@ -365,3 +365,11 @@ button:active{transform:translateY(0) scale(.98)}
   background:linear-gradient(180deg,transparent 92%,rgba(0,0,0,.18));
   overflow-x:auto;
 }
+/* すべて見る：横幅いっぱいまで入れ、スクロール不要な最大数で段を分ける */
+.spine-shelf.spine-expanded{
+  display:flex;flex-wrap:wrap;align-items:flex-end;align-content:flex-start;
+  gap:26px 3px;overflow:visible;border-bottom:none;
+  padding:10px 12px 12px;
+  background:repeating-linear-gradient(to bottom,transparent 0 144px,#5b3a24 144px 154px,transparent 154px 180px);
+}
+.spine-shelf.spine-expanded .spine{height:124px!important;flex:0 0 auto}
