@@ -144,3 +144,7 @@ label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4
   display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 @media(max-width:760px){.cal-book,.cal-finished{font-size:9px;padding:0 4px}}
+.preset-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+.preset-label{font-weight:700;font-size:14px;min-width:64px;text-align:left}
+.custom-min{flex-direction:row;align-items:center;gap:3px}
+.custom-min input{width:64px;padding:6px 8px}

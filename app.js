@@ -23,11 +23,13 @@ const els = {
   sessionBookSelect: $("sessionBookSelect"), sessionSkip: $("sessionSkip"),
   toast: $("toast"),
   presetBtns: [...document.querySelectorAll("[data-focus]")],
+  breakBtns: [...document.querySelectorAll("[data-break]")],
+  focusCustom: $("focusCustom"), breakCustom: $("breakCustom"),
   filterBtns: [...document.querySelectorAll("[data-filter]")],
 };
 
 function defaultState() {
-  return { books: [], sessions: [], focusMinutes: 25, theme: "default" };
+  return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "default" };
 }
 function loadState() {
   try {
@@ -97,7 +99,7 @@ const timer = { mode: "focus", total: state.focusMinutes * 60, left: state.focus
 const fmt = (sec) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 function renderTimer() {
   els.timerText.textContent = fmt(Math.max(0, timer.left));
-  els.timerMode.textContent = timer.mode === "focus" ? "集中" : "休憩";
+  els.timerMode.textContent = timer.mode === "focus" ? "読書" : "休憩";
   const ratio = timer.total ? timer.left / timer.total : 0;
   els.ringFill.style.strokeDashoffset = String(553 * (1 - ratio));
   els.ringFill.style.stroke = timer.mode === "focus" ? "var(--accent)" : "var(--accent-2)";
@@ -132,9 +134,9 @@ function timerDone() {
   if (timer.mode === "focus") {
     openSessionModal(Math.round(timer.total / 60));
     timer.mode = "break";
-    timer.total = timer.left = Math.max(60, Math.round(state.focusMinutes * 60 * 0.2));
+    timer.total = timer.left = (state.breakMinutes || 5) * 60;
   } else {
-    toast("休憩終了。次の集中を始めましょう！");
+    toast("休憩終了。次の読書を始めましょう！");
     timer.mode = "focus";
     timer.total = timer.left = state.focusMinutes * 60;
   }
@@ -163,12 +165,29 @@ els.timerSkip.addEventListener("click", () => {
   timer.mode = "focus"; timer.total = timer.left = state.focusMinutes * 60;
   renderTimer();
 });
-els.presetBtns.forEach((btn) => btn.addEventListener("click", () => {
-  state.focusMinutes = Number(btn.dataset.focus); save();
-  els.presetBtns.forEach((b) => b.classList.toggle("active", b === btn));
-  clearInterval(timer.interval); timer.running = false; timer.mode = "focus";
-  timer.total = timer.left = state.focusMinutes * 60; renderTimer();
-}));
+function setFocusMinutes(minutes) {
+  state.focusMinutes = Math.max(1, Math.min(300, minutes || 25)); save();
+  els.presetBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.focus) === state.focusMinutes));
+els.breakBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.break) === (state.breakMinutes || 5)));
+  if (timer.mode === "focus") {
+    clearInterval(timer.interval); timer.running = false;
+    timer.total = timer.left = state.focusMinutes * 60;
+  }
+  renderTimer();
+}
+function setBreakMinutes(minutes) {
+  state.breakMinutes = Math.max(1, Math.min(120, minutes || 5)); save();
+  els.breakBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.break) === state.breakMinutes));
+  if (timer.mode === "break") {
+    clearInterval(timer.interval); timer.running = false;
+    timer.total = timer.left = state.breakMinutes * 60;
+  }
+  renderTimer();
+}
+els.presetBtns.forEach((btn) => btn.addEventListener("click", () => setFocusMinutes(Number(btn.dataset.focus))));
+els.breakBtns.forEach((btn) => btn.addEventListener("click", () => setBreakMinutes(Number(btn.dataset.break))));
+els.focusCustom.addEventListener("change", () => setFocusMinutes(Number(els.focusCustom.value)));
+els.breakCustom.addEventListener("change", () => setBreakMinutes(Number(els.breakCustom.value)));
 els.sessionForm.addEventListener("submit", (e) => {
   e.preventDefault();
   recordSession({

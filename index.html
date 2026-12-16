@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <main class="wrap">
@@ -38,12 +38,26 @@
     <section id="today" class="grid" data-panel="today">
       <div class="panel timer-panel">
         <h2>ポモドーロ</h2>
-        <div class="presets" role="group" aria-label="集中時間">
-          <button type="button" data-focus="1">1分</button>
-          <button type="button" data-focus="5">5分</button>
-          <button type="button" data-focus="15">15分</button>
-          <button type="button" data-focus="25" class="active">25分</button>
-          <button type="button" data-focus="50">50分</button>
+        <div class="preset-row">
+          <span class="preset-label">📖 読書</span>
+          <div class="presets" role="group" aria-label="読書の時間">
+            <button type="button" data-focus="5">5分</button>
+            <button type="button" data-focus="15">15分</button>
+            <button type="button" data-focus="25" class="active">25分</button>
+            <button type="button" data-focus="50">50分</button>
+          </div>
+          <label class="custom-min"><input id="focusCustom" type="number" min="1" max="300" placeholder="分数">分</label>
+        </div>
+        <div class="preset-row">
+          <span class="preset-label">☕ 休憩</span>
+          <div class="presets" role="group" aria-label="休憩の時間">
+            <button type="button" data-break="1">1分</button>
+            <button type="button" data-break="3">3分</button>
+            <button type="button" data-break="5" class="active">5分</button>
+            <button type="button" data-break="10">10分</button>
+            <button type="button" data-break="15">15分</button>
+          </div>
+          <label class="custom-min"><input id="breakCustom" type="number" min="1" max="120" placeholder="分数">分</label>
         </div>
         <div class="timer-ring">
           <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -51,7 +65,7 @@
             <circle id="ringFill" class="ring-fill" cx="100" cy="100" r="88"></circle>
           </svg>
           <div class="timer-center">
-            <div id="timerMode" class="timer-mode">集中</div>
+            <div id="timerMode" class="timer-mode">読書</div>
             <div id="timerText" class="timer-text">25:00</div>
             <div id="timerBook" class="timer-book">本を選んで開始</div>
           </div>
@@ -163,6 +177,6 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
