@@ -16,6 +16,9 @@ const els = {
   finishedTotal: $("finishedTotal"), favoriteCount: $("favoriteCount"),
   finishedMonthList: $("finishedMonthList"), finishedYearList: $("finishedYearList"),
   calPrev: $("calPrev"), calNext: $("calNext"), calTitle: $("calTitle"),
+  monthlySummaryTitle: $("monthlySummaryTitle"), summaryPages: $("summaryPages"),
+  summaryDays: $("summaryDays"), summaryFinished: $("summaryFinished"),
+  summaryAvg: $("summaryAvg"), summaryTopBook: $("summaryTopBook"),
   calendar: $("calendar"), dayDetailTitle: $("dayDetailTitle"), dayDetail: $("dayDetail"),
   exportBtn: $("exportBtn"), importFile: $("importFile"),
   sessionModal: $("sessionModal"), sessionSummary: $("sessionSummary"),
@@ -387,12 +390,33 @@ function renderDayDetail() {
 }
 els.calPrev.addEventListener("click", () => {
   calMonth -= 1; if (calMonth < 0) { calMonth = 11; calYear -= 1; }
-  renderCalendar();
+  renderCalendar(); renderMonthlySummary();
 });
 els.calNext.addEventListener("click", () => {
   calMonth += 1; if (calMonth > 11) { calMonth = 0; calYear += 1; }
-  renderCalendar();
+  renderCalendar(); renderMonthlySummary();
 });
+function renderMonthlySummary() {
+  const prefix = `${calYear}-${String(calMonth + 1).padStart(2, "0")}`;
+  const monthSessions = state.sessions.filter((s) => s.date.startsWith(prefix));
+  const pages = monthSessions.reduce((a, s) => a + s.pages, 0);
+  const days = new Set(monthSessions.filter((s) => s.pages > 0).map((s) => s.date)).size;
+  const finished = finishedBooks().filter((b) => (b.finishedAt || "").startsWith(prefix));
+  const byBook = {};
+  monthSessions.forEach((s) => {
+    const title = s.bookTitle || "（本未選択）";
+    byBook[title] = (byBook[title] || 0) + s.pages;
+  });
+  const top = Object.entries(byBook).sort((a, b) => b[1] - a[1])[0];
+  els.monthlySummaryTitle.textContent = `${calYear}年${calMonth + 1}月のサマリー`;
+  els.summaryPages.textContent = pages;
+  els.summaryDays.textContent = days;
+  els.summaryFinished.textContent = finished.length;
+  els.summaryAvg.textContent = days ? Math.round(pages / days) : 0;
+  els.summaryTopBook.textContent = top
+    ? `一番読んだ本：『${top[0]}』（${top[1]}ページ）${finished.length ? ` ／ 読了：${finished.map((b) => `『${b.title}』`).join("、")}` : ""}`
+    : "この月の記録はまだありません。";
+}
 
 // ---------- 描画 ----------
 function render() {
@@ -444,6 +468,7 @@ function render() {
   fillBookSelects();
   renderBooks();
   renderCalendar();
+  renderMonthlySummary();
   renderDayDetail();
   renderTimer();
 }

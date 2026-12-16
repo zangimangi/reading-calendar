@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <main class="wrap">
@@ -133,6 +133,17 @@
       </div>
 
       <div class="panel">
+        <h2 id="monthlySummaryTitle">月間サマリー</h2>
+        <div class="stat-cards">
+          <div class="stat-card"><span id="summaryPages">0</span><small>読んだページ</small></div>
+          <div class="stat-card"><span id="summaryDays">0</span><small>読んだ日数</small></div>
+          <div class="stat-card"><span id="summaryFinished">0</span><small>読了した本</small></div>
+          <div class="stat-card"><span id="summaryAvg">0</span><small>1日平均ページ</small></div>
+        </div>
+        <p id="summaryTopBook" class="note"></p>
+      </div>
+
+      <div class="panel">
         <div class="section-head">
           <h2>読書カレンダー</h2>
           <div class="cal-nav">
@@ -177,6 +188,6 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
