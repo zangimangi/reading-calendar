@@ -24,7 +24,7 @@ const els = {
   statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"),
   yearChart: $("yearChart"), statsSummary: $("statsSummary"),
   soundToggle: $("soundToggle"),
-  spineShelf: $("spineShelf"), draftStart: $("draftStart"), draftArea: $("draftArea"), wantList: $("wantList"), draftHistory: $("draftHistory"), nextBookPanel: $("nextBookPanel"), nextBookArea: $("nextBookArea"),
+  spineShelf: $("spineShelf"), spineToggle: $("spineToggle"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), wantList: $("wantList"), draftHistory: $("draftHistory"), nextBookPanel: $("nextBookPanel"), nextBookArea: $("nextBookArea"),
   annualGoalInput: $("annualGoalInput"), annualGoalText: $("annualGoalText"),
   goalRingFill: $("goalRingFill"), goalRingText: $("goalRingText"),
   themeBtns: [...document.querySelectorAll("[data-theme]")],
@@ -332,16 +332,24 @@ function bookColor(title) {
   for (const ch of title) hash = (hash * 31 + ch.codePointAt(0)) % 360;
   return `hsl(${hash} 55% 38%)`;
 }
+let spineExpanded = false;
 function renderSpines() {
   const finished = finishedBooks()
     .slice()
     .sort((a, b) => (a.finishedAt || "").localeCompare(b.finishedAt || ""));
+  const favorites = finished.filter((b) => b.favorite).slice(-30);
+  const shown = spineExpanded ? finished : favorites;
+  els.spineToggle.textContent = spineExpanded ? "お気に入りだけ表示" : `すべて見る（読了${finished.length}冊）`;
+  els.spineToggle.disabled = finished.length === 0;
+  els.spineNote.textContent = spineExpanded
+    ? `読了した本すべて（${finished.length}冊）を表示しています。`
+    : `お気に入りの読了本を最大30冊まで表示しています（現在${favorites.length}冊）。`;
   els.spineShelf.innerHTML = "";
-  if (!finished.length) {
-    els.spineShelf.innerHTML = '<div class="spine-empty">読了した本が、ここに背表紙として並んでいきます。</div>';
+  if (!shown.length) {
+    els.spineShelf.innerHTML = `<div class="spine-empty">${finished.length ? "お気に入りの読了本はまだありません。「すべて見る」で読了した本を表示できます。" : "読了した本が、ここに背表紙として並んでいきます。"}</div>`;
     return;
   }
-  finished.forEach((book) => {
+  shown.forEach((book) => {
     const spine = document.createElement("div");
     spine.className = `spine${book.favorite ? " favorite" : ""}`;
     styleSpine(spine, book);
@@ -350,6 +358,7 @@ function renderSpines() {
     els.spineShelf.appendChild(spine);
   });
 }
+els.spineToggle.addEventListener("click", () => { spineExpanded = !spineExpanded; renderSpines(); });
 
 // ---------- 積読ドラフト（トーナメント方式） ----------
 // 1回戦で全ての本を順々に対決させ、勝った本が次の回戦へ進む。
