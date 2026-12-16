@@ -21,6 +21,10 @@ const els = {
   summaryAvg: $("summaryAvg"), summaryTopBook: $("summaryTopBook"),
   calendar: $("calendar"), dayDetailTitle: $("dayDetailTitle"), dayDetail: $("dayDetail"),
   exportBtn: $("exportBtn"), importFile: $("importFile"),
+  statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"),
+  yearChart: $("yearChart"), statsSummary: $("statsSummary"),
+  soundToggle: $("soundToggle"),
+  themeBtns: [...document.querySelectorAll("[data-theme]")],
   sessionModal: $("sessionModal"), sessionSummary: $("sessionSummary"),
   sessionForm: $("sessionForm"), sessionPages: $("sessionPages"),
   sessionBookSelect: $("sessionBookSelect"), sessionSkip: $("sessionSkip"),
@@ -30,7 +34,7 @@ const els = {
 };
 
 function defaultState() {
-  return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "default" };
+  return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "default", sound: true };
 }
 function loadState() {
   try {
@@ -109,6 +113,7 @@ function renderTimer() {
   els.timerBook.textContent = book ? book.title : "本を選んで開始";
 }
 function beep() {
+  if (state.sound === false) return;
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     [880, 1174].forEach((freq, i) => {
@@ -414,6 +419,46 @@ function renderMonthlySummary() {
     : "この月の記録はまだありません。";
 }
 
+// ---------- 統計 ----------
+let statsYear = new Date().getFullYear();
+function renderStats() {
+  els.statsTitle.textContent = `${statsYear}年`;
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const prefix = `${statsYear}-${String(i + 1).padStart(2, "0")}`;
+    const pages = state.sessions.filter((s) => s.date.startsWith(prefix)).reduce((a, s) => a + s.pages, 0);
+    const finished = finishedBooks().filter((b) => (b.finishedAt || "").startsWith(prefix)).length;
+    return { month: i + 1, pages, finished };
+  });
+  const maxPages = Math.max(1, ...months.map((m) => m.pages));
+  const maxFinished = Math.max(1, ...months.map((m) => m.finished));
+  els.yearChart.innerHTML = "";
+  months.forEach((m) => {
+    const col = document.createElement("div");
+    col.className = "chart-month";
+    col.innerHTML = `
+      <div class="chart-value">${m.pages ? `${m.pages}p` : ""}${m.finished ? `<br>🎉${m.finished}冊` : ""}</div>
+      <div class="chart-bars">
+        <div class="chart-bar pages" style="height:${Math.max(2, (m.pages / maxPages) * 170)}px" title="${m.month}月：${m.pages}ページ"></div>
+        <div class="chart-bar finished" style="height:${Math.max(2, (m.finished / maxFinished) * 170)}px" title="${m.month}月：読了${m.finished}冊"></div>
+      </div>
+      <div class="chart-label">${m.month}月</div>`;
+    els.yearChart.appendChild(col);
+  });
+  const totalPages = months.reduce((a, m) => a + m.pages, 0);
+  const totalFinished = months.reduce((a, m) => a + m.finished, 0);
+  els.statsSummary.textContent = `${statsYear}年は合計 ${totalPages}ページ、${totalFinished}冊読了しました。`;
+}
+els.statsPrev.addEventListener("click", () => { statsYear -= 1; renderStats(); });
+els.statsNext.addEventListener("click", () => { statsYear += 1; renderStats(); });
+
+// ---------- 設定 ----------
+els.themeBtns.forEach((btn) => btn.addEventListener("click", () => {
+  state.theme = btn.dataset.theme; save(); render();
+}));
+els.soundToggle.addEventListener("change", () => {
+  state.sound = els.soundToggle.checked; save();
+});
+
 // ---------- 描画 ----------
 function render() {
   document.body.dataset.theme = state.theme || "default";
@@ -461,8 +506,11 @@ function render() {
   fillList(els.finishedMonthList, monthBooks, "今月読了した本はまだありません");
   fillList(els.finishedYearList, yearBooks, "今年読了した本はまだありません");
 
+  els.themeBtns.forEach((b) => b.classList.toggle("active", b.dataset.theme === (state.theme || "default")));
+  els.soundToggle.checked = state.sound !== false;
   fillBookSelects();
   renderBooks();
+  renderStats();
   renderCalendar();
   renderMonthlySummary();
   renderDayDetail();
