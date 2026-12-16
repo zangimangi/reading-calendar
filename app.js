@@ -805,7 +805,7 @@ function renderStats() {
     const yCum = (v) => padT + plotH - (v / maxCum) * plotH;
     // 年間目標ライン
     svg += `<line x1="${padL}" y1="${yCum(goal)}" x2="${W - padR}" y2="${yCum(goal)}" class="goal-line"/>`;
-    svg += `<text x="${W - padR}" y="${yCum(goal) - 5}" class="chart-value-svg finished-label" text-anchor="end">目標${goal}冊</text>`;
+    svg += `<text x="${padL + 4}" y="${yCum(goal) - 6}" class="chart-value-svg finished-label">目標${goal}冊</text>`;
     // 累計ステップ線
     let d = `M ${cx(0)} ${yCum(months[0].cumFinished)}`;
     for (let i = 1; i < 12; i += 1) {
@@ -816,7 +816,9 @@ function renderStats() {
       if (!m.finished) return;
       const cy = yCum(m.cumFinished);
       svg += `<path d="M ${cx(i)} ${cy - 6} L ${cx(i) + 6} ${cy} L ${cx(i)} ${cy + 6} L ${cx(i) - 6} ${cy} Z" class="marker-finished"/>`;
-      svg += `<text x="${cx(i) + 9}" y="${cy + 4}" class="chart-value-svg finished-label">${m.cumFinished}冊</text>`;
+      const anchor = i >= 10 ? "end" : "middle";
+      const lx = i >= 10 ? cx(i) + 8 : cx(i);
+      svg += `<text x="${lx}" y="${cy - 11}" class="chart-value-svg finished-label" text-anchor="${anchor}">${m.cumFinished}冊</text>`;
     });
   }
   months.forEach((m, i) => {
