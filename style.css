@@ -434,3 +434,17 @@ button:active{transform:translateY(0) scale(.98)}
 .spine.pattern-5{background-image:linear-gradient(180deg,rgba(0,0,0,.18) 0 10px,transparent 10px calc(100% - 10px),rgba(0,0,0,.18) calc(100% - 10px))}
 .spine-shelf{border-bottom:12px solid #c98d5e;background:linear-gradient(180deg,transparent 90%,rgba(201,141,94,.18))}
 .spine-shelf.spine-expanded .spine{height:auto;min-height:116px}
+
+/* 編集ポップアップ＝本の表紙デザイン（v42） */
+.book-edit-card{border:none;border-radius:6px 14px 14px 6px;padding:26px 24px 22px 38px;box-shadow:inset 14px 0 rgba(0,0,0,.22),inset 18px 0 rgba(255,255,255,.35),0 18px 44px rgba(0,0,0,.45);position:relative}
+.book-edit-card::before{content:"";position:absolute;inset:10px 10px 10px 26px;border:1.5px solid currentColor;opacity:.45;border-radius:4px 10px 10px 4px;pointer-events:none}
+.book-edit-card .fav-popup-title{font-size:21px;letter-spacing:.12em;text-align:center}
+.book-edit-card .fav-popup-close{color:inherit;z-index:2}
+.book-edit-form{position:relative;z-index:1;background:rgba(253,246,236,.94);border-radius:10px;padding:14px;color:#4a4038}
+.book-edit-form label{color:#7a6a5c}
+.book-edit-form .sound-toggle{color:#4a4038}
+.book-edit-form input,.book-edit-form select{background:#fffdf8;border:1px solid #e3d5c3;color:#4a4038;border-radius:8px}
+/* 読んでいる本：しおりリボン */
+.spine{position:relative}
+.spine.status-reading::after{content:"";position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:11px;height:38px;background:linear-gradient(180deg,#e5484d,#c92a2e);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:0 2px 4px rgba(0,0,0,.3);z-index:2;pointer-events:none}
+.spine.status-reading{box-shadow:inset -5px 0 rgba(0,0,0,.14),inset 3px 0 rgba(255,255,255,.35),0 0 0 2px rgba(229,72,77,.55)}

@@ -19,7 +19,7 @@ const els = {
   statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"),
   yearChart: $("yearChart"), chartTooltip: $("chartTooltip"), statsSummary: $("statsSummary"), seriesBtns: [...document.querySelectorAll("[data-series]")],
   soundToggle: $("soundToggle"),
-  spineShelf: $("spineShelf"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), draftHistory: $("draftHistory"), bookEditPopup: $("bookEditPopup"), bookEditClose: $("bookEditClose"), bookEditForm: $("bookEditForm"), bookEditDelete: $("bookEditDelete"), editTitle: $("editTitle"), editAuthor: $("editAuthor"), editStatus: $("editStatus"), editCurrentPage: $("editCurrentPage"), editTotalPages: $("editTotalPages"), editFinishedAt: $("editFinishedAt"), editFavorite: $("editFavorite"), editFinishedUnknown: $("editFinishedUnknown"),
+  spineShelf: $("spineShelf"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), draftHistory: $("draftHistory"), bookEditPopup: $("bookEditPopup"), bookEditCard: document.querySelector(".book-edit-card"), bookEditClose: $("bookEditClose"), bookEditForm: $("bookEditForm"), bookEditDelete: $("bookEditDelete"), editTitle: $("editTitle"), editAuthor: $("editAuthor"), editStatus: $("editStatus"), editCurrentPage: $("editCurrentPage"), editTotalPages: $("editTotalPages"), editFinishedAt: $("editFinishedAt"), editFavorite: $("editFavorite"), editFinishedUnknown: $("editFinishedUnknown"),
   annualGoalInput: $("annualGoalInput"), annualGoalYearLabel: $("annualGoalYearLabel"), annualGoalText: $("annualGoalText"),
   goalRingFill: $("goalRingFill"), goalRingText: $("goalRingText"),
   themeBtns: [...document.querySelectorAll("[data-theme]")],
@@ -347,6 +347,12 @@ function openBookEdit(book) {
   els.editFinishedAt.value = book.finishedAt || "";
   els.editFavorite.checked = !!book.favorite;
   els.editFinishedUnknown.checked = !!book.finishedUnknown;
+  // ポップアップを本の表紙のようなデザインにする（背表紙と同じ色・模様）
+  const hash = spineHash(book.title);
+  const color = SPINE_PALETTE[hash % SPINE_PALETTE.length];
+  els.bookEditCard.className = `fav-popup-card book-edit-card pattern-${hash % 6}`;
+  els.bookEditCard.style.backgroundColor = color.bg;
+  els.bookEditCard.style.color = color.fg;
   els.bookEditPopup.classList.remove("hidden");
 }
 function closeBookEdit() {
