@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=45">
+  <link rel="stylesheet" href="style.css?v=46">
 </head>
 <body>
   <main class="wrap">
@@ -142,17 +142,7 @@
         <button id="draftStart" type="button">ドラフト開始</button>
       </div>
       <div id="draftArea" class="draft-area hidden"></div>
-        <div class="draft-head">
-          <h3>ドラフト結果</h3>
-          <label class="sort-label">並び替え
-            <select id="draftHistorySort">
-              <option value="date-desc">新しい順</option>
-              <option value="date-asc">古い順</option>
-              <option value="title">タイトル順</option>
-              <option value="participants-desc">参加冊数が多い順</option>
-            </select>
-          </label>
-        </div>
+        <h3>ドラフト結果（最新10件）</h3>
         <ul id="draftHistory" class="simple-list"></ul>
       </div>
     </section>
@@ -305,6 +295,6 @@
       </form>
     </div>
   </div>
-  <script src="app.js?v=45"></script>
+  <script src="app.js?v=46"></script>
 </body>
 </html>

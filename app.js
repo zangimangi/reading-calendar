@@ -11,7 +11,7 @@ const els = {
   manualForm: $("manualForm"), manualFinish: $("manualFinish"), favPopup: $("favPopup"), favPopupClose: $("favPopupClose"), favPopupStar: $("favPopupStar"), favPopupBook: $("favPopupBook"), manualDate: $("manualDate"), manualPages: $("manualPages"),
   manualBookSelect: $("manualBookSelect"),
   bookForm: $("bookForm"), bookTitle: $("bookTitle"), bookAuthor: $("bookAuthor"),
-  bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookFinishedUnknown: $("bookFinishedUnknown"), filterCount: $("filterCount"), spineSort: $("spineSort"), draftHistorySort: $("draftHistorySort"),
+  bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookFinishedUnknown: $("bookFinishedUnknown"), filterCount: $("filterCount"), spineSort: $("spineSort"),
   finishedTotal: $("finishedTotal"), favoriteCount: $("favoriteCount"), totalPages: $("totalPages"), totalMinutes: $("totalMinutes"),
   calPrev: $("calPrev"), calNext: $("calNext"), calTitle: $("calTitle"),
   calendar: $("calendar"), dayDetailTitle: $("dayDetailTitle"), dayDetail: $("dayDetail"),
@@ -333,7 +333,6 @@ function renderBooks() {
   renderSpines();
 }
 els.spineSort.addEventListener("change", () => { state.spineSort = els.spineSort.value; save(); renderSpines(); });
-els.draftHistorySort.addEventListener("change", () => { state.draftHistorySort = els.draftHistorySort.value; save(); renderDraftHistory(); });
 
 // 背表紙クリックで開く編集ポップアップ（更新・修正・削除）
 let editingBookId = null;
@@ -635,11 +634,7 @@ function renderDraft() {
 }
 function renderDraftHistory() {
   els.draftHistory.innerHTML = "";
-  const history = (state.draftHistory || []).slice();
-  const mode = state.draftHistorySort || "date-desc";
-  if (mode === "date-asc") history.reverse();
-  else if (mode === "title") history.sort((a, b) => String(a.title).localeCompare(String(b.title), "ja"));
-  else if (mode === "participants-desc") history.sort((a, b) => (b.participants || 0) - (a.participants || 0));
+  const history = (state.draftHistory || []).slice(0, 10);
   if (!history.length) {
     els.draftHistory.innerHTML = "<li>まだドラフト結果がありません</li>";
     return;
@@ -949,7 +944,6 @@ tabBtns.forEach((btn) => btn.addEventListener("click", () => {
 }));
 
 els.spineSort.value = state.spineSort || "added-desc";
-els.draftHistorySort.value = state.draftHistorySort || "date-desc";
 els.manualDate.value = todayKey();
 els.focusCustom.value = state.focusMinutes;
 els.breakCustom.value = state.breakMinutes || 5;
