@@ -37,7 +37,7 @@ const els = {
 };
 
 function defaultState() {
-  return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "default", sound: true, annualGoal: 12 };
+  return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "dark", sound: true, annualGoal: 12 };
 }
 function loadState() {
   try {
@@ -577,7 +577,7 @@ els.soundToggle.addEventListener("change", () => {
 
 // ---------- 描画 ----------
 function render() {
-  document.body.dataset.theme = state.theme || "default";
+  document.body.dataset.theme = state.theme === "light" ? "light" : "dark";
   els.streakLabel.textContent = `🔥 ${streak()}日連続`;
   els.todaySummary.textContent = `今日 ${pagesOn(todayKey())}ページ`;
 
@@ -622,7 +622,7 @@ function render() {
   fillList(els.finishedMonthList, monthBooks, "今月読了した本はまだありません");
   fillList(els.finishedYearList, yearBooks, "今年読了した本はまだありません");
 
-  els.themeBtns.forEach((b) => b.classList.toggle("active", b.dataset.theme === (state.theme || "default")));
+  els.themeBtns.forEach((b) => b.classList.toggle("active", b.dataset.theme === (state.theme === "light" ? "light" : "dark")));
   els.soundToggle.checked = state.sound !== false;
   fillBookSelects();
   renderBooks();

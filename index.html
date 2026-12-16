@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <main class="wrap">
@@ -197,10 +197,8 @@
       <div class="panel">
         <h2>テーマ</h2>
         <div class="filters" id="themeBtns">
-          <button type="button" data-theme="default">デフォルト</button>
-          <button type="button" data-theme="forest">🌲 森の書斎</button>
-          <button type="button" data-theme="sakura">🌸 桜の読書会</button>
-          <button type="button" data-theme="library">🕯️ 夜の図書館</button>
+          <button type="button" data-theme="dark">🌙 ダーク</button>
+          <button type="button" data-theme="light">☀️ ライト</button>
         </div>
         <h2>タイマー終了音</h2>
         <label class="sound-toggle"><input id="soundToggle" type="checkbox" checked> 終了音とバイブを有効にする</label>
@@ -235,6 +233,6 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
