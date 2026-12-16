@@ -513,7 +513,7 @@ function renderDraft() {
     els.draftArea.querySelector("#draftClose").addEventListener("click", () => {
       draft = null; els.draftArea.classList.add("hidden"); render();
     });
-    renderDraftHistory();
+    render();
     return;
   }
   // 回戦終了 → 次の回戦へ
