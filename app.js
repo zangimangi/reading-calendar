@@ -408,21 +408,35 @@ function fillBookSelects() {
 
 
 // 背表紙の見た目：長いタイトルは幅を広げて複数列で全部見えるようにする
+const SPINE_PALETTE = [
+  { bg: "#f2a7bb", fg: "#5b2333" }, // ピンク
+  { bg: "#f6c945", fg: "#5c4303" }, // イエロー
+  { bg: "#c3c8ec", fg: "#333a6b" }, // ラベンダー
+  { bg: "#8a8b4a", fg: "#f7f3df" }, // オリーブ
+  { bg: "#ef7d54", fg: "#fff4ec" }, // オレンジ
+  { bg: "#22302e", fg: "#f3e9c8" }, // ダークグリーン
+  { bg: "#f4b8a0", fg: "#6e3423" }, // ピーチ
+  { bg: "#fdf6ec", fg: "#4a4038" }, // クリーム
+];
+function spineHash(title) {
+  let hash = 0;
+  for (const ch of title) hash = (hash * 31 + ch.codePointAt(0)) % 9973;
+  return hash;
+}
 function styleSpine(el, book) {
   const len = book.title.length;
+  const hash = spineHash(book.title);
   const cols = Math.max(1, Math.ceil(len / 14));
-  el.style.width = `${Math.min(118, 30 + (cols - 1) * 24)}px`;
-  el.style.height = `${118 + (len % 3) * 6}px`;
+  el.style.width = `${Math.min(118, 32 + (cols - 1) * 24 + (hash % 3) * 3)}px`;
+  el.style.height = `${116 + (hash % 5) * 7}px`;
   el.style.fontSize = `${len > 28 ? 9.5 : len > 16 ? 10.5 : 12}px`;
-  el.style.background = bookColor(book.title);
+  const color = SPINE_PALETTE[hash % SPINE_PALETTE.length];
+  el.style.backgroundColor = color.bg;
+  el.style.color = color.fg;
+  el.classList.add(`pattern-${hash % 6}`);
 }
 
 // ---------- 本棚ビジュアル（背表紙・全冊表示） ----------
-function bookColor(title) {
-  let hash = 0;
-  for (const ch of title) hash = (hash * 31 + ch.codePointAt(0)) % 360;
-  return `hsl(${hash} 55% 38%)`;
-}
 const statusLabelOf = (book) => ({ reading: "読んでいる", want: "積読", finished: "読了" }[book.status] || "");
 function renderSpines() {
   const shown = shelfFilter === "draft" ? draftOrder(filteredBooks()) : sortBooks(filteredBooks(), state.spineSort || "added-desc");

@@ -420,3 +420,17 @@ button:active{transform:translateY(0) scale(.98)}
 .chart-guide.hidden{display:none}
 .chart-tooltip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:12px;line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:5;white-space:nowrap}
 .chart-tooltip.hidden{display:none}
+
+/* POPでかわいい背表紙（v41） */
+.spine{border-radius:6px 6px 3px 3px;box-shadow:inset -5px 0 rgba(0,0,0,.14),inset 3px 0 rgba(255,255,255,.35);padding:14px 3px 10px;letter-spacing:.1em}
+.spine:hover{transform:translateY(-10px) rotate(-2deg)}
+.spine.favorite{outline:2px solid var(--gold);outline-offset:-3px}
+.spine.status-want{opacity:.82}
+.spine.pattern-0{background-image:linear-gradient(180deg,rgba(255,255,255,.55) 0 3px,transparent 3px calc(100% - 14px),rgba(255,255,255,.55) calc(100% - 14px) calc(100% - 11px),transparent calc(100% - 11px))}
+.spine.pattern-1{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 2px,transparent 2px 7px)}
+.spine.pattern-2{background-image:radial-gradient(ellipse 42% 34% at 50% 42%,transparent 62%,rgba(255,255,255,.65) 64%,rgba(255,255,255,.65) 68%,transparent 70%)}
+.spine.pattern-3{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 8px),repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 8px);background-size:100% 22px,100% 22px;background-position:top,bottom;background-repeat:no-repeat}
+.spine.pattern-4{background-image:radial-gradient(circle at 50% 18%,rgba(255,255,255,.8) 0 2.5px,transparent 3.5px),radial-gradient(circle at 50% 38%,rgba(255,255,255,.8) 0 2.5px,transparent 3.5px),radial-gradient(circle at 50% 58%,rgba(255,255,255,.8) 0 2.5px,transparent 3.5px),radial-gradient(circle at 50% 78%,rgba(255,255,255,.8) 0 2.5px,transparent 3.5px)}
+.spine.pattern-5{background-image:linear-gradient(180deg,rgba(0,0,0,.18) 0 10px,transparent 10px calc(100% - 10px),rgba(0,0,0,.18) calc(100% - 10px))}
+.spine-shelf{border-bottom:12px solid #c98d5e;background:linear-gradient(180deg,transparent 90%,rgba(201,141,94,.18))}
+.spine-shelf.spine-expanded .spine{height:auto;min-height:116px}
