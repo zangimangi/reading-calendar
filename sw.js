@@ -1,4 +1,4 @@
-const CACHE = "reading-quest-v36";
+const CACHE = "reading-quest-v37";
 const ASSETS = ["./", "index.html", "style.css?v=33", "app.js?v=33", "manifest.webmanifest", "icon.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

@@ -92,6 +92,7 @@
           <button type="button" data-filter="reading">読んでいる</button>
           <button type="button" data-filter="want">積読</button>
           <button type="button" data-filter="finished">読了</button>
+          <button type="button" data-filter="draft">ドラフト順</button>
           <button type="button" data-filter="favorite"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg> お気に入り</button>
         </div>
       </div>
@@ -185,7 +186,7 @@
           <div>
             <h3>年間目標</h3>
             <p id="annualGoalText" class="note"></p>
-            <label class="custom-min">今年の目標
+            <label class="custom-min"><span id="annualGoalYearLabel">今年</span>の目標
               <input id="annualGoalInput" type="number" min="1" max="1000" placeholder="冊数">冊
             </label>
           </div>

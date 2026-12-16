@@ -20,7 +20,7 @@ const els = {
   yearChart: $("yearChart"), monthTable: $("monthTable"), statsSummary: $("statsSummary"), metricBtns: [...document.querySelectorAll("[data-metric]")],
   soundToggle: $("soundToggle"),
   spineShelf: $("spineShelf"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), draftHistory: $("draftHistory"), bookEditPopup: $("bookEditPopup"), bookEditClose: $("bookEditClose"), bookEditForm: $("bookEditForm"), bookEditDelete: $("bookEditDelete"), editTitle: $("editTitle"), editAuthor: $("editAuthor"), editStatus: $("editStatus"), editCurrentPage: $("editCurrentPage"), editTotalPages: $("editTotalPages"), editFinishedAt: $("editFinishedAt"), editFavorite: $("editFavorite"), editFinishedUnknown: $("editFinishedUnknown"),
-  annualGoalInput: $("annualGoalInput"), annualGoalText: $("annualGoalText"),
+  annualGoalInput: $("annualGoalInput"), annualGoalYearLabel: $("annualGoalYearLabel"), annualGoalText: $("annualGoalText"),
   goalRingFill: $("goalRingFill"), goalRingText: $("goalRingText"),
   themeBtns: [...document.querySelectorAll("[data-theme]")],
   sessionModal: $("sessionModal"), sessionSummary: $("sessionSummary"),
@@ -304,14 +304,24 @@ function sortBooks(books, mode) {
   return sorted;
 }
 function filteredBooks() {
+  if (shelfFilter === "draft") return state.books.filter((b) => b.status === "want");
   return state.books.filter((b) =>
     shelfFilter === "all" ? true
     : shelfFilter === "favorite" ? b.favorite
     : b.status === shelfFilter);
 }
+function draftOrder(books) {
+  const wins = state.draftWins || {};
+  const championId = (state.draftHistory || [])[0]?.bookId;
+  return books.slice().sort((a, b) =>
+    (b.id === championId) - (a.id === championId) ||
+    (wins[b.id] || 0) - (wins[a.id] || 0) ||
+    String(a.createdAt || "").localeCompare(String(b.createdAt || "")) ||
+    String(a.title).localeCompare(String(b.title), "ja"));
+}
 function renderBooks() {
   const books = filteredBooks();
-  const filterLabels = { all: "すべて", reading: "読んでいる", want: "積読", finished: "読了", favorite: "★ お気に入り" };
+  const filterLabels = { all: "すべて", reading: "読んでいる", want: "積読", finished: "読了", draft: "ドラフト順（積読）", favorite: "★ お気に入り" };
   els.filterCount.textContent = `${filterLabels[shelfFilter] || shelfFilter}：${books.length}冊`;
   renderSpines();
 }
@@ -408,7 +418,7 @@ function bookColor(title) {
 }
 const statusLabelOf = (book) => ({ reading: "読んでいる", want: "積読", finished: "読了" }[book.status] || "");
 function renderSpines() {
-  const shown = sortBooks(filteredBooks(), state.spineSort || "added-desc");
+  const shown = shelfFilter === "draft" ? draftOrder(filteredBooks()) : sortBooks(filteredBooks(), state.spineSort || "added-desc");
   els.spineShelf.innerHTML = "";
   if (!shown.length) {
     els.spineShelf.innerHTML = `<div class="spine-empty">${state.books.length ? "このフィルターに合う本はありません。" : "本を追加すると、ここに背表紙として並んでいきます。"}</div>`;
@@ -724,19 +734,26 @@ function renderStats() {
     <tr><th>読了</th>${months.map((m) => `<td>${m.finished || ""}</td>`).join("")}<td><strong>${totals.finished}</strong></td></tr>
   </tbody></table>`;
   // 年間目標（表示中の年）
-  const goal = state.annualGoal || 12;
+  state.annualGoals = state.annualGoals || {};
+  if (state.annualGoals[statsYear] == null) {
+    state.annualGoals[statsYear] = statsYear === new Date().getFullYear() ? (state.annualGoal || 12) : 12;
+  }
+  const goal = state.annualGoals[statsYear];
   const goalFinished = totals.finished;
   const pct = Math.min(100, Math.round((goalFinished / goal) * 100));
   els.annualGoalInput.value = goal;
   els.goalRingText.textContent = `${pct}%`;
   els.goalRingFill.style.strokeDashoffset = String(327 * (1 - pct / 100));
+  els.annualGoalYearLabel.textContent = `${statsYear}年`;
   els.annualGoalText.textContent = `${statsYear}年は ${goalFinished} / ${goal}冊読了${goalFinished >= goal ? "。目標達成！" : `（あと${goal - goalFinished}冊）`}`;
   els.statsSummary.textContent = `${statsYear}年は合計 ${totals.pages}ページ、${totals.minutes}分、${totals.finished}冊読了しました。`;
 }
 els.metricBtns.forEach((btn) => btn.addEventListener("click", () => { chartMetric = btn.dataset.metric; renderStats(); }));
 els.statsPrev.addEventListener("click", () => { statsYear -= 1; renderStats(); });
 els.annualGoalInput.addEventListener("change", () => {
-  state.annualGoal = Math.max(1, Math.min(1000, Number(els.annualGoalInput.value || 12)));
+  state.annualGoals = state.annualGoals || {};
+  state.annualGoals[statsYear] = Math.max(1, Math.min(1000, Number(els.annualGoalInput.value || 12)));
+  if (statsYear === new Date().getFullYear()) state.annualGoal = state.annualGoals[statsYear];
   save(); renderStats();
 });
 els.statsNext.addEventListener("click", () => { statsYear += 1; renderStats(); });
