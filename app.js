@@ -30,7 +30,7 @@ const els = {
   themeBtns: [...document.querySelectorAll("[data-theme]")],
   sessionModal: $("sessionModal"), sessionSummary: $("sessionSummary"),
   sessionForm: $("sessionForm"), sessionPages: $("sessionPages"),
-  sessionBookSelect: $("sessionBookSelect"), sessionSkip: $("sessionSkip"),
+  sessionBookSelect: $("sessionBookSelect"), sessionSkip: $("sessionSkip"), sessionFinish: $("sessionFinish"),
   toast: $("toast"),
   focusCustom: $("focusCustom"), breakCustom: $("breakCustom"),
   filterBtns: [...document.querySelectorAll("[data-filter]")],
@@ -243,6 +243,23 @@ els.manualFinish.addEventListener("click", () => {
   if (!book) { toast("本を選んでください"); return; }
   if (book.status === "finished") { toast("この本はすでに読了です"); return; }
   finishBook(book, els.manualDate.value || todayKey());
+  showFavPopup(book);
+});
+
+// タイマー終了ポップアップの読了ボタン（記録してから読了にする）
+els.sessionFinish.addEventListener("click", () => {
+  const book = state.books.find((b) => b.id === els.sessionBookSelect.value);
+  if (!book) { toast("本を選んでください"); return; }
+  const reached = Number(els.sessionPages.value || 0);
+  if (reached > 0) {
+    recordSession({
+      minutes: Number(els.sessionSummary.dataset.minutes || state.focusMinutes),
+      reachedPage: reached,
+      bookId: book.id,
+    });
+  }
+  els.sessionModal.classList.add("hidden");
+  if (book.status !== "finished") finishBook(book, todayKey());
   showFavPopup(book);
 });
 
