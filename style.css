@@ -298,3 +298,35 @@ img,svg{max-width:100%}
 body[data-theme="light"] .tabs button.active{color:var(--accent)}
 .next-book-panel{grid-column:1/-1}
 .next-book-btn{width:100%;text-align:center;border-color:var(--accent)}
+
+/* ===== アイコンと動き ===== */
+.icon{width:1.05em;height:1.05em;vertical-align:-0.18em;flex:0 0 auto}
+.tabs button{display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:transform .25s cubic-bezier(.34,1.56,.64,1),color .2s,background .2s}
+.tabs button:hover{transform:translateY(-2px)}
+.tabs button.active .icon{color:var(--accent)}
+h1 .icon{color:var(--accent)}
+.finished-unknown{grid-column:1/-1;order:99}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+section[data-panel]:not([hidden]){animation:panelIn .35s cubic-bezier(.22,1,.36,1)}
+@keyframes stampIn{0%{opacity:0;transform:rotate(-18deg) scale(1.8)}60%{opacity:1;transform:rotate(-4deg) scale(.94)}100%{transform:rotate(-4deg) scale(1)}}
+h1::after{animation:stampIn .5s .25s cubic-bezier(.34,1.56,.64,1) both}
+button{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s,border-color .2s,box-shadow .2s}
+button:hover{transform:translateY(-1px)}
+button:active{transform:translateY(0) scale(.98)}
+.book-card{transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
+.book-card:hover{transform:translateX(4px);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.spine{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.spine:hover{transform:translateY(-8px) rotate(-1.5deg)}
+.draft-choice{transition:transform .25s cubic-bezier(.34,1.56,.64,1),border-color .2s,box-shadow .25s}
+.draft-choice:hover{transform:translateY(-4px) rotate(-.5deg);border-color:var(--accent);box-shadow:0 10px 24px rgba(0,0,0,.2)}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.chart-bar{transform-origin:bottom;animation:barGrow .6s cubic-bezier(.22,1,.36,1) both}
+.chart-month:nth-child(2n) .chart-bar{animation-delay:.05s}
+.chart-month:nth-child(3n) .chart-bar{animation-delay:.1s}
+.cal-day{transition:transform .2s,border-color .2s}
+.cal-day:hover{transform:scale(1.04);border-color:var(--accent);z-index:1}
+.timer-ring{transition:filter .4s}
+.goal-ring-fill,.ring-fill{transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}

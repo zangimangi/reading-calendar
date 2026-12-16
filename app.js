@@ -86,7 +86,7 @@ function recordSession({ date, minutes, reachedPage, bookId }) {
     book.currentPage = Math.min(book.totalPages || Infinity, Math.max(book.currentPage || 0, reachedPage));
     if (book.totalPages && book.currentPage >= book.totalPages && book.status !== "finished") {
       finishBook(book, date || todayKey(), false);
-      toast(`「${book.title}」読了！🎉`);
+      toast(`「${book.title}」読了！`);
     }
   }
   save(); render();
@@ -98,7 +98,7 @@ function finishBook(book, date, announce = true) {
   book.finishedUnknown = false;
   if (book.totalPages) book.currentPage = book.totalPages;
   save();
-  if (announce) { render(); toast(`「${book.title}」読了！🎉`); }
+  if (announce) { render(); toast(`「${book.title}」読了！`); }
 }
 
 // ---------- ポモドーロ ----------
@@ -366,7 +366,7 @@ function renderDraft() {
       author: champion.author || "", participants: draft.total,
     });
     save();
-    els.draftArea.innerHTML = `<h3>🏆 その回で一番読みたい本</h3><p class="journey"></p>
+    els.draftArea.innerHTML = `<h3>その回で一番読みたい本</h3><p class="journey"></p>
       <button type="button" class="primary" id="draftChampion">この本を読み始める</button>
       <button type="button" id="draftClose">閉じる</button>`;
     els.draftArea.querySelector(".journey").textContent = `『${champion.title}』（${draft.total}冊の中から選出）`;
@@ -375,7 +375,7 @@ function renderDraft() {
       draft = null;
       els.draftArea.classList.add("hidden");
       save(); render();
-      toast(`『${champion.title}』を読み始めます📖`);
+      toast(`『${champion.title}』を読み始めます`);
     });
     els.draftArea.querySelector("#draftClose").addEventListener("click", () => {
       draft = null; els.draftArea.classList.add("hidden"); render();
@@ -417,7 +417,7 @@ function renderDraftHistory() {
   }
   history.forEach((h) => {
     const li = document.createElement("li");
-    li.textContent = `${h.date}：🏆『${h.title}』${h.author ? `（${h.author}）` : ""}（${h.participants}冊の中から選出）`;
+    li.textContent = `${h.date}：『${h.title}』${h.author ? `（${h.author}）` : ""}（${h.participants}冊の中から選出）`;
     els.draftHistory.appendChild(li);
   });
 }
@@ -438,14 +438,14 @@ function renderNextBook() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "draft-choice next-book-btn";
-    btn.textContent = `📖 次に読む本：『${book.title}』`;
+    btn.textContent = `次に読む本：『${book.title}』`;
     const small = document.createElement("small");
     small.textContent = "タップすると「読んでいる」に移行します";
     btn.appendChild(small);
     btn.addEventListener("click", () => {
       book.status = "reading";
       save(); render();
-      toast(`『${book.title}』を読み始めます📖`);
+      toast(`『${book.title}』を読み始めます`);
     });
     els.nextBookArea.appendChild(btn);
   } else if (book && book.status === "reading") {
@@ -454,7 +454,7 @@ function renderNextBook() {
     els.nextBookArea.appendChild(p);
   } else if (book && book.status === "finished") {
     const p = document.createElement("p");
-    p.textContent = "この本は読了済みです🎉";
+    p.textContent = "この本は読了済みです";
     els.nextBookArea.appendChild(p);
   }
 }
@@ -505,7 +505,7 @@ function renderCalendar() {
     finished.forEach((b) => {
       const line = document.createElement("span");
       line.className = "cal-finished";
-      line.textContent = `🎉 ${b.title} 読了`;
+      line.textContent = `${b.title} 読了`;
       line.title = `『${b.title}』をこの日に読了`;
       cell.appendChild(line);
     });
@@ -539,7 +539,7 @@ function renderDayDetail() {
   });
   finished.forEach((b) => {
     const li = document.createElement("li");
-    li.textContent = `🎉 『${b.title}』を読了${b.favorite ? " ★" : ""}`;
+    li.textContent = `『${b.title}』を読了${b.favorite ? " ★" : ""}`;
     els.dayDetail.appendChild(li);
   });
 }
@@ -590,7 +590,7 @@ function renderStats() {
     const col = document.createElement("div");
     col.className = "chart-month";
     col.innerHTML = `
-      <div class="chart-value">${m.pages ? `${m.pages}p` : ""}${m.finished ? `<br>🎉${m.finished}冊` : ""}</div>
+      <div class="chart-value">${m.pages ? `${m.pages}p` : ""}${m.finished ? `<br>${m.finished}冊` : ""}</div>
       <div class="chart-bars">
         <div class="chart-bar pages" style="height:${Math.max(2, (m.pages / maxPages) * 170)}px" title="${m.month}月：${m.pages}ページ"></div>
         <div class="chart-bar finished" style="height:${Math.max(2, (m.finished / maxFinished) * 170)}px" title="${m.month}月：読了${m.finished}冊"></div>
@@ -605,7 +605,7 @@ function renderStats() {
   els.annualGoalInput.value = goal;
   els.goalRingText.textContent = `${pct}%`;
   els.goalRingFill.style.strokeDashoffset = String(327 * (1 - pct / 100));
-  els.annualGoalText.textContent = `${statsYear}年は ${goalFinished} / ${goal}冊読了${goalFinished >= goal ? "。目標達成！🎉" : `（あと${goal - goalFinished}冊）`}`;
+  els.annualGoalText.textContent = `${statsYear}年は ${goalFinished} / ${goal}冊読了${goalFinished >= goal ? "。目標達成！" : `（あと${goal - goalFinished}冊）`}`;
   const totalPages = months.reduce((a, m) => a + m.pages, 0);
   const totalFinished = months.reduce((a, m) => a + m.finished, 0);
   els.statsSummary.textContent = `${statsYear}年は合計 ${totalPages}ページ、${totalFinished}冊読了しました。`;
@@ -628,7 +628,7 @@ els.soundToggle.addEventListener("change", () => {
 // ---------- 描画 ----------
 function render() {
   document.body.dataset.theme = state.theme === "light" ? "light" : "dark";
-  els.streakLabel.textContent = `🔥 ${streak()}日連続`;
+  els.streakLabel.lastChild.textContent = ` ${streak()}日連続`;
   els.todaySummary.textContent = `今日 ${pagesOn(todayKey())}ページ`;
 
   els.todayList.innerHTML = "";
