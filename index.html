@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=27">
+  <link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
   <main class="wrap">
@@ -78,6 +78,7 @@
           <label>何ページまで<input id="manualPages" type="number" min="1" placeholder="例：123" required></label>
           <label class="wide">本<select id="manualBookSelect"></select></label>
           <button class="primary" type="submit">記録する</button>
+          <button id="manualFinish" type="button">読了</button>
         </form>
       </div>
 
@@ -256,6 +257,17 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="app.js?v=27"></script>
+  <script src="app.js?v=28"></script>
+  <div id="favPopup" class="fav-popup hidden" role="dialog" aria-modal="true" aria-label="お気に入りに登録">
+    <div class="fav-popup-card">
+      <button id="favPopupClose" class="fav-popup-close" type="button" aria-label="閉じる">✕</button>
+      <p class="fav-popup-title">読了おめでとうございます</p>
+      <p id="favPopupBook" class="note"></p>
+      <p>お気に入りに登録しますか？</p>
+      <button id="favPopupStar" class="fav-star" type="button" aria-label="お気に入りに登録">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>
+      </button>
+    </div>
+  </div>
 </body>
 </html>

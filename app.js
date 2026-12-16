@@ -8,7 +8,7 @@ const els = {
   ringFill: $("ringFill"), timerBookSelect: $("timerBookSelect"),
   timerStart: $("timerStart"), timerReset: $("timerReset"), timerSkip: $("timerSkip"),
   todayList: $("todayList"),
-  manualForm: $("manualForm"), manualDate: $("manualDate"), manualPages: $("manualPages"),
+  manualForm: $("manualForm"), manualFinish: $("manualFinish"), favPopup: $("favPopup"), favPopupClose: $("favPopupClose"), favPopupStar: $("favPopupStar"), favPopupBook: $("favPopupBook"), manualDate: $("manualDate"), manualPages: $("manualPages"),
   manualBookSelect: $("manualBookSelect"),
   bookForm: $("bookForm"), bookTitle: $("bookTitle"), bookAuthor: $("bookAuthor"),
   bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookFinishedUnknown: $("bookFinishedUnknown"), bookList: $("bookList"), filterCount: $("filterCount"),
@@ -212,6 +212,38 @@ els.manualForm.addEventListener("submit", (e) => {
     reachedPage: Number(els.manualPages.value || 0),
     bookId: els.manualBookSelect.value,
   });
+});
+
+// ---------- 読了ポップアップ（お気に入り登録） ----------
+let favPopupBookId = null;
+function showFavPopup(book) {
+  if (!book || book.favorite) return;
+  favPopupBookId = book.id;
+  els.favPopupBook.textContent = `『${book.title}』`;
+  els.favPopup.classList.remove("hidden");
+}
+function hideFavPopup() {
+  favPopupBookId = null;
+  els.favPopup.classList.add("hidden");
+}
+els.favPopupClose.addEventListener("click", hideFavPopup);
+els.favPopup.addEventListener("click", (e) => { if (e.target === els.favPopup) hideFavPopup(); });
+els.favPopupStar.addEventListener("click", () => {
+  const book = state.books.find((b) => b.id === favPopupBookId);
+  if (book) {
+    book.favorite = true;
+    save(); render();
+    toast(`『${book.title}』をお気に入りに登録しました`);
+  }
+  hideFavPopup();
+});
+// 記録部分の読了ボタン
+els.manualFinish.addEventListener("click", () => {
+  const book = state.books.find((b) => b.id === els.manualBookSelect.value);
+  if (!book) { toast("本を選んでください"); return; }
+  if (book.status === "finished") { toast("この本はすでに読了です"); return; }
+  finishBook(book, els.manualDate.value || todayKey());
+  showFavPopup(book);
 });
 
 // ---------- 本棚 ----------
