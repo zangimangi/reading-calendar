@@ -373,3 +373,4 @@ button:active{transform:translateY(0) scale(.98)}
   background:repeating-linear-gradient(to bottom,transparent 0 144px,#5b3a24 144px 154px,transparent 154px 180px);
 }
 .spine-shelf.spine-expanded .spine{height:124px!important;flex:0 0 auto}
+.spine-shelf.spine-expanded{border-bottom:10px solid #5b3a24;padding-bottom:0}
