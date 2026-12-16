@@ -1,5 +1,5 @@
 "use strict";
-/* 読書クエスト — 何日に何の本を何ページ読んだかを記録するシンプルな読書アプリ */
+/* 読書カレンダー — 何日に何の本を何ページまで読んだかを記録するシンプルな読書アプリ */
 const SAVE_KEY = "reading-quest-v1";
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -64,22 +64,25 @@ function toast(msg) {
 }
 
 // ---------- 記録 ----------
-function recordSession({ date, minutes, pages, bookId }) {
+function recordSession({ date, minutes, reachedPage, bookId }) {
   const book = state.books.find((b) => b.id === bookId);
+  const prevPage = book ? (book.currentPage || 0) : 0;
+  // 「何ページ読んだか」ではなく「何ページまで読んだか」を記録し、読んだ量は差分で出す
+  const pages = Math.max(0, reachedPage - prevPage);
   state.sessions.push({
     id: Date.now() + Math.random(), date: date || todayKey(),
-    minutes: minutes || 0, pages, bookId: bookId || null,
+    minutes: minutes || 0, pages, reachedPage, bookId: bookId || null,
     bookTitle: book ? book.title : "（本未選択）",
   });
-  if (book && pages > 0) {
-    book.currentPage = Math.min(book.totalPages || Infinity, (book.currentPage || 0) + pages);
+  if (book) {
+    book.currentPage = Math.min(book.totalPages || Infinity, Math.max(book.currentPage || 0, reachedPage));
     if (book.totalPages && book.currentPage >= book.totalPages && book.status !== "finished") {
       finishBook(book, date || todayKey(), false);
       toast(`「${book.title}」読了！🎉`);
     }
   }
   save(); render();
-  toast(`${date || todayKey()} に ${pages}ページ記録しました`);
+  toast(`${date || todayKey()} に ${reachedPage}ページまで記録しました（+${pages}ページ）`);
 }
 function finishBook(book, date, announce = true) {
   book.status = "finished";
@@ -116,9 +119,11 @@ function beep() {
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
 }
 function openSessionModal(minutes) {
-  els.sessionSummary.textContent = `${minutes}分読みました。何ページ読みましたか？`;
+  els.sessionSummary.textContent = `${minutes}分読みました。何ページまで読みましたか？`;
   els.sessionSummary.dataset.minutes = String(minutes);
   els.sessionBookSelect.value = els.timerBookSelect.value;
+  const book = state.books.find((b) => b.id === els.sessionBookSelect.value);
+  els.sessionPages.value = book ? (book.currentPage || 0) : "";
   els.sessionModal.classList.remove("hidden");
 }
 function timerDone() {
@@ -168,7 +173,7 @@ els.sessionForm.addEventListener("submit", (e) => {
   e.preventDefault();
   recordSession({
     minutes: Number(els.sessionSummary.dataset.minutes || state.focusMinutes),
-    pages: Number(els.sessionPages.value || 0),
+    reachedPage: Number(els.sessionPages.value || 0),
     bookId: els.sessionBookSelect.value,
   });
   els.sessionModal.classList.add("hidden");
@@ -179,7 +184,7 @@ els.manualForm.addEventListener("submit", (e) => {
   e.preventDefault();
   recordSession({
     date: els.manualDate.value || todayKey(), minutes: 0,
-    pages: Number(els.manualPages.value || 0),
+    reachedPage: Number(els.manualPages.value || 0),
     bookId: els.manualBookSelect.value,
   });
 });
@@ -302,18 +307,22 @@ function renderCalendar() {
     const byBook = {};
     sessionsOn(key).forEach((s) => {
       const title = s.bookTitle || (state.books.find((b) => b.id === s.bookId) || {}).title || "（本未選択）";
-      byBook[title] = (byBook[title] || 0) + s.pages;
+      if (!byBook[title]) byBook[title] = { pages: 0, reached: 0 };
+      byBook[title].pages += s.pages;
+      byBook[title].reached = Math.max(byBook[title].reached, s.reachedPage || 0);
     });
     cell.innerHTML = `<span class="cal-num">${day}</span>`;
-    Object.entries(byBook).forEach(([title, bookPages]) => {
+    Object.entries(byBook).forEach(([title, info]) => {
       const line = document.createElement("span");
       line.className = "cal-book";
       // Macカレンダーの予定バーのように、本ごとに色分けした帯で名前を残す
       let hash = 0;
       for (const ch of title) hash = (hash * 31 + ch.codePointAt(0)) % 360;
       line.style.background = `hsl(${hash} 65% 42%)`;
-      line.textContent = `${title} ${bookPages}p`;
-      line.title = `『${title}』 ${bookPages}ページ`;
+      line.textContent = info.reached ? `${title} 〜${info.reached}p` : `${title} ${info.pages}p`;
+      line.title = info.reached
+        ? `『${title}』 ${info.reached}ページまで（+${info.pages}ページ）`
+        : `『${title}』 ${info.pages}ページ`;
       cell.appendChild(line);
     });
     finished.forEach((b) => {
@@ -340,11 +349,15 @@ function renderDayDetail() {
   const byBook = {};
   sessions.forEach((s) => {
     const title = s.bookTitle || (state.books.find((b) => b.id === s.bookId) || {}).title || "（本未選択）";
-    byBook[title] = (byBook[title] || 0) + s.pages;
+    if (!byBook[title]) byBook[title] = { pages: 0, reached: 0 };
+    byBook[title].pages += s.pages;
+    byBook[title].reached = Math.max(byBook[title].reached, s.reachedPage || 0);
   });
-  Object.entries(byBook).forEach(([title, pages]) => {
+  Object.entries(byBook).forEach(([title, info]) => {
     const li = document.createElement("li");
-    li.textContent = `『${title}』 ${pages}ページ`;
+    li.textContent = info.reached
+      ? `『${title}』 ${info.reached}ページまで（+${info.pages}ページ）`
+      : `『${title}』 ${info.pages}ページ`;
     els.dayDetail.appendChild(li);
   });
   finished.forEach((b) => {
@@ -374,10 +387,17 @@ function render() {
     els.todayList.innerHTML = "<li>まだ記録がありません</li>";
   } else {
     const byBook = {};
-    todaySessions.forEach((s) => { byBook[s.bookTitle || "（本未選択）"] = (byBook[s.bookTitle || "（本未選択）"] || 0) + s.pages; });
-    Object.entries(byBook).forEach(([title, pages]) => {
+    todaySessions.forEach((s) => {
+      const title = s.bookTitle || "（本未選択）";
+      if (!byBook[title]) byBook[title] = { pages: 0, reached: 0 };
+      byBook[title].pages += s.pages;
+      byBook[title].reached = Math.max(byBook[title].reached, s.reachedPage || 0);
+    });
+    Object.entries(byBook).forEach(([title, info]) => {
       const li = document.createElement("li");
-      li.textContent = `『${title}』 ${pages}ページ`;
+      li.textContent = info.reached
+        ? `『${title}』 ${info.reached}ページまで（+${info.pages}ページ）`
+        : `『${title}』 ${info.pages}ページ`;
       els.todayList.appendChild(li);
     });
   }

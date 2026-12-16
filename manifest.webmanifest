@@ -1,6 +1,6 @@
 {
-  "name": "読書クエスト",
-  "short_name": "読書クエスト",
+  "name": "読書カレンダー",
+  "short_name": "読書カレンダー",
   "description": "ポモドーロとゲーミフィケーションで読書を続けるアプリ",
   "lang": "ja",
   "start_url": ".",
