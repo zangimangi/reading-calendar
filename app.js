@@ -11,7 +11,7 @@ const els = {
   manualForm: $("manualForm"), manualFinish: $("manualFinish"), favPopup: $("favPopup"), favPopupClose: $("favPopupClose"), favPopupStar: $("favPopupStar"), favPopupBook: $("favPopupBook"), manualDate: $("manualDate"), manualPages: $("manualPages"),
   manualBookSelect: $("manualBookSelect"),
   bookForm: $("bookForm"), bookTitle: $("bookTitle"), bookAuthor: $("bookAuthor"),
-  bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookFinishedUnknown: $("bookFinishedUnknown"), bookList: $("bookList"), filterCount: $("filterCount"),
+  bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookFinishedUnknown: $("bookFinishedUnknown"), filterCount: $("filterCount"), spineSort: $("spineSort"), wantSort: $("wantSort"), draftHistorySort: $("draftHistorySort"),
   finishedMonth: $("finishedMonth"), finishedYear: $("finishedYear"),
   finishedTotal: $("finishedTotal"), favoriteCount: $("favoriteCount"),
   finishedMonthList: $("finishedMonthList"), finishedYearList: $("finishedYearList"),
@@ -24,7 +24,7 @@ const els = {
   statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"),
   yearChart: $("yearChart"), statsSummary: $("statsSummary"),
   soundToggle: $("soundToggle"),
-  spineShelf: $("spineShelf"), spineToggle: $("spineToggle"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), wantList: $("wantList"), draftHistory: $("draftHistory"), nextBookPanel: $("nextBookPanel"), nextBookArea: $("nextBookArea"),
+  spineShelf: $("spineShelf"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), wantList: $("wantList"), draftHistory: $("draftHistory"), bookEditPopup: $("bookEditPopup"), bookEditClose: $("bookEditClose"), bookEditForm: $("bookEditForm"), bookEditDelete: $("bookEditDelete"), editTitle: $("editTitle"), editAuthor: $("editAuthor"), editStatus: $("editStatus"), editCurrentPage: $("editCurrentPage"), editTotalPages: $("editTotalPages"), editFinishedAt: $("editFinishedAt"), editFavorite: $("editFavorite"), editFinishedUnknown: $("editFinishedUnknown"),
   annualGoalInput: $("annualGoalInput"), annualGoalText: $("annualGoalText"),
   goalRingFill: $("goalRingFill"), goalRingText: $("goalRingText"),
   themeBtns: [...document.querySelectorAll("[data-theme]")],
@@ -287,67 +287,98 @@ els.bookForm.addEventListener("submit", (e) => {
   els.bookStatus.value = "want"; save(); render();
   toast("本棚に追加しました📚");
 });
-function bookCard(book) {
-  const card = document.createElement("div");
-  card.className = `book-card${book.favorite ? " favorite" : ""}`;
-  const statusLabel = { reading: "読んでいる", want: "積読", finished: "読了" }[book.status] || "読んでいる";
-  const pct = book.totalPages ? Math.min(100, Math.round(((book.currentPage || 0) / book.totalPages) * 100)) : 0;
-  card.innerHTML = `
-    <div class="book-head">
-      <div><div class="book-title"></div><div class="book-author"></div></div>
-      <button type="button" class="fav-btn${book.favorite ? " on" : ""}" title="お気に入り">${book.favorite ? "★" : "☆"}</button>
-    </div>
-    <span class="book-status">${statusLabel}${book.finishedAt ? `（${book.finishedAt}）` : book.status === "finished" ? "（日付不明）" : ""}</span>
-    ${book.totalPages ? `<div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
-    <div class="book-progress">${book.currentPage || 0} / ${book.totalPages}ページ（${pct}%）</div>` : ""}
-    <div class="page-edit">
-      <input type="number" min="0" placeholder="現在ページ" value="${book.currentPage || 0}">
-      <button type="button" data-act="page">更新</button>
-    </div>
-    <div class="book-actions">
-      ${book.status === "want" ? '<button type="button" data-act="reading">読み始める</button>' : ""}
-      ${book.status === "reading" ? '<button type="button" data-act="want">積読へ</button><button type="button" data-act="finish">読了にする</button>' : ""}
-      ${book.status !== "finished" ? '<button type="button" data-act="finishUnknown">日付不明で読了</button>' : ""}
-      ${book.status === "finished" ? '<button type="button" data-act="reading">読んでいるに戻す</button>' : ""}
-      <button type="button" data-act="delete">削除</button>
-    </div>`;
-  card.querySelector(".book-title").textContent = book.title;
-  card.querySelector(".book-author").textContent = book.author || "";
-  card.querySelector(".fav-btn").addEventListener("click", () => {
-    book.favorite = !book.favorite; save(); render();
-    toast(book.favorite ? `「${book.title}」をお気に入りに登録★` : "お気に入りを解除しました");
-  });
-  card.querySelectorAll("[data-act]").forEach((btn) => btn.addEventListener("click", () => {
-    const act = btn.dataset.act;
-    if (act === "page") {
-      book.currentPage = Math.max(0, Number(card.querySelector(".page-edit input").value || 0));
-      if (book.totalPages && book.currentPage >= book.totalPages && book.status !== "finished") { finishBook(book); return; }
-      save(); render();
-    } else if (act === "finish") finishBook(book);
-    else if (act === "reading" || act === "want") { book.status = act; book.finishedAt = null; book.finishedUnknown = false; save(); render(); }
-    else if (act === "finishUnknown") { book.status = "finished"; book.finishedAt = null; book.finishedUnknown = true; save(); render(); toast(`『${book.title}』を日付不明で読了に記録しました`); }
-    else if (act === "delete") {
-      if (confirm(`「${book.title}」を削除しますか？（読書記録は残ります）`)) {
-        state.books = state.books.filter((b) => b.id !== book.id); save(); render();
-      }
-    }
-  }));
-  return card;
+// 本の並び替え（本棚ビジュアル・積読リスト共通）
+function sortBooks(books, mode) {
+  const wins = state.draftWins || {};
+  const statusOrder = { reading: 0, want: 1, finished: 2 };
+  const byTitle = (a, b) => String(a.title).localeCompare(String(b.title), "ja");
+  const sorted = books.slice();
+  switch (mode) {
+    case "added-asc": sorted.reverse(); break;
+    case "title": sorted.sort(byTitle); break;
+    case "author": sorted.sort((a, b) => String(a.author || "").localeCompare(String(b.author || ""), "ja") || byTitle(a, b)); break;
+    case "status": sorted.sort((a, b) => (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9) || byTitle(a, b)); break;
+    case "favorite": sorted.sort((a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || byTitle(a, b)); break;
+    case "finished-desc": sorted.sort((a, b) => String(b.finishedAt || "").localeCompare(String(a.finishedAt || "")) || byTitle(a, b)); break;
+    case "finished-asc": sorted.sort((a, b) => String(a.finishedAt || "9999").localeCompare(String(b.finishedAt || "9999")) || byTitle(a, b)); break;
+    case "pages-desc": sorted.sort((a, b) => (b.totalPages || 0) - (a.totalPages || 0) || byTitle(a, b)); break;
+    case "pages-asc": sorted.sort((a, b) => (a.totalPages || Infinity) - (b.totalPages || Infinity) || byTitle(a, b)); break;
+    case "draft-wins": sorted.sort((a, b) => (wins[b.id] || 0) - (wins[a.id] || 0) || byTitle(a, b)); break;
+    default: break; // added-desc: 配列順（新しい順）のまま
+  }
+  return sorted;
 }
-function renderBooks() {
-  const books = state.books.filter((b) =>
+function filteredBooks() {
+  return state.books.filter((b) =>
     shelfFilter === "all" ? true
     : shelfFilter === "favorite" ? b.favorite
     : b.status === shelfFilter);
-  els.bookList.innerHTML = "";
+}
+function renderBooks() {
+  const books = filteredBooks();
   const filterLabels = { all: "すべて", reading: "読んでいる", want: "積読", finished: "読了", favorite: "★ お気に入り" };
   els.filterCount.textContent = `${filterLabels[shelfFilter] || shelfFilter}：${books.length}冊`;
-  if (!books.length) {
-    els.bookList.innerHTML = `<div class="empty">${shelfFilter === "favorite" ? "お気に入りの本はまだありません。本の☆を押して登録しましょう。" : "本がありません。上のフォームから追加しましょう。"}</div>`;
-    return;
-  }
-  books.forEach((b) => els.bookList.appendChild(bookCard(b)));
+  renderSpines();
 }
+els.spineSort.addEventListener("change", () => { state.spineSort = els.spineSort.value; save(); renderSpines(); });
+els.wantSort.addEventListener("change", () => { state.wantSort = els.wantSort.value; save(); render(); });
+els.draftHistorySort.addEventListener("change", () => { state.draftHistorySort = els.draftHistorySort.value; save(); renderDraftHistory(); });
+
+// 背表紙クリックで開く編集ポップアップ（更新・修正・削除）
+let editingBookId = null;
+function openBookEdit(book) {
+  editingBookId = book.id;
+  els.editTitle.value = book.title || "";
+  els.editAuthor.value = book.author || "";
+  els.editStatus.value = book.status || "want";
+  els.editCurrentPage.value = book.currentPage || 0;
+  els.editTotalPages.value = book.totalPages || 0;
+  els.editFinishedAt.value = book.finishedAt || "";
+  els.editFavorite.checked = !!book.favorite;
+  els.editFinishedUnknown.checked = !!book.finishedUnknown;
+  els.bookEditPopup.classList.remove("hidden");
+}
+function closeBookEdit() {
+  editingBookId = null;
+  els.bookEditPopup.classList.add("hidden");
+}
+els.bookEditClose.addEventListener("click", closeBookEdit);
+els.bookEditPopup.addEventListener("click", (e) => { if (e.target === els.bookEditPopup) closeBookEdit(); });
+els.bookEditForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const book = state.books.find((b) => b.id === editingBookId);
+  if (!book) { closeBookEdit(); return; }
+  book.title = els.editTitle.value.trim() || book.title;
+  book.author = els.editAuthor.value.trim();
+  book.totalPages = Math.max(0, Number(els.editTotalPages.value || 0));
+  book.currentPage = Math.max(0, Number(els.editCurrentPage.value || 0));
+  if (book.totalPages) book.currentPage = Math.min(book.currentPage, book.totalPages);
+  book.favorite = els.editFavorite.checked;
+  book.status = els.editStatus.value;
+  if (book.status === "finished") {
+    book.finishedUnknown = els.editFinishedUnknown.checked;
+    book.finishedAt = book.finishedUnknown ? null : (els.editFinishedAt.value || todayKey());
+    if (book.totalPages) book.currentPage = book.totalPages;
+  } else {
+    book.finishedAt = null;
+    book.finishedUnknown = false;
+    if (book.totalPages && book.currentPage >= book.totalPages) {
+      book.status = "finished";
+      book.finishedAt = todayKey();
+    }
+  }
+  save(); closeBookEdit(); render();
+  toast(`『${book.title}』を更新しました`);
+});
+els.bookEditDelete.addEventListener("click", () => {
+  const book = state.books.find((b) => b.id === editingBookId);
+  if (!book) { closeBookEdit(); return; }
+  if (confirm(`「${book.title}」を削除しますか？（読書記録は残ります）`)) {
+    state.books = state.books.filter((b) => b.id !== book.id);
+    save(); closeBookEdit(); render();
+    toast(`『${book.title}』を削除しました`);
+  }
+});
 function fillBookSelects() {
   const reading = state.books.filter((b) => b.status === "reading");
   const list = reading.length ? reading : state.books;
@@ -375,41 +406,31 @@ function styleSpine(el, book) {
   el.style.background = bookColor(book.title);
 }
 
-// ---------- 読了の本棚（背表紙） ----------
+// ---------- 本棚ビジュアル（背表紙・全冊表示） ----------
 function bookColor(title) {
   let hash = 0;
   for (const ch of title) hash = (hash * 31 + ch.codePointAt(0)) % 360;
   return `hsl(${hash} 55% 38%)`;
 }
-let spineExpanded = false;
+const statusLabelOf = (book) => ({ reading: "読んでいる", want: "積読", finished: "読了" }[book.status] || "");
 function renderSpines() {
-  const finished = finishedBooks()
-    .slice()
-    .sort((a, b) => (a.finishedAt || "").localeCompare(b.finishedAt || ""));
-  const favorites = finished.filter((b) => b.favorite).slice(-30);
-  const shown = spineExpanded ? finished : favorites;
-  els.spineToggle.textContent = spineExpanded ? "お気に入りだけ表示" : `すべて見る（読了${finished.length}冊）`;
-  els.spineToggle.disabled = finished.length === 0;
-  els.spineNote.textContent = spineExpanded
-    ? `読了した本すべて（${finished.length}冊）を表示しています。`
-    : `お気に入りの読了本を最大30冊まで表示しています（現在${favorites.length}冊）。`;
-  els.spineShelf.classList.toggle("spine-expanded", spineExpanded);
+  const shown = sortBooks(filteredBooks(), state.spineSort || "added-desc");
   els.spineShelf.innerHTML = "";
   if (!shown.length) {
-    els.spineShelf.innerHTML = `<div class="spine-empty">${finished.length ? "お気に入りの読了本はまだありません。「すべて見る」で読了した本を表示できます。" : "読了した本が、ここに背表紙として並んでいきます。"}</div>`;
+    els.spineShelf.innerHTML = `<div class="spine-empty">${state.books.length ? "このフィルターに合う本はありません。" : "本を追加すると、ここに背表紙として並んでいきます。"}</div>`;
     return;
   }
-  const makeSpine = (book) => {
-    const spine = document.createElement("div");
-    spine.className = `spine${book.favorite ? " favorite" : ""}`;
+  shown.forEach((book) => {
+    const spine = document.createElement("button");
+    spine.type = "button";
+    spine.className = `spine spine-btn status-${book.status}${book.favorite ? " favorite" : ""}`;
     styleSpine(spine, book);
     spine.textContent = `${book.favorite ? "★" : ""}${book.title}`;
-    spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} 読了 ${book.finishedAt || "日付不明"}`;
-    return spine;
-  };
-  shown.forEach((book) => els.spineShelf.appendChild(makeSpine(book)));
+    spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} ${statusLabelOf(book)}${book.status === "finished" ? ` ${book.finishedAt || "日付不明"}` : ""} — クリックで編集`;
+    spine.addEventListener("click", () => openBookEdit(book));
+    els.spineShelf.appendChild(spine);
+  });
 }
-els.spineToggle.addEventListener("click", () => { spineExpanded = !spineExpanded; renderSpines(); });
 
 // ---------- 積読ドラフト（トーナメント方式） ----------
 // 1回戦で全ての本を順々に対決させ、勝った本が次の回戦へ進む。
@@ -543,7 +564,11 @@ function renderDraft() {
 }
 function renderDraftHistory() {
   els.draftHistory.innerHTML = "";
-  const history = (state.draftHistory || []).slice(0, 3);
+  const history = (state.draftHistory || []).slice();
+  const mode = state.draftHistorySort || "date-desc";
+  if (mode === "date-asc") history.reverse();
+  else if (mode === "title") history.sort((a, b) => String(a.title).localeCompare(String(b.title), "ja"));
+  else if (mode === "participants-desc") history.sort((a, b) => (b.participants || 0) - (a.participants || 0));
   if (!history.length) {
     els.draftHistory.innerHTML = "<li>まだドラフト結果がありません</li>";
     return;
@@ -555,58 +580,6 @@ function renderDraftHistory() {
   });
 }
 els.draftStart.addEventListener("click", startDraft);
-
-// 次に読む本：積読の背表紙棚（最大20冊）。勝ち残り回数が多い順、次に追加が古い順
-function renderNextBook() {
-  const wins = state.draftWins || {};
-  const championId = (state.draftHistory || [])[0]?.bookId;
-  const want = state.books
-    .filter((b) => b.status === "want")
-    .slice()
-    .sort((a, b) =>
-      (b.id === championId) - (a.id === championId) ||
-      (wins[b.id] || 0) - (wins[a.id] || 0) ||
-      String(a.createdAt || "").localeCompare(String(b.createdAt || "")) ||
-      String(a.id).localeCompare(String(b.id)))
-    .slice(0, 20);
-  els.nextBookPanel.hidden = false;
-  els.nextBookArea.innerHTML = "";
-  const latest = (state.draftHistory || [])[0];
-  if (latest) {
-    const line = document.createElement("p");
-    line.className = "note";
-    line.textContent = `直近のドラフト（${latest.date}）で一番読みたい本：『${latest.title}』`;
-    els.nextBookArea.appendChild(line);
-  }
-  if (!want.length) {
-    const p = document.createElement("p");
-    p.className = "note";
-    p.textContent = "積読の本はまだありません。本棚タブで追加すると、ここに背表紙として並びます。";
-    els.nextBookArea.appendChild(p);
-    return;
-  }
-  const shelf = document.createElement("div");
-  shelf.className = "spine-shelf next-shelf";
-  want.forEach((book) => {
-    const spine = document.createElement("button");
-    spine.type = "button";
-    spine.className = `spine spine-btn${book.favorite ? " favorite" : ""}`;
-    styleSpine(spine, book);
-    spine.textContent = `${book.favorite ? "★" : ""}${book.title}`;
-    spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} 勝ち残り${wins[book.id] || 0}回 — クリックで読み始める`;
-    spine.addEventListener("click", () => {
-      book.status = "reading";
-      save(); render();
-      toast(`『${book.title}』を読み始めます`);
-    });
-    shelf.appendChild(spine);
-  });
-  els.nextBookArea.appendChild(shelf);
-  const hint = document.createElement("p");
-  hint.className = "note";
-  hint.textContent = "一番左が直近のドラフトで一番読みたい本、その後は勝ち残った回数が多い順です。背表紙をクリックすると「読んでいる」に移行します。";
-  els.nextBookArea.appendChild(hint);
-}
 
 // ---------- カレンダー ----------
 const now = new Date();
@@ -825,23 +798,22 @@ function render() {
   els.soundToggle.checked = state.sound !== false;
   // 積読リスト（ドラフトタブ）
   els.wantList.innerHTML = "";
-  const wantBooks = state.books.filter((b) => b.status === "want");
+  const wantBooks = sortBooks(state.books.filter((b) => b.status === "want"), state.wantSort || "draft-wins");
   if (!wantBooks.length) {
     els.wantList.innerHTML = "<li>積読の本はまだありません。本棚タブでステータス「積読」で追加してください。</li>";
   } else {
     wantBooks.forEach((b) => {
       const li = document.createElement("li");
-      li.textContent = `${b.favorite ? "★ " : ""}『${b.title}』${b.author ? `（${b.author}）` : ""}${b.totalPages ? ` ${b.totalPages}ページ` : ""}`;
+      const wins = (state.draftWins || {})[b.id] || 0;
+      li.textContent = `${b.favorite ? "★ " : ""}『${b.title}』${b.author ? `（${b.author}）` : ""}${b.totalPages ? ` ${b.totalPages}ページ` : ""}${wins ? ` ／ ドラフト${wins}勝` : ""}`;
       els.wantList.appendChild(li);
     });
   }
   renderDraftHistory();
-  renderNextBook();
   els.draftStart.disabled = wantBooks.length < 2;
   els.draftStart.textContent = wantBooks.length < 2 ? "ドラフト開始（積読2冊以上で可能）" : "ドラフト開始";
   fillBookSelects();
   renderBooks();
-  renderSpines();
   renderStats();
   renderCalendar();
   renderMonthlySummary();
@@ -877,6 +849,9 @@ tabBtns.forEach((btn) => btn.addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }));
 
+els.spineSort.value = state.spineSort || "added-desc";
+els.wantSort.value = state.wantSort || "draft-wins";
+els.draftHistorySort.value = state.draftHistorySort || "date-desc";
 els.manualDate.value = todayKey();
 els.focusCustom.value = state.focusMinutes;
 els.breakCustom.value = state.breakMinutes || 5;

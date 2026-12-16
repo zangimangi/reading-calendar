@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=33">
+  <link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
   <main class="wrap">
@@ -82,9 +82,6 @@
         </form>
       </div>
 
-      <div class="panel next-book-panel" id="nextBookPanel" hidden>
-        <h2>次に読む本</h2>
-        <div id="nextBookArea"></div>
       </div>
     </section>
 
@@ -112,13 +109,26 @@
         <label class="sound-toggle finished-unknown"><input id="bookFinishedUnknown" type="checkbox"> 読了日不明（読了で登録する場合）</label>
       </form>
       <div class="draft-head">
-        <h3>読了の本棚</h3>
-        <button id="spineToggle" type="button">すべて見る</button>
+        <h3>本棚ビジュアル</h3>
+        <label class="sort-label">並び替え
+          <select id="spineSort">
+            <option value="added-desc">追加が新しい順</option>
+            <option value="added-asc">追加が古い順</option>
+            <option value="title">タイトル順</option>
+            <option value="author">著者順</option>
+            <option value="status">ステータス順</option>
+            <option value="favorite">お気に入り優先</option>
+            <option value="finished-desc">読了日が新しい順</option>
+            <option value="finished-asc">読了日が古い順</option>
+            <option value="pages-desc">ページ数が多い順</option>
+            <option value="pages-asc">ページ数が少ない順</option>
+            <option value="draft-wins">ドラフト勝ち回数順</option>
+          </select>
+        </label>
       </div>
-      <p id="spineNote" class="note"></p>
-      <div id="spineShelf" class="spine-shelf"></div>
       <p id="filterCount" class="note"></p>
-      <div id="bookList" class="book-list"></div>
+      <p id="spineNote" class="note">背表紙をクリックすると、更新・修正・削除ができます。</p>
+      <div id="spineShelf" class="spine-shelf spine-expanded"></div>
     </section>
 
     <section id="records" data-panel="records" hidden>
@@ -175,9 +185,32 @@
         <button id="draftStart" type="button">ドラフト開始</button>
       </div>
       <div id="draftArea" class="draft-area hidden"></div>
-        <h3>ドラフト結果（過去3回）</h3>
+        <div class="draft-head">
+          <h3>ドラフト結果</h3>
+          <label class="sort-label">並び替え
+            <select id="draftHistorySort">
+              <option value="date-desc">新しい順</option>
+              <option value="date-asc">古い順</option>
+              <option value="title">タイトル順</option>
+              <option value="participants-desc">参加冊数が多い順</option>
+            </select>
+          </label>
+        </div>
         <ul id="draftHistory" class="simple-list"></ul>
-        <h3>積読リスト</h3>
+        <div class="draft-head">
+          <h3>積読リスト</h3>
+          <label class="sort-label">並び替え
+            <select id="wantSort">
+              <option value="draft-wins">ドラフト勝ち回数順</option>
+              <option value="added-asc">追加が古い順</option>
+              <option value="added-desc">追加が新しい順</option>
+              <option value="title">タイトル順</option>
+              <option value="author">著者順</option>
+              <option value="pages-asc">ページ数が少ない順</option>
+              <option value="pages-desc">ページ数が多い順</option>
+            </select>
+          </label>
+        </div>
         <ul id="wantList" class="simple-list"></ul>
       </div>
     </section>
@@ -269,6 +302,32 @@
       </button>
     </div>
   </div>
-  <script src="app.js?v=33"></script>
+  <div id="bookEditPopup" class="fav-popup hidden" role="dialog" aria-modal="true" aria-label="本の編集">
+    <div class="fav-popup-card book-edit-card">
+      <button id="bookEditClose" class="fav-popup-close" type="button" aria-label="閉じる">✕</button>
+      <p class="fav-popup-title">本の編集</p>
+      <form id="bookEditForm" class="book-edit-form">
+        <label class="wide">タイトル<input id="editTitle" type="text" required></label>
+        <label class="wide">著者<input id="editAuthor" type="text"></label>
+        <label>ステータス
+          <select id="editStatus">
+            <option value="want">積読</option>
+            <option value="reading">読んでいる</option>
+            <option value="finished">読了</option>
+          </select>
+        </label>
+        <label>現在ページ<input id="editCurrentPage" type="number" min="0"></label>
+        <label>総ページ数<input id="editTotalPages" type="number" min="0"></label>
+        <label>読了日<input id="editFinishedAt" type="date"></label>
+        <label class="sound-toggle"><input id="editFavorite" type="checkbox"> お気に入り</label>
+        <label class="sound-toggle"><input id="editFinishedUnknown" type="checkbox"> 読了日不明</label>
+        <div class="modal-actions">
+          <button class="primary" type="submit">保存する</button>
+          <button id="bookEditDelete" type="button">削除</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script src="app.js?v=34"></script>
 </body>
 </html>
