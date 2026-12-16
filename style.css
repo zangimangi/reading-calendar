@@ -464,3 +464,8 @@ button:active{transform:translateY(0) scale(.98)}
 .pencil-btn svg{width:18px;height:18px;display:block}
 .cover-title-input{grid-column:1/-1;background:transparent!important;border:none!important;border-bottom:1.5px dashed currentColor!important;border-radius:0!important;font-family:var(--serif);font-size:22px!important;text-align:center;color:inherit;padding:4px 2px!important;outline:none}
 .spine.status-reading{padding-top:42px}
+
+/* 複数段の棚板を段ごとに正しく描く（v45） */
+.spine-shelf.spine-expanded{display:block;background:none;border-bottom:none;padding:0;overflow:visible}
+.spine-row{display:flex;align-items:flex-end;gap:3px;min-height:0;padding:16px 12px 0;margin-bottom:20px;border-bottom:12px solid #c98d5e;background:linear-gradient(180deg,transparent 88%,rgba(201,141,94,.20));overflow:visible}
+.spine-row:last-child{margin-bottom:6px}

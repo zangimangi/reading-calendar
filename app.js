@@ -460,6 +460,10 @@ function styleSpine(el, book) {
 
 // ---------- 本棚ビジュアル（背表紙・全冊表示） ----------
 const statusLabelOf = (book) => ({ reading: "読んでいる", want: "積読", finished: "読了" }[book.status] || "");
+function spineWidth(book) {
+  const cols = Math.max(1, Math.ceil(book.title.length / 14));
+  return Math.min(118, 32 + (cols - 1) * 24 + (spineHash(book.title) % 3) * 3);
+}
 function renderSpines() {
   const shown = shelfFilter === "draft" ? draftOrder(filteredBooks()) : sortBooks(filteredBooks(), state.spineSort || "added-desc");
   els.spineShelf.innerHTML = "";
@@ -467,7 +471,21 @@ function renderSpines() {
     els.spineShelf.innerHTML = `<div class="spine-empty">${state.books.length ? "このフィルターに合う本はありません。" : "本を追加すると、ここに背表紙として並んでいきます。"}</div>`;
     return;
   }
+  // 段ごとに棚板が付くよう、コンテナ幅に合わせて行に詰める
+  const avail = Math.max(240, (els.spineShelf.clientWidth || 720) - 24);
+  const rows = [];
+  let row = [], rowW = 0;
   shown.forEach((book) => {
+    const w = spineWidth(book) + 3;
+    if (row.length && rowW + w > avail) { rows.push(row); row = []; rowW = 0; }
+    row.push(book); rowW += w;
+  });
+  if (row.length) rows.push(row);
+  rows.forEach((booksInRow) => {
+    const rowEl = document.createElement("div");
+    rowEl.className = "spine-row";
+    els.spineShelf.appendChild(rowEl);
+    booksInRow.forEach((book) => {
     const spine = document.createElement("button");
     spine.type = "button";
     spine.className = `spine spine-btn status-${book.status}${book.favorite ? " favorite" : ""}`;
@@ -475,9 +493,15 @@ function renderSpines() {
     spine.textContent = `${book.favorite ? "★" : ""}${book.title}`;
     spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} ${statusLabelOf(book)}${book.status === "finished" ? ` ${book.finishedAt || "日付不明"}` : ""} — クリックで編集`;
     spine.addEventListener("click", () => openBookEdit(book));
-    els.spineShelf.appendChild(spine);
+    rowEl.appendChild(spine);
+    });
   });
 }
+let spineResizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(spineResizeTimer);
+  spineResizeTimer = setTimeout(renderSpines, 200);
+});
 
 // ---------- 積読ドラフト（トーナメント方式） ----------
 // 1回戦で全ての本を順々に対決させ、勝った本が次の回戦へ進む。
@@ -920,6 +944,7 @@ const panels = [...document.querySelectorAll("[data-panel]")];
 tabBtns.forEach((btn) => btn.addEventListener("click", () => {
   tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
   panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== btn.dataset.tab; });
+  if (btn.dataset.tab === "shelf") renderSpines();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }));
 
