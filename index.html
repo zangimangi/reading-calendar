@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
   <main class="wrap">
@@ -79,6 +79,11 @@
           <label class="wide">本<select id="manualBookSelect"></select></label>
           <button class="primary" type="submit">記録する</button>
         </form>
+      </div>
+
+      <div class="panel next-book-panel" id="nextBookPanel" hidden>
+        <h2>直近のドラフト結果</h2>
+        <div id="nextBookArea"></div>
       </div>
     </section>
 
@@ -245,6 +250,6 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

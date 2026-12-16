@@ -296,3 +296,5 @@ img,svg{max-width:100%}
   input,select{font-size:16px} /* iOSの自動ズーム防止 */
 }
 body[data-theme="light"] .tabs button.active{color:var(--accent)}
+.next-book-panel{grid-column:1/-1}
+.next-book-btn{width:100%;text-align:center;border-color:var(--accent)}

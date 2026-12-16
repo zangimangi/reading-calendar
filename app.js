@@ -24,7 +24,7 @@ const els = {
   statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"),
   yearChart: $("yearChart"), statsSummary: $("statsSummary"),
   soundToggle: $("soundToggle"),
-  spineShelf: $("spineShelf"), draftStart: $("draftStart"), draftArea: $("draftArea"), wantList: $("wantList"), draftHistory: $("draftHistory"),
+  spineShelf: $("spineShelf"), draftStart: $("draftStart"), draftArea: $("draftArea"), wantList: $("wantList"), draftHistory: $("draftHistory"), nextBookPanel: $("nextBookPanel"), nextBookArea: $("nextBookArea"),
   annualGoalInput: $("annualGoalInput"), annualGoalText: $("annualGoalText"),
   goalRingFill: $("goalRingFill"), goalRingText: $("goalRingText"),
   themeBtns: [...document.querySelectorAll("[data-theme]")],
@@ -416,6 +416,42 @@ function renderDraftHistory() {
 }
 els.draftStart.addEventListener("click", startDraft);
 
+// 直近のドラフト結果を読むタブ下部に表示。積読のままなら「次に読む本」として選べる
+function renderNextBook() {
+  const latest = (state.draftHistory || [])[0];
+  if (!latest) { els.nextBookPanel.hidden = true; return; }
+  els.nextBookPanel.hidden = false;
+  const book = state.books.find((b) => b.id === latest.bookId);
+  els.nextBookArea.innerHTML = "";
+  const line = document.createElement("p");
+  line.className = "note";
+  line.textContent = `${latest.date} のドラフトで一番読みたい本：『${latest.title}』${latest.author ? `（${latest.author}）` : ""}`;
+  els.nextBookArea.appendChild(line);
+  if (book && book.status === "want") {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "draft-choice next-book-btn";
+    btn.textContent = `📖 次に読む本：『${book.title}』`;
+    const small = document.createElement("small");
+    small.textContent = "タップすると「読んでいる」に移行します";
+    btn.appendChild(small);
+    btn.addEventListener("click", () => {
+      book.status = "reading";
+      save(); render();
+      toast(`『${book.title}』を読み始めます📖`);
+    });
+    els.nextBookArea.appendChild(btn);
+  } else if (book && book.status === "reading") {
+    const p = document.createElement("p");
+    p.textContent = "この本は現在「読んでいる」に入っています。";
+    els.nextBookArea.appendChild(p);
+  } else if (book && book.status === "finished") {
+    const p = document.createElement("p");
+    p.textContent = "この本は読了済みです🎉";
+    els.nextBookArea.appendChild(p);
+  }
+}
+
 // ---------- カレンダー ----------
 const now = new Date();
 let calYear = now.getFullYear(), calMonth = now.getMonth();
@@ -644,6 +680,7 @@ function render() {
     });
   }
   renderDraftHistory();
+  renderNextBook();
   els.draftStart.disabled = wantBooks.length < 2;
   els.draftStart.textContent = wantBooks.length < 2 ? "ドラフト開始（積読2冊以上で可能）" : "ドラフト開始";
   fillBookSelects();
