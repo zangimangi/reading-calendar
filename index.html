@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
   <main class="wrap">
@@ -103,8 +103,8 @@
         <input id="bookAuthor" type="text" placeholder="著者（任意）">
         <input id="bookTotalPages" type="number" min="1" placeholder="総ページ数">
         <select id="bookStatus">
+          <option value="want" selected>積読</option>
           <option value="reading">読んでいる</option>
-          <option value="want">積読</option>
           <option value="finished">読了</option>
         </select>
         <button class="primary" type="submit">本を追加</button>
@@ -250,6 +250,6 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>
