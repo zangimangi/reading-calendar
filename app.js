@@ -25,8 +25,6 @@ const els = {
   sessionForm: $("sessionForm"), sessionPages: $("sessionPages"),
   sessionBookSelect: $("sessionBookSelect"), sessionSkip: $("sessionSkip"),
   toast: $("toast"),
-  presetBtns: [...document.querySelectorAll("[data-focus]")],
-  breakBtns: [...document.querySelectorAll("[data-break]")],
   focusCustom: $("focusCustom"), breakCustom: $("breakCustom"),
   filterBtns: [...document.querySelectorAll("[data-filter]")],
 };
@@ -170,8 +168,8 @@ els.timerSkip.addEventListener("click", () => {
 });
 function setFocusMinutes(minutes) {
   state.focusMinutes = Math.max(1, Math.min(300, minutes || 25)); save();
-  els.presetBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.focus) === state.focusMinutes));
-els.breakBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.break) === (state.breakMinutes || 5)));
+  els.focusCustom.value = state.focusMinutes;
+els.breakCustom.value = state.breakMinutes || 5;
   if (timer.mode === "focus") {
     clearInterval(timer.interval); timer.running = false;
     timer.total = timer.left = state.focusMinutes * 60;
@@ -180,15 +178,13 @@ els.breakBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.break
 }
 function setBreakMinutes(minutes) {
   state.breakMinutes = Math.max(1, Math.min(120, minutes || 5)); save();
-  els.breakBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.break) === state.breakMinutes));
+  els.breakCustom.value = state.breakMinutes;
   if (timer.mode === "break") {
     clearInterval(timer.interval); timer.running = false;
     timer.total = timer.left = state.breakMinutes * 60;
   }
   renderTimer();
 }
-els.presetBtns.forEach((btn) => btn.addEventListener("click", () => setFocusMinutes(Number(btn.dataset.focus))));
-els.breakBtns.forEach((btn) => btn.addEventListener("click", () => setBreakMinutes(Number(btn.dataset.break))));
 els.focusCustom.addEventListener("change", () => setFocusMinutes(Number(els.focusCustom.value)));
 els.breakCustom.addEventListener("change", () => setBreakMinutes(Number(els.breakCustom.value)));
 els.sessionForm.addEventListener("submit", (e) => {
@@ -503,7 +499,8 @@ tabBtns.forEach((btn) => btn.addEventListener("click", () => {
 }));
 
 els.manualDate.value = todayKey();
-els.presetBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.focus) === state.focusMinutes));
+els.focusCustom.value = state.focusMinutes;
+els.breakCustom.value = state.breakMinutes || 5;
 render();
 
 if ("serviceWorker" in navigator) {
