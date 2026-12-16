@@ -315,6 +315,17 @@ function fillBookSelects() {
   });
 }
 
+
+// 背表紙の見た目：長いタイトルは幅を広げて複数列で全部見えるようにする
+function styleSpine(el, book) {
+  const len = book.title.length;
+  const cols = Math.max(1, Math.ceil(len / 14));
+  el.style.width = `${Math.min(118, 30 + (cols - 1) * 24)}px`;
+  el.style.height = `${118 + (len % 3) * 6}px`;
+  el.style.fontSize = `${len > 28 ? 9.5 : len > 16 ? 10.5 : 12}px`;
+  el.style.background = bookColor(book.title);
+}
+
 // ---------- 読了の本棚（背表紙） ----------
 function bookColor(title) {
   let hash = 0;
@@ -333,9 +344,7 @@ function renderSpines() {
   finished.forEach((book) => {
     const spine = document.createElement("div");
     spine.className = `spine${book.favorite ? " favorite" : ""}`;
-    spine.style.background = bookColor(book.title);
-    spine.style.height = `${104 + (book.title.length % 4) * 8}px`;
-    spine.style.fontSize = `${Math.max(8.5, Math.min(12, 150 / Math.max(6, book.title.length)))}px`;
+    styleSpine(spine, book);
     spine.textContent = `${book.favorite ? "★" : ""}${book.title}`;
     spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} 読了 ${book.finishedAt || "日付不明"}`;
     els.spineShelf.appendChild(spine);
@@ -462,9 +471,7 @@ function renderNextBook() {
     const spine = document.createElement("button");
     spine.type = "button";
     spine.className = `spine spine-btn${book.favorite ? " favorite" : ""}`;
-    spine.style.background = bookColor(book.title);
-    spine.style.height = `${104 + (book.title.length % 4) * 8}px`;
-    spine.style.fontSize = `${Math.max(8.5, Math.min(12, 150 / Math.max(6, book.title.length)))}px`;
+    styleSpine(spine, book);
     spine.textContent = `${book.favorite ? "★" : ""}${book.title}`;
     spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} 勝ち残り${wins[book.id] || 0}回 — クリックで読み始める`;
     spine.addEventListener("click", () => {

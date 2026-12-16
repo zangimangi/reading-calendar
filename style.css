@@ -333,3 +333,5 @@ button:active{transform:translateY(0) scale(.98)}
 .spine{white-space:normal;word-break:break-all;line-height:1.25}
 .spine-btn{border:none;cursor:pointer;font-family:inherit}
 .next-shelf{margin-bottom:6px}
+.spine-shelf{min-height:140px}
+.spine{overflow:visible}
