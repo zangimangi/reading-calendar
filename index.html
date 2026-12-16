@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>読書クエスト | 読書活性化アプリ</title>
+  <meta name="description" content="ポモドーロとゲーミフィケーションで読書を続けるPWA">
+  <meta name="theme-color" content="#1a1f2e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="読書クエスト">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <div>
+        <h1>📚 読書クエスト</h1>
+        <p class="subtitle">ポモドーロで読んで、経験値を貯めて、本棚を育てよう</p>
+      </div>
+      <div class="player-card">
+        <div class="player-top">
+          <span id="levelLabel" class="level">Lv.1 読書見習い</span>
+          <span id="coinLabel" class="coins">🪙 0</span>
+          <span id="streakLabel" class="streak">🔥 0日</span>
+        </div>
+        <div class="xpbar"><div id="xpFill" class="xpfill"></div></div>
+        <div id="xpText" class="xp-text">XP 0 / 100</div>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="メニュー">
+      <a href="#today">今日</a>
+      <a href="#shelf">本棚</a>
+      <a href="#records">記録</a>
+      <a href="#quests">クエスト</a>
+    </nav>
+
+    <section id="today" class="grid">
+      <div class="panel timer-panel">
+        <h2>ポモドーロ</h2>
+        <div class="presets" role="group" aria-label="集中時間">
+          <button type="button" data-focus="1">1分</button>
+          <button type="button" data-focus="5">5分</button>
+          <button type="button" data-focus="15">15分</button>
+          <button type="button" data-focus="25" class="active">25分</button>
+          <button type="button" data-focus="50">50分</button>
+        </div>
+        <div class="timer-ring">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="ring-bg" cx="100" cy="100" r="88"></circle>
+            <circle id="ringFill" class="ring-fill" cx="100" cy="100" r="88"></circle>
+          </svg>
+          <div class="timer-center">
+            <div id="timerMode" class="timer-mode">集中</div>
+            <div id="timerText" class="timer-text">25:00</div>
+            <div id="timerBook" class="timer-book">本を選んで開始</div>
+          </div>
+        </div>
+        <label class="field">読む本
+          <select id="timerBookSelect"></select>
+        </label>
+        <div class="timer-actions">
+          <button id="timerStart" class="primary" type="button">開始</button>
+          <button id="timerReset" type="button">リセット</button>
+          <button id="timerSkip" type="button">終了して記録</button>
+        </div>
+        <p class="note">集中が終わると、ページ数と「今日の1行」を記録して経験値がもらえます。</p>
+      </div>
+
+      <div class="panel">
+        <h2>今日の目標</h2>
+        <div class="goal-row">
+          <div>
+            <div class="goal-num"><span id="todayMinutes">0</span> / <span id="goalMinutesLabel">25</span>分</div>
+            <div class="bar"><div id="goalMinutesFill" class="bar-fill"></div></div>
+          </div>
+          <div>
+            <div class="goal-num"><span id="todayPages">0</span> / <span id="goalPagesLabel">10</span>ページ</div>
+            <div class="bar"><div id="goalPagesFill" class="bar-fill pages"></div></div>
+          </div>
+        </div>
+        <div class="goal-settings">
+          <label>目標（分）<input id="goalMinutesInput" type="number" min="1" max="600" value="25"></label>
+          <label>目標（ページ）<input id="goalPagesInput" type="number" min="1" max="1000" value="10"></label>
+          <button id="goalSave" type="button">保存</button>
+        </div>
+
+        <h2>デイリークエスト</h2>
+        <ul id="dailyQuests" class="quest-list"></ul>
+
+        <h2>過去の1行</h2>
+        <p id="pastMemo" class="past-memo">まだメモがありません。読んだら1行残してみましょう。</p>
+        <button id="pastMemoBtn" type="button">別の1行を表示</button>
+      </div>
+    </section>
+
+    <section id="shelf" class="panel">
+      <div class="section-head">
+        <h2>本棚</h2>
+        <div class="filters" role="group" aria-label="本棚フィルター">
+          <button type="button" data-filter="all" class="active">すべて</button>
+          <button type="button" data-filter="reading">読んでいる</button>
+          <button type="button" data-filter="want">積読</button>
+          <button type="button" data-filter="finished">読了</button>
+          <button type="button" data-filter="favorite">★ お気に入り</button>
+        </div>
+      </div>
+      <form id="bookForm" class="book-form">
+        <input id="bookTitle" type="text" placeholder="本のタイトル" required>
+        <input id="bookAuthor" type="text" placeholder="著者（任意）">
+        <input id="bookTotalPages" type="number" min="1" placeholder="総ページ数">
+        <select id="bookStatus">
+          <option value="reading">読んでいる</option>
+          <option value="want">積読</option>
+          <option value="finished">読了</option>
+        </select>
+        <button class="primary" type="submit">本を追加</button>
+      </form>
+      <div id="bookList" class="book-list"></div>
+    </section>
+
+    <section id="records" class="grid">
+      <div class="panel">
+        <h2>読了の記録</h2>
+        <div class="stat-cards">
+          <div class="stat-card"><span id="finishedMonth">0</span><small>今月の読了</small></div>
+          <div class="stat-card"><span id="finishedYear">0</span><small>今年の読了</small></div>
+          <div class="stat-card"><span id="finishedTotal">0</span><small>累計読了</small></div>
+          <div class="stat-card"><span id="favoriteCount">0</span><small>お気に入り</small></div>
+        </div>
+        <h3>今月読了した本</h3>
+        <ul id="finishedMonthList" class="simple-list"></ul>
+        <h3>今年読了した本</h3>
+        <ul id="finishedYearList" class="simple-list"></ul>
+      </div>
+
+      <div class="panel">
+        <h2>読書カレンダー</h2>
+        <div id="heatmap" class="heatmap" aria-label="最近12週間の読書記録"></div>
+        <p class="note">色が濃いほど、その日に長く読んでいます。</p>
+        <h2>読書の旅</h2>
+        <p id="journeyText" class="journey">累計0ページ</p>
+        <div class="bar"><div id="journeyFill" class="bar-fill journey-fill"></div></div>
+        <h2>バッジ</h2>
+        <div id="badgeList" class="badge-list"></div>
+      </div>
+    </section>
+
+    <section id="quests" class="grid">
+      <div class="panel">
+        <h2>ウィークリークエスト</h2>
+        <ul id="weeklyQuests" class="quest-list"></ul>
+        <h2>手動で記録</h2>
+        <form id="manualForm" class="manual-form">
+          <label>分数<input id="manualMinutes" type="number" min="1" value="25" required></label>
+          <label>ページ<input id="manualPages" type="number" min="0" value="10"></label>
+          <label>本<select id="manualBookSelect"></select></label>
+          <label class="wide">今日の1行<input id="manualMemo" type="text" placeholder="心に残った一文や感想"></label>
+          <button class="primary" type="submit">記録して経験値を得る</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>コインショップ</h2>
+        <div id="shopList" class="shop-list"></div>
+        <h2>データ</h2>
+        <p class="note">データはこの端末に自動保存されます。MacとiPhoneの間で移すときはエクスポート／インポートを使ってください。</p>
+        <div class="data-actions">
+          <button id="exportBtn" type="button">エクスポート</button>
+          <label class="import-label">インポート<input id="importFile" type="file" accept="application/json" hidden></label>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">読書クエスト — Mac / iPhone対応PWA。iPhoneでは共有メニューから「ホーム画面に追加」してください。</footer>
+  </main>
+
+  <div id="sessionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sessionTitle">
+    <div class="modal-card">
+      <h2 id="sessionTitle">お疲れさまでした！</h2>
+      <p id="sessionSummary" class="note"></p>
+      <form id="sessionForm" class="manual-form">
+        <label>読んだページ<input id="sessionPages" type="number" min="0" value="10"></label>
+        <label>本<select id="sessionBookSelect"></select></label>
+        <label class="wide">今日の1行<input id="sessionMemo" type="text" placeholder="心に残った一文や感想（経験値ボーナス）"></label>
+        <div class="modal-actions">
+          <button class="primary" type="submit">記録する</button>
+          <button id="sessionSkip" type="button">記録しない</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="app.js?v=1"></script>
+</body>
+</html>
