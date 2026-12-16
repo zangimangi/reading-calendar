@@ -11,7 +11,7 @@ const els = {
   manualForm: $("manualForm"), manualDate: $("manualDate"), manualPages: $("manualPages"),
   manualBookSelect: $("manualBookSelect"),
   bookForm: $("bookForm"), bookTitle: $("bookTitle"), bookAuthor: $("bookAuthor"),
-  bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookList: $("bookList"),
+  bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookList: $("bookList"), filterCount: $("filterCount"),
   finishedMonth: $("finishedMonth"), finishedYear: $("finishedYear"),
   finishedTotal: $("finishedTotal"), favoriteCount: $("favoriteCount"),
   finishedMonthList: $("finishedMonthList"), finishedYearList: $("finishedYearList"),
@@ -286,6 +286,8 @@ function renderBooks() {
     : shelfFilter === "favorite" ? b.favorite
     : b.status === shelfFilter);
   els.bookList.innerHTML = "";
+  const filterLabels = { all: "すべて", reading: "読んでいる", want: "積読", finished: "読了", favorite: "★ お気に入り" };
+  els.filterCount.textContent = `${filterLabels[shelfFilter] || shelfFilter}：${books.length}冊`;
   if (!books.length) {
     els.bookList.innerHTML = `<div class="empty">${shelfFilter === "favorite" ? "お気に入りの本はまだありません。本の☆を押して登録しましょう。" : "本がありません。上のフォームから追加しましょう。"}</div>`;
     return;
