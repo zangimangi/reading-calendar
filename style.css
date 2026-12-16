@@ -463,3 +463,4 @@ button:active{transform:translateY(0) scale(.98)}
 .pencil-btn:hover{opacity:1}
 .pencil-btn svg{width:18px;height:18px;display:block}
 .cover-title-input{grid-column:1/-1;background:transparent!important;border:none!important;border-bottom:1.5px dashed currentColor!important;border-radius:0!important;font-family:var(--serif);font-size:22px!important;text-align:center;color:inherit;padding:4px 2px!important;outline:none}
+.spine.status-reading{padding-top:42px}
