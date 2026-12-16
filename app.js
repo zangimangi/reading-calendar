@@ -11,7 +11,7 @@ const els = {
   manualForm: $("manualForm"), manualDate: $("manualDate"), manualPages: $("manualPages"),
   manualBookSelect: $("manualBookSelect"),
   bookForm: $("bookForm"), bookTitle: $("bookTitle"), bookAuthor: $("bookAuthor"),
-  bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookList: $("bookList"), filterCount: $("filterCount"),
+  bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookFinishedUnknown: $("bookFinishedUnknown"), bookList: $("bookList"), filterCount: $("filterCount"),
   finishedMonth: $("finishedMonth"), finishedYear: $("finishedYear"),
   finishedTotal: $("finishedTotal"), favoriteCount: $("favoriteCount"),
   finishedMonthList: $("finishedMonthList"), finishedYearList: $("finishedYearList"),
@@ -95,6 +95,7 @@ function recordSession({ date, minutes, reachedPage, bookId }) {
 function finishBook(book, date, announce = true) {
   book.status = "finished";
   book.finishedAt = date || todayKey();
+  book.finishedUnknown = false;
   if (book.totalPages) book.currentPage = book.totalPages;
   save();
   if (announce) { render(); toast(`「${book.title}」読了！🎉`); }
@@ -229,10 +230,12 @@ els.bookForm.addEventListener("submit", (e) => {
     totalPages: Number(els.bookTotalPages.value || 0),
     currentPage: status === "finished" ? Number(els.bookTotalPages.value || 0) : 0,
     status, favorite: false,
-    finishedAt: status === "finished" ? todayKey() : null,
+    finishedAt: status === "finished" && !els.bookFinishedUnknown.checked ? todayKey() : null,
+    finishedUnknown: status === "finished" && els.bookFinishedUnknown.checked,
     createdAt: todayKey(),
   });
-  els.bookForm.reset(); save(); render();
+  els.bookForm.reset();
+  els.bookStatus.value = "want"; save(); render();
   toast("本棚に追加しました📚");
 });
 function bookCard(book) {
@@ -245,7 +248,7 @@ function bookCard(book) {
       <div><div class="book-title"></div><div class="book-author"></div></div>
       <button type="button" class="fav-btn${book.favorite ? " on" : ""}" title="お気に入り">${book.favorite ? "★" : "☆"}</button>
     </div>
-    <span class="book-status">${statusLabel}${book.finishedAt ? `（${book.finishedAt}）` : ""}</span>
+    <span class="book-status">${statusLabel}${book.finishedAt ? `（${book.finishedAt}）` : book.status === "finished" ? "（日付不明）" : ""}</span>
     ${book.totalPages ? `<div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
     <div class="book-progress">${book.currentPage || 0} / ${book.totalPages}ページ（${pct}%）</div>` : ""}
     <div class="page-edit">
@@ -255,6 +258,7 @@ function bookCard(book) {
     <div class="book-actions">
       ${book.status === "want" ? '<button type="button" data-act="reading">読み始める</button>' : ""}
       ${book.status === "reading" ? '<button type="button" data-act="want">積読へ</button><button type="button" data-act="finish">読了にする</button>' : ""}
+      ${book.status !== "finished" ? '<button type="button" data-act="finishUnknown">日付不明で読了</button>' : ""}
       ${book.status === "finished" ? '<button type="button" data-act="reading">読んでいるに戻す</button>' : ""}
       <button type="button" data-act="delete">削除</button>
     </div>`;
@@ -271,7 +275,8 @@ function bookCard(book) {
       if (book.totalPages && book.currentPage >= book.totalPages && book.status !== "finished") { finishBook(book); return; }
       save(); render();
     } else if (act === "finish") finishBook(book);
-    else if (act === "reading" || act === "want") { book.status = act; book.finishedAt = null; save(); render(); }
+    else if (act === "reading" || act === "want") { book.status = act; book.finishedAt = null; book.finishedUnknown = false; save(); render(); }
+    else if (act === "finishUnknown") { book.status = "finished"; book.finishedAt = null; book.finishedUnknown = true; save(); render(); toast(`『${book.title}』を日付不明で読了に記録しました`); }
     else if (act === "delete") {
       if (confirm(`「${book.title}」を削除しますか？（読書記録は残ります）`)) {
         state.books = state.books.filter((b) => b.id !== book.id); save(); render();
@@ -331,7 +336,7 @@ function renderSpines() {
     spine.style.background = bookColor(book.title);
     spine.style.height = `${92 + (book.title.length % 5) * 7}px`;
     spine.textContent = `${book.favorite ? "★" : ""}${book.title}`;
-    spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} 読了 ${book.finishedAt || ""}`;
+    spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} 読了 ${book.finishedAt || "日付不明"}`;
     els.spineShelf.appendChild(spine);
   });
 }
@@ -660,7 +665,7 @@ function render() {
     if (!books.length) { el.innerHTML = `<li>${empty}</li>`; return; }
     books.forEach((b) => {
       const li = document.createElement("li");
-      li.textContent = `${b.favorite ? "★ " : ""}${b.title}${b.author ? `（${b.author}）` : ""} — ${b.finishedAt || ""}`;
+      li.textContent = `${b.favorite ? "★ " : ""}${b.title}${b.author ? `（${b.author}）` : ""} — ${b.finishedAt || "日付不明"}`;
       el.appendChild(li);
     });
   };
