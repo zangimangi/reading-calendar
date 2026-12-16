@@ -471,3 +471,9 @@ button:active{transform:translateY(0) scale(.98)}
 .spine-row:last-child{margin-bottom:6px}
 .line-finished{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 .goal-line{stroke:var(--gold);stroke-width:1.5;stroke-dasharray:6 5;opacity:.65}
+.line-pages{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.dot-pages{fill:var(--panel);stroke:var(--accent);stroke-width:2}
+.bar-finished{fill:var(--gold);opacity:.75}
+.tt-pages{color:var(--accent)}
+.tt-minutes{color:var(--accent-2)}
+.tt-finished{color:var(--gold)}

@@ -770,27 +770,20 @@ function renderStats() {
   let cum = 0;
   months.forEach((m) => { cum += m.finished; m.cumFinished = cum; });
   els.seriesBtns.forEach((b) => b.classList.toggle("active", !!seriesVisible[b.dataset.series]));
-  // 複合グラフ：ページ=棒（左軸）、分数=折れ線（右軸）、読了=◆マーカー
-  const W = 720, H = 280, padL = 46, padR = 46, padT = 30, padB = 30;
-  const plotW = W - padL - padR, plotH = H - padT - padB;
-  const maxPages = niceCeil(Math.max(1, ...months.map((m) => m.pages)));
-  const maxMinutes = niceCeil(Math.max(1, ...months.map((m) => m.minutes)));
-  const slot = plotW / 12, barW = Math.min(34, slot * 0.56);
-  const cx = (i) => padL + slot * i + slot / 2;
-  const yPages = (v) => padT + plotH - (v / maxPages) * plotH;
-  const yMinutes = (v) => padT + plotH - (v / maxMinutes) * plotH;
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${statsYear}年の月別ページ数・分数・読了冊数">`;
-  for (let i = 0; i <= 4; i += 1) {
-    const y = padT + plotH - (plotH / 4) * i;
-    svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" class="chart-grid"/>`;
-    if (seriesVisible.pages) svg += `<text x="${padL - 6}" y="${y + 4}" class="chart-axis axis-pages" text-anchor="end">${Math.round((maxPages / 4) * i)}</text>`;
-    if (seriesVisible.minutes) svg += `<text x="${W - padR + 6}" y="${y + 4}" class="chart-axis axis-minutes">${Math.round((maxMinutes / 4) * i)}</text>`;
+  // 複合グラフ：ページ=折れ線（左軸）、分数=折れ線（右軸）、読了=月ごとの棒
+  const maxFinished = Math.max(1, ...months.map((m) => m.finished));
+  const yFinished = (v) => padT + plotH - (v / maxFinished) * plotH;
+  if (seriesVisible.finished) {
+    months.forEach((m, i) => {
+      const y = yFinished(m.finished);
+      svg += `<rect x="${cx(i) - barW / 2}" y="${y}" width="${barW}" height="${Math.max(padT + plotH - y, m.finished ? 2 : 0)}" rx="3" class="bar-finished"/>`;
+    });
   }
   if (seriesVisible.pages) {
+    const pts = months.map((m, i) => `${cx(i)},${yPages(m.pages)}`).join(" ");
+    svg += `<polyline points="${pts}" class="line-pages"/>`;
     months.forEach((m, i) => {
-      const y = yPages(m.pages);
-      svg += `<rect x="${cx(i) - barW / 2}" y="${y}" width="${barW}" height="${Math.max(padT + plotH - y, m.pages ? 2 : 0)}" rx="3" class="bar-pages"/>`;
-      if (m.pages) svg += `<text x="${cx(i)}" y="${y - 5}" class="chart-value-svg" text-anchor="middle">${m.pages}</text>`;
+      svg += `<circle cx="${cx(i)}" cy="${yPages(m.pages)}" r="3.5" class="dot-pages"/>`;
     });
   }
   if (seriesVisible.minutes) {
@@ -798,27 +791,6 @@ function renderStats() {
     svg += `<polyline points="${pts}" class="line-minutes"/>`;
     months.forEach((m, i) => {
       svg += `<circle cx="${cx(i)}" cy="${yMinutes(m.minutes)}" r="3.5" class="dot-minutes"/>`;
-    });
-  }
-  if (seriesVisible.finished) {
-    const maxCum = Math.max(goal, months[11].cumFinished, 1);
-    const yCum = (v) => padT + plotH - (v / maxCum) * plotH;
-    // 年間目標ライン
-    svg += `<line x1="${padL}" y1="${yCum(goal)}" x2="${W - padR}" y2="${yCum(goal)}" class="goal-line"/>`;
-    svg += `<text x="${padL + 4}" y="${yCum(goal) - 6}" class="chart-value-svg finished-label">目標${goal}冊</text>`;
-    // 累計ステップ線
-    let d = `M ${cx(0)} ${yCum(months[0].cumFinished)}`;
-    for (let i = 1; i < 12; i += 1) {
-      d += ` L ${cx(i)} ${yCum(months[i - 1].cumFinished)} L ${cx(i)} ${yCum(months[i].cumFinished)}`;
-    }
-    svg += `<path d="${d}" class="line-finished"/>`;
-    months.forEach((m, i) => {
-      if (!m.finished) return;
-      const cy = yCum(m.cumFinished);
-      svg += `<path d="M ${cx(i)} ${cy - 6} L ${cx(i) + 6} ${cy} L ${cx(i)} ${cy + 6} L ${cx(i) - 6} ${cy} Z" class="marker-finished"/>`;
-      const anchor = i >= 10 ? "end" : "middle";
-      const lx = i >= 10 ? cx(i) + 8 : cx(i);
-      svg += `<text x="${lx}" y="${cy - 11}" class="chart-value-svg finished-label" text-anchor="${anchor}">${m.cumFinished}冊</text>`;
     });
   }
   months.forEach((m, i) => {
@@ -833,7 +805,7 @@ function renderStats() {
   els.yearChart.querySelectorAll(".chart-hover").forEach((rect) => {
     const show = (e) => {
       const m = months[Number(rect.dataset.month)];
-      els.chartTooltip.innerHTML = `<strong>${statsYear}年${m.month}月</strong><br>ページ：${m.pages}ページ<br>分数：${m.minutes}分<br>読了：${m.finished}冊（累計${m.cumFinished}冊）`;
+      els.chartTooltip.innerHTML = `<strong>${statsYear}年${m.month}月</strong><br><span class="tt-pages">● ページ：${m.pages}ページ</span><br><span class="tt-minutes">● 分数：${m.minutes}分</span><br><span class="tt-finished">● 読了：${m.finished}冊</span>`;
       els.chartTooltip.classList.remove("hidden");
       guide.setAttribute("x1", cx(m.month - 1));
       guide.setAttribute("x2", cx(m.month - 1));
