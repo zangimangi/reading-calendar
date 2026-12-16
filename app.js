@@ -24,7 +24,7 @@ const els = {
   statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"),
   yearChart: $("yearChart"), statsSummary: $("statsSummary"),
   soundToggle: $("soundToggle"),
-  spineShelf: $("spineShelf"), draftStart: $("draftStart"), draftArea: $("draftArea"), wantList: $("wantList"),
+  spineShelf: $("spineShelf"), draftStart: $("draftStart"), draftArea: $("draftArea"), wantList: $("wantList"), draftHistory: $("draftHistory"),
   annualGoalInput: $("annualGoalInput"), annualGoalText: $("annualGoalText"),
   goalRingFill: $("goalRingFill"), goalRingText: $("goalRingText"),
   themeBtns: [...document.querySelectorAll("[data-theme]")],
@@ -37,7 +37,7 @@ const els = {
 };
 
 function defaultState() {
-  return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "dark", sound: true, annualGoal: 12 };
+  return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "dark", sound: true, annualGoal: 12, draftHistory: [] };
 }
 function loadState() {
   try {
@@ -334,7 +334,9 @@ function renderSpines() {
   });
 }
 
-// ---------- 積読ドラフト（トーナメント） ----------
+// ---------- 積読ドラフト（勝ち残り方式） ----------
+// 積読の全ての本から2冊ずつ比べて読みたい方を選び、
+// 勝った本が次の本と対決する。最後の1冊を「その回で一番読みたい本」として記録する。
 let draft = null;
 function startDraft() {
   const want = state.books.filter((b) => b.status === "want");
@@ -343,17 +345,24 @@ function startDraft() {
     return;
   }
   const shuffled = [...want].sort(() => Math.random() - 0.5);
-  draft = { round: shuffled, winners: [], index: 0, roundNo: 1 };
+  draft = { champion: shuffled[0], queue: shuffled.slice(1), total: want.length, matchNo: 1 };
   renderDraft();
 }
 function renderDraft() {
   els.draftArea.classList.remove("hidden");
-  if (draft.round.length === 1 && draft.index === 0 && draft.winners.length === 0) {
-    const champion = draft.round[0];
-    els.draftArea.innerHTML = `<h3>🏆 優勝</h3><p class="journey"></p>
+  if (!draft.queue.length) {
+    const champion = draft.champion;
+    // 結果を記録（過去3回分を表示）
+    state.draftHistory = state.draftHistory || [];
+    state.draftHistory.unshift({
+      date: todayKey(), bookId: champion.id, title: champion.title,
+      author: champion.author || "", participants: draft.total,
+    });
+    save();
+    els.draftArea.innerHTML = `<h3>🏆 その回で一番読みたい本</h3><p class="journey"></p>
       <button type="button" class="primary" id="draftChampion">この本を読み始める</button>
       <button type="button" id="draftClose">閉じる</button>`;
-    els.draftArea.querySelector(".journey").textContent = `次に読む本は『${champion.title}』です`;
+    els.draftArea.querySelector(".journey").textContent = `『${champion.title}』（${draft.total}冊の中から選出）`;
     els.draftArea.querySelector("#draftChampion").addEventListener("click", () => {
       champion.status = "reading";
       draft = null;
@@ -362,32 +371,16 @@ function renderDraft() {
       toast(`『${champion.title}』を読み始めます📖`);
     });
     els.draftArea.querySelector("#draftClose").addEventListener("click", () => {
-      draft = null; els.draftArea.classList.add("hidden");
+      draft = null; els.draftArea.classList.add("hidden"); render();
     });
+    renderDraftHistory();
     return;
   }
-  if (draft.index >= draft.round.length) {
-    draft.round = draft.winners;
-    draft.winners = [];
-    draft.index = 0;
-    draft.roundNo += 1;
-    renderDraft();
-    return;
-  }
-  if (draft.index === draft.round.length - 1) {
-    // 奇数なら最後の1冊は不戦勝
-    draft.winners.push(draft.round[draft.index]);
-    draft.index += 1;
-    renderDraft();
-    return;
-  }
-  const a = draft.round[draft.index];
-  const b = draft.round[draft.index + 1];
-  const totalMatches = Math.floor(draft.round.length / 2);
-  const matchNo = draft.index / 2 + 1;
+  const a = draft.champion;
+  const b = draft.queue[0];
   els.draftArea.innerHTML = `
-    <div>第${draft.roundNo}回戦　${matchNo} / ${totalMatches}試合（残り${draft.round.length}冊）</div>
-    <div class="note">次に読みたい方を選んでください</div>
+    <div>第${draft.matchNo}試合 ／ 全${draft.total - 1}試合（残り${draft.queue.length + 1}冊）</div>
+    <div class="note">読みたい方を選んでください。勝った本が次の本と対決します。</div>
     <div class="draft-vs">
       <button type="button" class="draft-choice" id="draftA"></button>
       <strong>VS</strong>
@@ -399,13 +392,27 @@ function renderDraft() {
     small.textContent = `${book.author || ""}${book.totalPages ? ` ／ ${book.totalPages}ページ` : ""}${book.favorite ? " ★" : ""}`;
     el.appendChild(small);
     el.addEventListener("click", () => {
-      draft.winners.push(book);
-      draft.index += 2;
+      draft.champion = book;
+      draft.queue.shift();
+      draft.matchNo += 1;
       renderDraft();
     });
   };
   fill(els.draftArea.querySelector("#draftA"), a);
   fill(els.draftArea.querySelector("#draftB"), b);
+}
+function renderDraftHistory() {
+  els.draftHistory.innerHTML = "";
+  const history = (state.draftHistory || []).slice(0, 3);
+  if (!history.length) {
+    els.draftHistory.innerHTML = "<li>まだドラフト結果がありません</li>";
+    return;
+  }
+  history.forEach((h) => {
+    const li = document.createElement("li");
+    li.textContent = `${h.date}：🏆『${h.title}』${h.author ? `（${h.author}）` : ""}（${h.participants}冊の中から選出）`;
+    els.draftHistory.appendChild(li);
+  });
 }
 els.draftStart.addEventListener("click", startDraft);
 
@@ -636,6 +643,7 @@ function render() {
       els.wantList.appendChild(li);
     });
   }
+  renderDraftHistory();
   els.draftStart.disabled = wantBooks.length < 2;
   els.draftStart.textContent = wantBooks.length < 2 ? "ドラフト開始（積読2冊以上で可能）" : "ドラフト開始";
   fillBookSelects();

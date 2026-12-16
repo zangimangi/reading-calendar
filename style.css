@@ -295,3 +295,4 @@ img,svg{max-width:100%}
   .manual-form{grid-template-columns:1fr 1fr}
   input,select{font-size:16px} /* iOSの自動ズーム防止 */
 }
+body[data-theme="light"] .tabs button.active{color:var(--accent)}

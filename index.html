@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
   <main class="wrap">
@@ -158,11 +158,13 @@
     <section id="draft" data-panel="draft" hidden>
       <div class="panel">
         <h2>積読ドラフト</h2>
-        <p class="note">積読の本をトーナメント形式で対決させて、次に読む1冊を決めます。読みたい方を選んでいくだけです。</p>
+        <p class="note">積読の本を2冊ずつ比べて読みたい方を選び、勝ち残った本が次の本と対決します。最後の1冊が「その回で一番読みたい本」として記録されます。</p>
       <div class="draft-head">
         <button id="draftStart" type="button">ドラフト開始</button>
       </div>
       <div id="draftArea" class="draft-area hidden"></div>
+        <h3>ドラフト結果（過去3回）</h3>
+        <ul id="draftHistory" class="simple-list"></ul>
         <h3>積読リスト</h3>
         <ul id="wantList" class="simple-list"></ul>
       </div>
@@ -243,6 +245,6 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>
