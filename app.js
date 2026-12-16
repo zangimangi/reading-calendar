@@ -771,6 +771,21 @@ function renderStats() {
   months.forEach((m) => { cum += m.finished; m.cumFinished = cum; });
   els.seriesBtns.forEach((b) => b.classList.toggle("active", !!seriesVisible[b.dataset.series]));
   // 複合グラフ：ページ=折れ線（左軸）、分数=折れ線（右軸）、読了=月ごとの棒
+  const W = 720, H = 280, padL = 46, padR = 46, padT = 30, padB = 30;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxPages = niceCeil(Math.max(1, ...months.map((m) => m.pages)));
+  const maxMinutes = niceCeil(Math.max(1, ...months.map((m) => m.minutes)));
+  const slot = plotW / 12, barW = Math.min(34, slot * 0.56);
+  const cx = (i) => padL + slot * i + slot / 2;
+  const yPages = (v) => padT + plotH - (v / maxPages) * plotH;
+  const yMinutes = (v) => padT + plotH - (v / maxMinutes) * plotH;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${statsYear}年の月別ページ数・分数・読了冊数">`;
+  for (let i = 0; i <= 4; i += 1) {
+    const y = padT + plotH - (plotH / 4) * i;
+    svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" class="chart-grid"/>`;
+    if (seriesVisible.pages) svg += `<text x="${padL - 6}" y="${y + 4}" class="chart-axis axis-pages" text-anchor="end">${Math.round((maxPages / 4) * i)}</text>`;
+    if (seriesVisible.minutes) svg += `<text x="${W - padR + 6}" y="${y + 4}" class="chart-axis axis-minutes">${Math.round((maxMinutes / 4) * i)}</text>`;
+  }
   const maxFinished = Math.max(1, ...months.map((m) => m.finished));
   const yFinished = (v) => padT + plotH - (v / maxFinished) * plotH;
   if (seriesVisible.finished) {
