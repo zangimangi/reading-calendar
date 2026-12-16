@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <main class="wrap">
@@ -87,6 +87,7 @@
         <div class="filters" role="group" aria-label="本棚フィルター">
           <button type="button" data-filter="all" class="active">すべて</button>
           <button type="button" data-filter="reading">読んでいる</button>
+          <button type="button" data-filter="want">積読</button>
           <button type="button" data-filter="finished">読了</button>
           <button type="button" data-filter="favorite">★ お気に入り</button>
         </div>
@@ -97,10 +98,18 @@
         <input id="bookTotalPages" type="number" min="1" placeholder="総ページ数">
         <select id="bookStatus">
           <option value="reading">読んでいる</option>
+          <option value="want">積読</option>
           <option value="finished">読了</option>
         </select>
         <button class="primary" type="submit">本を追加</button>
       </form>
+      <h3>読了の本棚</h3>
+      <div id="spineShelf" class="spine-shelf"></div>
+      <div class="draft-head">
+        <h3>積読ドラフト（次に読む本を決める）</h3>
+        <button id="draftStart" type="button">ドラフト開始</button>
+      </div>
+      <div id="draftArea" class="draft-area hidden"></div>
       <div id="bookList" class="book-list"></div>
     </section>
 
@@ -165,6 +174,22 @@
         </div>
         <div id="yearChart" class="year-chart"></div>
         <p id="statsSummary" class="note"></p>
+        <div class="annual-goal">
+          <div class="goal-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+              <circle id="goalRingFill" class="ring-fill goal-ring-fill" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <div class="goal-ring-center"><span id="goalRingText">0%</span></div>
+          </div>
+          <div>
+            <h3>年間目標</h3>
+            <p id="annualGoalText" class="note"></p>
+            <label class="custom-min">今年の目標
+              <input id="annualGoalInput" type="number" min="1" max="1000" placeholder="冊数">冊
+            </label>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -210,6 +235,6 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

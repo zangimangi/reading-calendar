@@ -163,3 +163,24 @@ label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4
 .sound-toggle{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--text)}
 .sound-toggle input{width:auto}
 @media(max-width:760px){.chart-bar{width:9px}.chart-value{font-size:9px}}
+.book-list{grid-template-columns:1fr}
+.book-card{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.book-card .book-head{flex:1 1 220px}
+.book-card .bar{flex:1 1 160px}
+.book-card .page-edit{margin-top:0}
+.book-card .book-actions{margin-top:0}
+.spine-shelf{display:flex;align-items:flex-end;gap:3px;min-height:120px;padding:10px 12px 0;border-bottom:10px solid #5b3a24;background:linear-gradient(180deg,transparent 92%,rgba(0,0,0,.25));overflow-x:auto;margin-bottom:14px}
+.spine{flex:0 0 auto;width:34px;border-radius:4px 4px 0 0;color:#fff;display:flex;align-items:flex-start;justify-content:center;padding:8px 2px;writing-mode:vertical-rl;font-size:12px;font-weight:700;letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-shadow:inset -4px 0 rgba(0,0,0,.25)}
+.spine.favorite{outline:2px solid var(--gold);outline-offset:-2px}
+.spine-empty{color:var(--muted);font-size:13px;padding-bottom:14px}
+.draft-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.draft-area{background:var(--panel-2);border:1px solid var(--gold);border-radius:14px;padding:16px;margin-bottom:14px;text-align:center}
+.draft-area.hidden{display:none}
+.draft-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-top:10px}
+.draft-choice{font-size:17px;font-weight:800;padding:22px 12px;border-radius:14px;min-height:96px}
+.draft-choice small{display:block;font-weight:400;color:var(--muted);margin-top:6px;font-size:13px}
+.annual-goal{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--border);padding-top:16px}
+.goal-ring{position:relative;width:120px;height:120px}
+.goal-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.goal-ring-fill{stroke:var(--gold);stroke-dasharray:327;stroke-dashoffset:327}
+.goal-ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}

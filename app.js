@@ -24,6 +24,9 @@ const els = {
   statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"),
   yearChart: $("yearChart"), statsSummary: $("statsSummary"),
   soundToggle: $("soundToggle"),
+  spineShelf: $("spineShelf"), draftStart: $("draftStart"), draftArea: $("draftArea"),
+  annualGoalInput: $("annualGoalInput"), annualGoalText: $("annualGoalText"),
+  goalRingFill: $("goalRingFill"), goalRingText: $("goalRingText"),
   themeBtns: [...document.querySelectorAll("[data-theme]")],
   sessionModal: $("sessionModal"), sessionSummary: $("sessionSummary"),
   sessionForm: $("sessionForm"), sessionPages: $("sessionPages"),
@@ -34,14 +37,12 @@ const els = {
 };
 
 function defaultState() {
-  return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "default", sound: true };
+  return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "default", sound: true, annualGoal: 12 };
 }
 function loadState() {
   try {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY));
     const state = raw ? Object.assign(defaultState(), raw) : defaultState();
-    // 旧バージョンの「積読」は「読んでいる」に寄せる
-    state.books.forEach((b) => { if (b.status === "want") b.status = "reading"; });
     return state;
   } catch { return defaultState(); }
 }
@@ -237,7 +238,7 @@ els.bookForm.addEventListener("submit", (e) => {
 function bookCard(book) {
   const card = document.createElement("div");
   card.className = `book-card${book.favorite ? " favorite" : ""}`;
-  const statusLabel = book.status === "finished" ? "読了" : "読んでいる";
+  const statusLabel = { reading: "読んでいる", want: "積読", finished: "読了" }[book.status] || "読んでいる";
   const pct = book.totalPages ? Math.min(100, Math.round(((book.currentPage || 0) / book.totalPages) * 100)) : 0;
   card.innerHTML = `
     <div class="book-head">
@@ -252,7 +253,9 @@ function bookCard(book) {
       <button type="button" data-act="page">更新</button>
     </div>
     <div class="book-actions">
-      ${book.status !== "finished" ? '<button type="button" data-act="finish">読了にする</button>' : '<button type="button" data-act="reading">読んでいるに戻す</button>'}
+      ${book.status === "want" ? '<button type="button" data-act="reading">読み始める</button>' : ""}
+      ${book.status === "reading" ? '<button type="button" data-act="want">積読へ</button><button type="button" data-act="finish">読了にする</button>' : ""}
+      ${book.status === "finished" ? '<button type="button" data-act="reading">読んでいるに戻す</button>' : ""}
       <button type="button" data-act="delete">削除</button>
     </div>`;
   card.querySelector(".book-title").textContent = book.title;
@@ -268,7 +271,7 @@ function bookCard(book) {
       if (book.totalPages && book.currentPage >= book.totalPages && book.status !== "finished") { finishBook(book); return; }
       save(); render();
     } else if (act === "finish") finishBook(book);
-    else if (act === "reading") { book.status = "reading"; book.finishedAt = null; save(); render(); }
+    else if (act === "reading" || act === "want") { book.status = act; book.finishedAt = null; save(); render(); }
     else if (act === "delete") {
       if (confirm(`「${book.title}」を削除しますか？（読書記録は残ります）`)) {
         state.books = state.books.filter((b) => b.id !== book.id); save(); render();
@@ -304,6 +307,107 @@ function fillBookSelects() {
     if (prev) sel.value = prev;
   });
 }
+
+// ---------- 読了の本棚（背表紙） ----------
+function bookColor(title) {
+  let hash = 0;
+  for (const ch of title) hash = (hash * 31 + ch.codePointAt(0)) % 360;
+  return `hsl(${hash} 55% 38%)`;
+}
+function renderSpines() {
+  const finished = finishedBooks()
+    .slice()
+    .sort((a, b) => (a.finishedAt || "").localeCompare(b.finishedAt || ""));
+  els.spineShelf.innerHTML = "";
+  if (!finished.length) {
+    els.spineShelf.innerHTML = '<div class="spine-empty">読了した本が、ここに背表紙として並んでいきます。</div>';
+    return;
+  }
+  finished.forEach((book) => {
+    const spine = document.createElement("div");
+    spine.className = `spine${book.favorite ? " favorite" : ""}`;
+    spine.style.background = bookColor(book.title);
+    spine.style.height = `${92 + (book.title.length % 5) * 7}px`;
+    spine.textContent = `${book.favorite ? "★" : ""}${book.title}`;
+    spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} 読了 ${book.finishedAt || ""}`;
+    els.spineShelf.appendChild(spine);
+  });
+}
+
+// ---------- 積読ドラフト（トーナメント） ----------
+let draft = null;
+function startDraft() {
+  const want = state.books.filter((b) => b.status === "want");
+  if (want.length < 2) {
+    toast("積読が2冊以上あるとドラフトできます");
+    return;
+  }
+  const shuffled = [...want].sort(() => Math.random() - 0.5);
+  draft = { round: shuffled, winners: [], index: 0, roundNo: 1 };
+  renderDraft();
+}
+function renderDraft() {
+  els.draftArea.classList.remove("hidden");
+  if (draft.round.length === 1 && draft.index === 0 && draft.winners.length === 0) {
+    const champion = draft.round[0];
+    els.draftArea.innerHTML = `<h3>🏆 優勝</h3><p class="journey"></p>
+      <button type="button" class="primary" id="draftChampion">この本を読み始める</button>
+      <button type="button" id="draftClose">閉じる</button>`;
+    els.draftArea.querySelector(".journey").textContent = `次に読む本は『${champion.title}』です`;
+    els.draftArea.querySelector("#draftChampion").addEventListener("click", () => {
+      champion.status = "reading";
+      draft = null;
+      els.draftArea.classList.add("hidden");
+      save(); render();
+      toast(`『${champion.title}』を読み始めます📖`);
+    });
+    els.draftArea.querySelector("#draftClose").addEventListener("click", () => {
+      draft = null; els.draftArea.classList.add("hidden");
+    });
+    return;
+  }
+  if (draft.index >= draft.round.length) {
+    draft.round = draft.winners;
+    draft.winners = [];
+    draft.index = 0;
+    draft.roundNo += 1;
+    renderDraft();
+    return;
+  }
+  if (draft.index === draft.round.length - 1) {
+    // 奇数なら最後の1冊は不戦勝
+    draft.winners.push(draft.round[draft.index]);
+    draft.index += 1;
+    renderDraft();
+    return;
+  }
+  const a = draft.round[draft.index];
+  const b = draft.round[draft.index + 1];
+  const totalMatches = Math.floor(draft.round.length / 2);
+  const matchNo = draft.index / 2 + 1;
+  els.draftArea.innerHTML = `
+    <div>第${draft.roundNo}回戦　${matchNo} / ${totalMatches}試合（残り${draft.round.length}冊）</div>
+    <div class="note">次に読みたい方を選んでください</div>
+    <div class="draft-vs">
+      <button type="button" class="draft-choice" id="draftA"></button>
+      <strong>VS</strong>
+      <button type="button" class="draft-choice" id="draftB"></button>
+    </div>`;
+  const fill = (el, book) => {
+    el.textContent = book.title;
+    const small = document.createElement("small");
+    small.textContent = `${book.author || ""}${book.totalPages ? ` ／ ${book.totalPages}ページ` : ""}${book.favorite ? " ★" : ""}`;
+    el.appendChild(small);
+    el.addEventListener("click", () => {
+      draft.winners.push(book);
+      draft.index += 2;
+      renderDraft();
+    });
+  };
+  fill(els.draftArea.querySelector("#draftA"), a);
+  fill(els.draftArea.querySelector("#draftB"), b);
+}
+els.draftStart.addEventListener("click", startDraft);
 
 // ---------- カレンダー ----------
 const now = new Date();
@@ -444,11 +548,23 @@ function renderStats() {
       <div class="chart-label">${m.month}月</div>`;
     els.yearChart.appendChild(col);
   });
+  // 年間目標（表示中の年）
+  const goal = state.annualGoal || 12;
+  const goalFinished = finishedBooks().filter((b) => (b.finishedAt || "").startsWith(`${statsYear}-`)).length;
+  const pct = Math.min(100, Math.round((goalFinished / goal) * 100));
+  els.annualGoalInput.value = goal;
+  els.goalRingText.textContent = `${pct}%`;
+  els.goalRingFill.style.strokeDashoffset = String(327 * (1 - pct / 100));
+  els.annualGoalText.textContent = `${statsYear}年は ${goalFinished} / ${goal}冊読了${goalFinished >= goal ? "。目標達成！🎉" : `（あと${goal - goalFinished}冊）`}`;
   const totalPages = months.reduce((a, m) => a + m.pages, 0);
   const totalFinished = months.reduce((a, m) => a + m.finished, 0);
   els.statsSummary.textContent = `${statsYear}年は合計 ${totalPages}ページ、${totalFinished}冊読了しました。`;
 }
 els.statsPrev.addEventListener("click", () => { statsYear -= 1; renderStats(); });
+els.annualGoalInput.addEventListener("change", () => {
+  state.annualGoal = Math.max(1, Math.min(1000, Number(els.annualGoalInput.value || 12)));
+  save(); renderStats();
+});
 els.statsNext.addEventListener("click", () => { statsYear += 1; renderStats(); });
 
 // ---------- 設定 ----------
@@ -510,6 +626,7 @@ function render() {
   els.soundToggle.checked = state.sound !== false;
   fillBookSelects();
   renderBooks();
+  renderSpines();
   renderStats();
   renderCalendar();
   renderMonthlySummary();
@@ -531,7 +648,6 @@ els.importFile.addEventListener("change", async () => {
   if (!file) return;
   try {
     state = Object.assign(defaultState(), JSON.parse(await file.text()));
-    state.books.forEach((b) => { if (b.status === "want") b.status = "reading"; });
     save(); render();
     toast("データをインポートしました");
   } catch { toast("インポートに失敗しました（JSON形式を確認してください）"); }
