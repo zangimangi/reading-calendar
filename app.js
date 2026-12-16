@@ -24,7 +24,7 @@ const els = {
   statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"),
   yearChart: $("yearChart"), statsSummary: $("statsSummary"),
   soundToggle: $("soundToggle"),
-  spineShelf: $("spineShelf"), draftStart: $("draftStart"), draftArea: $("draftArea"),
+  spineShelf: $("spineShelf"), draftStart: $("draftStart"), draftArea: $("draftArea"), wantList: $("wantList"),
   annualGoalInput: $("annualGoalInput"), annualGoalText: $("annualGoalText"),
   goalRingFill: $("goalRingFill"), goalRingText: $("goalRingText"),
   themeBtns: [...document.querySelectorAll("[data-theme]")],
@@ -624,6 +624,20 @@ function render() {
 
   els.themeBtns.forEach((b) => b.classList.toggle("active", b.dataset.theme === (state.theme === "light" ? "light" : "dark")));
   els.soundToggle.checked = state.sound !== false;
+  // 積読リスト（ドラフトタブ）
+  els.wantList.innerHTML = "";
+  const wantBooks = state.books.filter((b) => b.status === "want");
+  if (!wantBooks.length) {
+    els.wantList.innerHTML = "<li>積読の本はまだありません。本棚タブでステータス「積読」で追加してください。</li>";
+  } else {
+    wantBooks.forEach((b) => {
+      const li = document.createElement("li");
+      li.textContent = `${b.favorite ? "★ " : ""}『${b.title}』${b.author ? `（${b.author}）` : ""}${b.totalPages ? ` ${b.totalPages}ページ` : ""}`;
+      els.wantList.appendChild(li);
+    });
+  }
+  els.draftStart.disabled = wantBooks.length < 2;
+  els.draftStart.textContent = wantBooks.length < 2 ? "ドラフト開始（積読2冊以上で可能）" : "ドラフト開始";
   fillBookSelects();
   renderBooks();
   renderSpines();

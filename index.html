@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
   <main class="wrap">
@@ -33,6 +33,7 @@
       <button type="button" data-tab="today" class="active">📖 読む</button>
       <button type="button" data-tab="shelf">📚 本棚</button>
       <button type="button" data-tab="records">📅 記録</button>
+      <button type="button" data-tab="draft">🎲 ドラフト</button>
       <button type="button" data-tab="stats">📈 統計</button>
       <button type="button" data-tab="settings">⚙️ 設定</button>
     </nav>
@@ -105,11 +106,6 @@
       </form>
       <h3>読了の本棚</h3>
       <div id="spineShelf" class="spine-shelf"></div>
-      <div class="draft-head">
-        <h3>積読ドラフト（次に読む本を決める）</h3>
-        <button id="draftStart" type="button">ドラフト開始</button>
-      </div>
-      <div id="draftArea" class="draft-area hidden"></div>
       <div id="bookList" class="book-list"></div>
     </section>
 
@@ -157,6 +153,20 @@
 
     </section>
 
+
+
+    <section id="draft" data-panel="draft" hidden>
+      <div class="panel">
+        <h2>積読ドラフト</h2>
+        <p class="note">積読の本をトーナメント形式で対決させて、次に読む1冊を決めます。読みたい方を選んでいくだけです。</p>
+      <div class="draft-head">
+        <button id="draftStart" type="button">ドラフト開始</button>
+      </div>
+      <div id="draftArea" class="draft-area hidden"></div>
+        <h3>積読リスト</h3>
+        <ul id="wantList" class="simple-list"></ul>
+      </div>
+    </section>
 
     <section id="stats" data-panel="stats" hidden>
       <div class="panel">
@@ -233,6 +243,6 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
