@@ -430,10 +430,15 @@ els.draftStart.addEventListener("click", startDraft);
 // 次に読む本：積読の背表紙棚（最大20冊）。勝ち残り回数が多い順、次に追加が古い順
 function renderNextBook() {
   const wins = state.draftWins || {};
+  const championId = (state.draftHistory || [])[0]?.bookId;
   const want = state.books
     .filter((b) => b.status === "want")
     .slice()
-    .sort((a, b) => (wins[b.id] || 0) - (wins[a.id] || 0) || String(a.createdAt || "").localeCompare(String(b.createdAt || "")) || String(a.id).localeCompare(String(b.id)))
+    .sort((a, b) =>
+      (b.id === championId) - (a.id === championId) ||
+      (wins[b.id] || 0) - (wins[a.id] || 0) ||
+      String(a.createdAt || "").localeCompare(String(b.createdAt || "")) ||
+      String(a.id).localeCompare(String(b.id)))
     .slice(0, 20);
   els.nextBookPanel.hidden = false;
   els.nextBookArea.innerHTML = "";
@@ -472,7 +477,7 @@ function renderNextBook() {
   els.nextBookArea.appendChild(shelf);
   const hint = document.createElement("p");
   hint.className = "note";
-  hint.textContent = "ドラフトで勝ち残った回数が多い本から左に並んでいます。背表紙をクリックすると「読んでいる」に移行します。";
+  hint.textContent = "一番左が直近のドラフトで一番読みたい本、その後は勝ち残った回数が多い順です。背表紙をクリックすると「読んでいる」に移行します。";
   els.nextBookArea.appendChild(hint);
 }
 
