@@ -298,12 +298,27 @@ function renderCalendar() {
     const cell = document.createElement("button");
     cell.type = "button";
     cell.className = `cal-day${key === todayKey() ? " today" : ""}${key === selectedDay ? " selected" : ""}${pages ? " has" : ""}`;
-    const titles = [...new Set(sessionsOn(key).map((s) => s.bookTitle || "（本未選択）"))];
-    cell.innerHTML = `<span class="cal-num">${day}</span>` +
-      (pages ? `<span class="cal-pages">${pages}p</span>` : "") +
-      (titles.length ? `<span class="cal-book"></span>` : "") +
-      (finished.length ? `<span class="cal-finished">🎉読了</span>` : "");
-    if (titles.length) cell.querySelector(".cal-book").textContent = titles.join("・");
+    // 本ごとにページ数を集計して「何の本を何ページ」が分かるように表示
+    const byBook = {};
+    sessionsOn(key).forEach((s) => {
+      const title = s.bookTitle || (state.books.find((b) => b.id === s.bookId) || {}).title || "（本未選択）";
+      byBook[title] = (byBook[title] || 0) + s.pages;
+    });
+    cell.innerHTML = `<span class="cal-num">${day}</span>`;
+    Object.entries(byBook).forEach(([title, bookPages]) => {
+      const line = document.createElement("span");
+      line.className = "cal-book";
+      line.textContent = `『${title}』${bookPages}p`;
+      line.title = `『${title}』 ${bookPages}ページ`;
+      cell.appendChild(line);
+    });
+    finished.forEach((b) => {
+      const line = document.createElement("span");
+      line.className = "cal-finished";
+      line.textContent = `🎉『${b.title}』読了`;
+      line.title = `『${b.title}』をこの日に読了`;
+      cell.appendChild(line);
+    });
     cell.addEventListener("click", () => { selectedDay = key; renderCalendar(); renderDayDetail(); });
     els.calendar.appendChild(cell);
   }
