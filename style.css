@@ -342,3 +342,5 @@ button:active{transform:translateY(0) scale(.98)}
 .bracket-book.won{border-color:var(--accent);color:var(--accent);font-weight:700}
 .bracket-book.lost{opacity:.38;text-decoration:line-through}
 .bracket-book.in-match{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);font-weight:700}
+.spine-shelf.spine-expanded{flex-wrap:wrap;overflow-x:visible;row-gap:18px;align-content:flex-end}
+.spine-shelf.spine-expanded .spine{box-shadow:inset -4px 0 rgba(0,0,0,.25),0 10px 0 -2px #5b3a24}

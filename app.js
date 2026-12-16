@@ -344,6 +344,7 @@ function renderSpines() {
   els.spineNote.textContent = spineExpanded
     ? `読了した本すべて（${finished.length}冊）を表示しています。`
     : `お気に入りの読了本を最大30冊まで表示しています（現在${favorites.length}冊）。`;
+  els.spineShelf.classList.toggle("spine-expanded", spineExpanded);
   els.spineShelf.innerHTML = "";
   if (!shown.length) {
     els.spineShelf.innerHTML = `<div class="spine-empty">${finished.length ? "お気に入りの読了本はまだありません。「すべて見る」で読了した本を表示できます。" : "読了した本が、ここに背表紙として並んでいきます。"}</div>`;
