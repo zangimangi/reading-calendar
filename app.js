@@ -351,9 +351,9 @@ function renderSpines() {
   });
 }
 
-// ---------- 積読ドラフト（勝ち残り方式） ----------
-// 積読の全ての本から2冊ずつ比べて読みたい方を選び、
-// 勝った本が次の本と対決する。最後の1冊を「その回で一番読みたい本」として記録する。
+// ---------- 積読ドラフト（トーナメント方式） ----------
+// 1回戦で全ての本を順々に対決させ、勝った本が次の回戦へ進む。
+// 対戦表（ブラケット）で残っている本が視覚的にわかる。
 let draft = null;
 function startDraft() {
   const want = state.books.filter((b) => b.status === "want");
@@ -362,14 +362,55 @@ function startDraft() {
     return;
   }
   const shuffled = [...want].sort(() => Math.random() - 0.5);
-  draft = { champion: shuffled[0], queue: shuffled.slice(1), total: want.length, matchNo: 1 };
+  draft = { rounds: [shuffled], winners: [], index: 0, total: want.length };
   renderDraft();
+}
+function bracketHtml() {
+  const roundNames = (i, total) =>
+    i === total - 1 && draft.rounds[i].length === 1 ? "優勝" :
+    draft.rounds[i].length === 2 ? "決勝" :
+    draft.rounds[i].length <= 4 ? "準決勝" : `${i + 1}回戦`;
+  const cols = draft.rounds.map((books, ri) => {
+    const isCurrent = ri === draft.rounds.length - 1;
+    const items = books.map((book, bi) => {
+      const decided = !isCurrent || bi < draft.index;
+      const won = decided && (draft.rounds[ri + 1] || draft.winners).includes(book);
+      const inMatch = isCurrent && (bi === draft.index || bi === draft.index + 1) && draft.index < books.length - 1;
+      const cls = ["bracket-book", won ? "won" : decided ? "lost" : "", inMatch ? "in-match" : ""].join(" ");
+      return `<div class="${cls}"></div>`;
+    });
+    return { name: roundNames(ri, draft.rounds.length), books, items };
+  });
+  return cols;
+}
+function renderBracket(container) {
+  const wrap = document.createElement("div");
+  wrap.className = "bracket";
+  bracketHtml().forEach((col) => {
+    const colEl = document.createElement("div");
+    colEl.className = "bracket-col";
+    const head = document.createElement("div");
+    head.className = "bracket-head";
+    head.textContent = col.name;
+    colEl.appendChild(head);
+    col.books.forEach((book, bi) => {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = col.items[bi];
+      const el = tmp.firstChild;
+      el.textContent = book.title;
+      el.title = book.title;
+      colEl.appendChild(el);
+    });
+    wrap.appendChild(colEl);
+  });
+  container.appendChild(wrap);
 }
 function renderDraft() {
   els.draftArea.classList.remove("hidden");
-  if (!draft.queue.length) {
-    const champion = draft.champion;
-    // 結果を記録（過去3回分を表示）
+  const round = draft.rounds[draft.rounds.length - 1];
+  // 優勝決定
+  if (round.length === 1 && draft.index === 0) {
+    const champion = round[0];
     state.draftHistory = state.draftHistory || [];
     state.draftHistory.unshift({
       date: todayKey(), bookId: champion.id, title: champion.title,
@@ -379,6 +420,7 @@ function renderDraft() {
     els.draftArea.innerHTML = `<h3>その回で一番読みたい本</h3><p class="journey"></p>
       <button type="button" class="primary" id="draftChampion">この本を読み始める</button>
       <button type="button" id="draftClose">閉じる</button>`;
+    renderBracket(els.draftArea);
     els.draftArea.querySelector(".journey").textContent = `『${champion.title}』（${draft.total}冊の中から選出）`;
     els.draftArea.querySelector("#draftChampion").addEventListener("click", () => {
       champion.status = "reading";
@@ -393,16 +435,35 @@ function renderDraft() {
     renderDraftHistory();
     return;
   }
-  const a = draft.champion;
-  const b = draft.queue[0];
+  // 回戦終了 → 次の回戦へ
+  if (draft.index >= round.length) {
+    draft.rounds.push(draft.winners);
+    draft.winners = [];
+    draft.index = 0;
+    renderDraft();
+    return;
+  }
+  // 奇数なら最後の1冊は不戦勝で次へ
+  if (draft.index === round.length - 1) {
+    draft.winners.push(round[draft.index]);
+    draft.index += 1;
+    renderDraft();
+    return;
+  }
+  const a = round[draft.index];
+  const b = round[draft.index + 1];
+  const roundNo = draft.rounds.length;
+  const matchNo = draft.index / 2 + 1;
+  const totalMatches = Math.floor(round.length / 2);
   els.draftArea.innerHTML = `
-    <div>第${draft.matchNo}試合 ／ 全${draft.total - 1}試合（残り${draft.queue.length + 1}冊）</div>
-    <div class="note">読みたい方を選んでください。勝った本が次の本と対決します。</div>
+    <div>${round.length === 2 ? "決勝" : `${roundNo}回戦`}　${matchNo} / ${totalMatches}試合（この回戦に残り${round.length}冊）</div>
+    <div class="note">読みたい方を選んでください。勝った本が次の回戦へ進みます。</div>
     <div class="draft-vs">
       <button type="button" class="draft-choice" id="draftA"></button>
       <strong>VS</strong>
       <button type="button" class="draft-choice" id="draftB"></button>
     </div>`;
+  renderBracket(els.draftArea);
   const fill = (el, book) => {
     el.textContent = book.title;
     const small = document.createElement("small");
@@ -412,9 +473,8 @@ function renderDraft() {
       state.draftWins = state.draftWins || {};
       state.draftWins[book.id] = (state.draftWins[book.id] || 0) + 1;
       save();
-      draft.champion = book;
-      draft.queue.shift();
-      draft.matchNo += 1;
+      draft.winners.push(book);
+      draft.index += 2;
       renderDraft();
     });
   };
