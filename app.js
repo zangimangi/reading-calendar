@@ -31,15 +31,22 @@ const els = {
   filterBtns: [...document.querySelectorAll("[data-filter]")],
 };
 
+// 古いHTMLがキャッシュに残っていても全体が止まらないよう、欠けた要素はダミーで補う
+Object.keys(els).forEach((k) => { if (els[k] == null) els[k] = document.createElement("div"); });
+
 function defaultState() {
   return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "dark", sound: true, annualGoal: 12, draftHistory: [] };
 }
 function loadState() {
+  const rawText = localStorage.getItem(SAVE_KEY);
+  if (!rawText) return defaultState();
   try {
-    const raw = JSON.parse(localStorage.getItem(SAVE_KEY));
-    const state = raw ? Object.assign(defaultState(), raw) : defaultState();
-    return state;
-  } catch { return defaultState(); }
+    return Object.assign(defaultState(), JSON.parse(rawText));
+  } catch {
+    // 読めないデータは上書きせず退避する（復旧用）
+    try { localStorage.setItem(`${SAVE_KEY}-backup-${Date.now()}`, rawText); } catch { /* 退避できなくても続行 */ }
+    return defaultState();
+  }
 }
 let state = loadState();
 function save() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
