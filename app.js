@@ -11,20 +11,15 @@ const els = {
   manualForm: $("manualForm"), manualFinish: $("manualFinish"), favPopup: $("favPopup"), favPopupClose: $("favPopupClose"), favPopupStar: $("favPopupStar"), favPopupBook: $("favPopupBook"), manualDate: $("manualDate"), manualPages: $("manualPages"),
   manualBookSelect: $("manualBookSelect"),
   bookForm: $("bookForm"), bookTitle: $("bookTitle"), bookAuthor: $("bookAuthor"),
-  bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookFinishedUnknown: $("bookFinishedUnknown"), filterCount: $("filterCount"), spineSort: $("spineSort"), wantSort: $("wantSort"), draftHistorySort: $("draftHistorySort"),
-  finishedMonth: $("finishedMonth"), finishedYear: $("finishedYear"),
-  finishedTotal: $("finishedTotal"), favoriteCount: $("favoriteCount"),
-  finishedMonthList: $("finishedMonthList"), finishedYearList: $("finishedYearList"),
+  bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookFinishedUnknown: $("bookFinishedUnknown"), filterCount: $("filterCount"), spineSort: $("spineSort"), draftHistorySort: $("draftHistorySort"),
+  finishedTotal: $("finishedTotal"), favoriteCount: $("favoriteCount"), totalPages: $("totalPages"), totalMinutes: $("totalMinutes"),
   calPrev: $("calPrev"), calNext: $("calNext"), calTitle: $("calTitle"),
-  monthlySummaryTitle: $("monthlySummaryTitle"), summaryPages: $("summaryPages"),
-  summaryDays: $("summaryDays"), summaryFinished: $("summaryFinished"),
-  summaryAvg: $("summaryAvg"), summaryTopBook: $("summaryTopBook"),
   calendar: $("calendar"), dayDetailTitle: $("dayDetailTitle"), dayDetail: $("dayDetail"),
   exportBtn: $("exportBtn"), importFile: $("importFile"),
   statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"),
-  yearChart: $("yearChart"), statsSummary: $("statsSummary"),
+  yearChart: $("yearChart"), monthTable: $("monthTable"), statsSummary: $("statsSummary"), metricBtns: [...document.querySelectorAll("[data-metric]")],
   soundToggle: $("soundToggle"),
-  spineShelf: $("spineShelf"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), wantList: $("wantList"), draftHistory: $("draftHistory"), bookEditPopup: $("bookEditPopup"), bookEditClose: $("bookEditClose"), bookEditForm: $("bookEditForm"), bookEditDelete: $("bookEditDelete"), editTitle: $("editTitle"), editAuthor: $("editAuthor"), editStatus: $("editStatus"), editCurrentPage: $("editCurrentPage"), editTotalPages: $("editTotalPages"), editFinishedAt: $("editFinishedAt"), editFavorite: $("editFavorite"), editFinishedUnknown: $("editFinishedUnknown"),
+  spineShelf: $("spineShelf"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), draftHistory: $("draftHistory"), bookEditPopup: $("bookEditPopup"), bookEditClose: $("bookEditClose"), bookEditForm: $("bookEditForm"), bookEditDelete: $("bookEditDelete"), editTitle: $("editTitle"), editAuthor: $("editAuthor"), editStatus: $("editStatus"), editCurrentPage: $("editCurrentPage"), editTotalPages: $("editTotalPages"), editFinishedAt: $("editFinishedAt"), editFavorite: $("editFavorite"), editFinishedUnknown: $("editFinishedUnknown"),
   annualGoalInput: $("annualGoalInput"), annualGoalText: $("annualGoalText"),
   goalRingFill: $("goalRingFill"), goalRingText: $("goalRingText"),
   themeBtns: [...document.querySelectorAll("[data-theme]")],
@@ -321,7 +316,6 @@ function renderBooks() {
   renderSpines();
 }
 els.spineSort.addEventListener("change", () => { state.spineSort = els.spineSort.value; save(); renderSpines(); });
-els.wantSort.addEventListener("change", () => { state.wantSort = els.wantSort.value; save(); render(); });
 els.draftHistorySort.addEventListener("change", () => { state.draftHistorySort = els.draftHistorySort.value; save(); renderDraftHistory(); });
 
 // 背表紙クリックで開く編集ポップアップ（更新・修正・削除）
@@ -667,71 +661,79 @@ function renderDayDetail() {
 }
 els.calPrev.addEventListener("click", () => {
   calMonth -= 1; if (calMonth < 0) { calMonth = 11; calYear -= 1; }
-  renderCalendar(); renderMonthlySummary();
+  renderCalendar();
 });
 els.calNext.addEventListener("click", () => {
   calMonth += 1; if (calMonth > 11) { calMonth = 0; calYear += 1; }
-  renderCalendar(); renderMonthlySummary();
+  renderCalendar();
 });
-function renderMonthlySummary() {
-  const prefix = `${calYear}-${String(calMonth + 1).padStart(2, "0")}`;
-  const monthSessions = state.sessions.filter((s) => s.date.startsWith(prefix));
-  const pages = monthSessions.reduce((a, s) => a + s.pages, 0);
-  const days = new Set(monthSessions.filter((s) => s.pages > 0).map((s) => s.date)).size;
-  const finished = finishedBooks().filter((b) => (b.finishedAt || "").startsWith(prefix));
-  const byBook = {};
-  monthSessions.forEach((s) => {
-    const title = s.bookTitle || "（本未選択）";
-    byBook[title] = (byBook[title] || 0) + s.pages;
-  });
-  const top = Object.entries(byBook).sort((a, b) => b[1] - a[1])[0];
-  els.monthlySummaryTitle.textContent = `${calYear}年${calMonth + 1}月のサマリー`;
-  els.summaryPages.textContent = pages;
-  els.summaryDays.textContent = days;
-  els.summaryFinished.textContent = finished.length;
-  els.summaryAvg.textContent = days ? Math.round(pages / days) : 0;
-  els.summaryTopBook.textContent = top
-    ? `一番読んだ本：『${top[0]}』（${top[1]}ページ）${finished.length ? ` ／ 読了：${finished.map((b) => `『${b.title}』`).join("、")}` : ""}`
-    : "この月の記録はまだありません。";
-}
-
 // ---------- 統計 ----------
 let statsYear = new Date().getFullYear();
+let chartMetric = "pages";
+const METRICS = {
+  pages: { label: "ページ数", unit: "ページ", color: "var(--accent)" },
+  minutes: { label: "読んだ分数", unit: "分", color: "var(--accent-2)" },
+  finished: { label: "読了冊数", unit: "冊", color: "var(--gold)" },
+};
+function monthStats(year) {
+  return Array.from({ length: 12 }, (_, i) => {
+    const prefix = `${year}-${String(i + 1).padStart(2, "0")}`;
+    const sessions = state.sessions.filter((s) => s.date.startsWith(prefix));
+    return {
+      month: i + 1,
+      pages: sessions.reduce((a, s) => a + s.pages, 0),
+      minutes: sessions.reduce((a, s) => a + (s.minutes || 0), 0),
+      finished: finishedBooks().filter((b) => (b.finishedAt || "").startsWith(prefix)).length,
+    };
+  });
+}
 function renderStats() {
   els.statsTitle.textContent = `${statsYear}年`;
-  const months = Array.from({ length: 12 }, (_, i) => {
-    const prefix = `${statsYear}-${String(i + 1).padStart(2, "0")}`;
-    const pages = state.sessions.filter((s) => s.date.startsWith(prefix)).reduce((a, s) => a + s.pages, 0);
-    const finished = finishedBooks().filter((b) => (b.finishedAt || "").startsWith(prefix)).length;
-    return { month: i + 1, pages, finished };
+  const months = monthStats(statsYear);
+  const metric = METRICS[chartMetric];
+  els.metricBtns.forEach((b) => b.classList.toggle("active", b.dataset.metric === chartMetric));
+  // SVG棒グラフ：指標切り替え式で、データが増えても見通しを保つ
+  const W = 720, H = 260, padL = 44, padR = 10, padT = 26, padB = 30;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const max = Math.max(1, ...months.map((m) => m[chartMetric]));
+  const niceMax = max <= 5 ? 5 : Math.ceil(max / 5) * 5;
+  const slot = plotW / 12, barW = Math.min(34, slot * 0.58);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${statsYear}年の月別${metric.label}">`;
+  for (let i = 0; i <= 4; i += 1) {
+    const v = (niceMax / 4) * i;
+    const y = padT + plotH - (v / niceMax) * plotH;
+    svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" class="chart-grid"/>`;
+    svg += `<text x="${padL - 6}" y="${y + 4}" class="chart-axis" text-anchor="end">${Math.round(v)}</text>`;
+  }
+  months.forEach((m, i) => {
+    const v = m[chartMetric];
+    const h = (v / niceMax) * plotH;
+    const x = padL + slot * i + (slot - barW) / 2;
+    const y = padT + plotH - h;
+    svg += `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(h, v ? 2 : 0)}" rx="3" fill="${metric.color}"><title>${m.month}月：${v}${metric.unit}（${m.pages}ページ／${m.minutes}分／読了${m.finished}冊）</title></rect>`;
+    if (v) svg += `<text x="${x + barW / 2}" y="${y - 5}" class="chart-value-svg" text-anchor="middle">${v}</text>`;
+    svg += `<text x="${padL + slot * i + slot / 2}" y="${H - 8}" class="chart-axis" text-anchor="middle">${m.month}月</text>`;
   });
-  const maxPages = Math.max(1, ...months.map((m) => m.pages));
-  const maxFinished = Math.max(1, ...months.map((m) => m.finished));
-  els.yearChart.innerHTML = "";
-  months.forEach((m) => {
-    const col = document.createElement("div");
-    col.className = "chart-month";
-    col.innerHTML = `
-      <div class="chart-value">${m.pages ? `${m.pages}p` : ""}${m.finished ? `<br>${m.finished}冊` : ""}</div>
-      <div class="chart-bars">
-        <div class="chart-bar pages" style="height:${Math.max(2, (m.pages / maxPages) * 170)}px" title="${m.month}月：${m.pages}ページ"></div>
-        <div class="chart-bar finished" style="height:${Math.max(2, (m.finished / maxFinished) * 170)}px" title="${m.month}月：読了${m.finished}冊"></div>
-      </div>
-      <div class="chart-label">${m.month}月</div>`;
-    els.yearChart.appendChild(col);
-  });
+  svg += "</svg>";
+  els.yearChart.innerHTML = svg;
+  // 月別数値表（グラフの補完）
+  const totals = months.reduce((a, m) => ({ pages: a.pages + m.pages, minutes: a.minutes + m.minutes, finished: a.finished + m.finished }), { pages: 0, minutes: 0, finished: 0 });
+  els.monthTable.innerHTML = `<table><thead><tr><th></th>${months.map((m) => `<th>${m.month}月</th>`).join("")}<th>合計</th></tr></thead><tbody>
+    <tr><th>ページ</th>${months.map((m) => `<td>${m.pages || ""}</td>`).join("")}<td><strong>${totals.pages}</strong></td></tr>
+    <tr><th>分数</th>${months.map((m) => `<td>${m.minutes || ""}</td>`).join("")}<td><strong>${totals.minutes}</strong></td></tr>
+    <tr><th>読了</th>${months.map((m) => `<td>${m.finished || ""}</td>`).join("")}<td><strong>${totals.finished}</strong></td></tr>
+  </tbody></table>`;
   // 年間目標（表示中の年）
   const goal = state.annualGoal || 12;
-  const goalFinished = finishedBooks().filter((b) => (b.finishedAt || "").startsWith(`${statsYear}-`)).length;
+  const goalFinished = totals.finished;
   const pct = Math.min(100, Math.round((goalFinished / goal) * 100));
   els.annualGoalInput.value = goal;
   els.goalRingText.textContent = `${pct}%`;
   els.goalRingFill.style.strokeDashoffset = String(327 * (1 - pct / 100));
   els.annualGoalText.textContent = `${statsYear}年は ${goalFinished} / ${goal}冊読了${goalFinished >= goal ? "。目標達成！" : `（あと${goal - goalFinished}冊）`}`;
-  const totalPages = months.reduce((a, m) => a + m.pages, 0);
-  const totalFinished = months.reduce((a, m) => a + m.finished, 0);
-  els.statsSummary.textContent = `${statsYear}年は合計 ${totalPages}ページ、${totalFinished}冊読了しました。`;
+  els.statsSummary.textContent = `${statsYear}年は合計 ${totals.pages}ページ、${totals.minutes}分、${totals.finished}冊読了しました。`;
 }
+els.metricBtns.forEach((btn) => btn.addEventListener("click", () => { chartMetric = btn.dataset.metric; renderStats(); }));
 els.statsPrev.addEventListener("click", () => { statsYear -= 1; renderStats(); });
 els.annualGoalInput.addEventListener("change", () => {
   state.annualGoal = Math.max(1, Math.min(1000, Number(els.annualGoalInput.value || 12)));
@@ -774,41 +776,14 @@ function render() {
     });
   }
 
-  const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const yearPrefix = `${now.getFullYear()}-`;
-  const monthBooks = finishedBooks().filter((b) => (b.finishedAt || "").startsWith(monthPrefix));
-  const yearBooks = finishedBooks().filter((b) => (b.finishedAt || "").startsWith(yearPrefix));
-  els.finishedMonth.textContent = monthBooks.length;
-  els.finishedYear.textContent = yearBooks.length;
   els.finishedTotal.textContent = finishedBooks().length;
   els.favoriteCount.textContent = state.books.filter((b) => b.favorite).length;
-  const fillList = (el, books, empty) => {
-    el.innerHTML = "";
-    if (!books.length) { el.innerHTML = `<li>${empty}</li>`; return; }
-    books.forEach((b) => {
-      const li = document.createElement("li");
-      li.textContent = `${b.favorite ? "★ " : ""}${b.title}${b.author ? `（${b.author}）` : ""} — ${b.finishedAt || "日付不明"}`;
-      el.appendChild(li);
-    });
-  };
-  fillList(els.finishedMonthList, monthBooks, "今月読了した本はまだありません");
-  fillList(els.finishedYearList, yearBooks, "今年読了した本はまだありません");
+  els.totalPages.textContent = state.sessions.reduce((a, s) => a + s.pages, 0);
+  els.totalMinutes.textContent = state.sessions.reduce((a, s) => a + (s.minutes || 0), 0);
 
   els.themeBtns.forEach((b) => b.classList.toggle("active", b.dataset.theme === (state.theme === "light" ? "light" : "dark")));
   els.soundToggle.checked = state.sound !== false;
-  // 積読リスト（ドラフトタブ）
-  els.wantList.innerHTML = "";
-  const wantBooks = sortBooks(state.books.filter((b) => b.status === "want"), state.wantSort || "draft-wins");
-  if (!wantBooks.length) {
-    els.wantList.innerHTML = "<li>積読の本はまだありません。本棚タブでステータス「積読」で追加してください。</li>";
-  } else {
-    wantBooks.forEach((b) => {
-      const li = document.createElement("li");
-      const wins = (state.draftWins || {})[b.id] || 0;
-      li.textContent = `${b.favorite ? "★ " : ""}『${b.title}』${b.author ? `（${b.author}）` : ""}${b.totalPages ? ` ${b.totalPages}ページ` : ""}${wins ? ` ／ ドラフト${wins}勝` : ""}`;
-      els.wantList.appendChild(li);
-    });
-  }
+  const wantBooks = state.books.filter((b) => b.status === "want");
   renderDraftHistory();
   els.draftStart.disabled = wantBooks.length < 2;
   els.draftStart.textContent = wantBooks.length < 2 ? "ドラフト開始（積読2冊以上で可能）" : "ドラフト開始";
@@ -816,7 +791,6 @@ function render() {
   renderBooks();
   renderStats();
   renderCalendar();
-  renderMonthlySummary();
   renderDayDetail();
   renderTimer();
 }
@@ -850,7 +824,6 @@ tabBtns.forEach((btn) => btn.addEventListener("click", () => {
 }));
 
 els.spineSort.value = state.spineSort || "added-desc";
-els.wantSort.value = state.wantSort || "draft-wins";
 els.draftHistorySort.value = state.draftHistorySort || "date-desc";
 els.manualDate.value = todayKey();
 els.focusCustom.value = state.focusMinutes;

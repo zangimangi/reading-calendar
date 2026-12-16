@@ -32,7 +32,6 @@
     <nav class="tabs" aria-label="メニュー">
       <button type="button" data-tab="today" class="active"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg> 読む</button>
       <button type="button" data-tab="shelf"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 20V8l3-1v13"/><path d="M11 20V6h3v14"/><path d="M16 20l2.5-11 2.5 1L19 20"/></svg> 本棚</button>
-      <button type="button" data-tab="records"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg> 記録</button>
       <button type="button" data-tab="draft"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h4l8 12h4"/><path d="M20 6h-4l-2.5 3.8M4 18h4l2.5-3.8"/><path d="M17 3l3 3-3 3M17 15l3 3-3 3"/></svg> ドラフト</button>
       <button type="button" data-tab="stats"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg> 統計</button>
       <button type="button" data-tab="settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg> 設定</button>
@@ -131,49 +130,6 @@
       <div id="spineShelf" class="spine-shelf spine-expanded"></div>
     </section>
 
-    <section id="records" data-panel="records" hidden>
-      <div class="panel">
-        <h2>読了の記録</h2>
-        <div class="stat-cards">
-          <div class="stat-card"><span id="finishedMonth">0</span><small>今月の読了</small></div>
-          <div class="stat-card"><span id="finishedYear">0</span><small>今年の読了</small></div>
-          <div class="stat-card"><span id="finishedTotal">0</span><small>累計読了</small></div>
-          <div class="stat-card"><span id="favoriteCount">0</span><small>お気に入り</small></div>
-        </div>
-        <h3>今月読了した本</h3>
-        <ul id="finishedMonthList" class="simple-list"></ul>
-        <h3>今年読了した本</h3>
-        <ul id="finishedYearList" class="simple-list"></ul>
-      </div>
-
-      <div class="panel">
-        <h2 id="monthlySummaryTitle">月間サマリー</h2>
-        <div class="stat-cards">
-          <div class="stat-card"><span id="summaryPages">0</span><small>読んだページ</small></div>
-          <div class="stat-card"><span id="summaryDays">0</span><small>読んだ日数</small></div>
-          <div class="stat-card"><span id="summaryFinished">0</span><small>読了した本</small></div>
-          <div class="stat-card"><span id="summaryAvg">0</span><small>1日平均ページ</small></div>
-        </div>
-        <p id="summaryTopBook" class="note"></p>
-      </div>
-
-      <div class="panel">
-        <div class="section-head">
-          <h2>読書カレンダー</h2>
-          <div class="cal-nav">
-            <button id="calPrev" type="button">← 前月</button>
-            <span id="calTitle" class="cal-title"></span>
-            <button id="calNext" type="button">翌月 →</button>
-          </div>
-        </div>
-        <div class="cal-weekdays"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
-        <div id="calendar" class="calendar"></div>
-        <p class="note">各日に「読んだ本とページ数」と「読了した本」が表示されます。日付を押すと詳細が出ます。</p>
-        <h3 id="dayDetailTitle">日付を選んでください</h3>
-        <ul id="dayDetail" class="simple-list"></ul>
-      </div>
-
-    </section>
 
 
 
@@ -197,21 +153,6 @@
           </label>
         </div>
         <ul id="draftHistory" class="simple-list"></ul>
-        <div class="draft-head">
-          <h3>積読リスト</h3>
-          <label class="sort-label">並び替え
-            <select id="wantSort">
-              <option value="draft-wins">ドラフト勝ち回数順</option>
-              <option value="added-asc">追加が古い順</option>
-              <option value="added-desc">追加が新しい順</option>
-              <option value="title">タイトル順</option>
-              <option value="author">著者順</option>
-              <option value="pages-asc">ページ数が少ない順</option>
-              <option value="pages-desc">ページ数が多い順</option>
-            </select>
-          </label>
-        </div>
-        <ul id="wantList" class="simple-list"></ul>
       </div>
     </section>
 
@@ -225,11 +166,13 @@
             <button id="statsNext" type="button">翌年 →</button>
           </div>
         </div>
-        <div class="chart-legend">
-          <span><i class="legend-pages"></i>読んだページ数</span>
-          <span><i class="legend-finished"></i>読了冊数</span>
+        <div class="filters chart-metrics" role="group" aria-label="グラフの指標">
+          <button type="button" data-metric="pages" class="active">ページ数</button>
+          <button type="button" data-metric="minutes">読んだ分数</button>
+          <button type="button" data-metric="finished">読了冊数</button>
         </div>
         <div id="yearChart" class="year-chart"></div>
+        <div id="monthTable" class="month-table"></div>
         <p id="statsSummary" class="note"></p>
         <div class="annual-goal">
           <div class="goal-ring">
@@ -247,6 +190,32 @@
             </label>
           </div>
         </div>
+      </div>
+
+      <div class="panel">
+        <h2>読了の記録</h2>
+        <div class="stat-cards">
+          <div class="stat-card"><span id="finishedTotal">0</span><small>累計読了</small></div>
+          <div class="stat-card"><span id="favoriteCount">0</span><small>お気に入り</small></div>
+          <div class="stat-card"><span id="totalPages">0</span><small>累計ページ</small></div>
+          <div class="stat-card"><span id="totalMinutes">0</span><small>累計分数</small></div>
+        </div>
+        <p class="note">月ごとの読了・ページ・分数は上のグラフで確認できます。</p>
+      </div>
+      <div class="panel">
+        <div class="section-head">
+          <h2>読書カレンダー</h2>
+          <div class="cal-nav">
+            <button id="calPrev" type="button">← 前月</button>
+            <span id="calTitle" class="cal-title"></span>
+            <button id="calNext" type="button">翌月 →</button>
+          </div>
+        </div>
+        <div class="cal-weekdays"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+        <div id="calendar" class="calendar"></div>
+        <p class="note">各日に「読んだ本とページ数」と「読了した本」が表示されます。日付を押すと詳細が出ます。</p>
+        <h3 id="dayDetailTitle">日付を選んでください</h3>
+        <ul id="dayDetail" class="simple-list"></ul>
       </div>
     </section>
 

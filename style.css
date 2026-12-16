@@ -389,3 +389,15 @@ button:active{transform:translateY(0) scale(.98)}
 .book-edit-form .sound-toggle{flex-direction:row;align-items:center;color:var(--text)}
 .book-edit-form input,.book-edit-form select{font-size:16px;padding:8px}
 @media (max-width:560px){.book-edit-form{grid-template-columns:1fr}}
+
+/* 統計グラフ再整備（v36） */
+.chart-metrics{margin:10px 0}
+.year-chart svg{width:100%;height:auto;display:block}
+.chart-grid{stroke:var(--border);stroke-width:1;stroke-dasharray:3 4}
+.chart-axis{fill:var(--muted);font-size:12px}
+.chart-value-svg{fill:var(--text);font-size:12px;font-weight:700}
+.month-table{overflow-x:auto;margin-top:10px}
+.month-table table{border-collapse:collapse;width:100%;font-size:12px;text-align:center}
+.month-table th,.month-table td{border:1px solid var(--border);padding:5px 4px;min-width:34px}
+.month-table thead th{background:var(--panel-2);color:var(--muted)}
+.month-table tbody th{background:var(--panel-2);color:var(--muted);white-space:nowrap}
