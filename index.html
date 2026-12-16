@@ -167,13 +167,15 @@
             <button id="statsNext" type="button">翌年 →</button>
           </div>
         </div>
-        <div class="filters chart-metrics" role="group" aria-label="グラフの指標">
-          <button type="button" data-metric="pages" class="active">ページ数</button>
-          <button type="button" data-metric="minutes">読んだ分数</button>
-          <button type="button" data-metric="finished">読了冊数</button>
+        <div class="chart-legend" role="group" aria-label="グラフの系列表示切り替え">
+          <button type="button" data-series="pages" class="legend-btn active"><i class="legend-pages"></i>ページ数（棒・左軸）</button>
+          <button type="button" data-series="minutes" class="legend-btn active"><i class="legend-minutes"></i>読んだ分数（線・右軸）</button>
+          <button type="button" data-series="finished" class="legend-btn active"><i class="legend-finished"></i>読了冊数（◆）</button>
         </div>
-        <div id="yearChart" class="year-chart"></div>
-        <div id="monthTable" class="month-table"></div>
+        <div class="year-chart-wrap">
+          <div id="yearChart" class="year-chart"></div>
+          <div id="chartTooltip" class="chart-tooltip hidden"></div>
+        </div>
         <p id="statsSummary" class="note"></p>
         <div class="annual-goal">
           <div class="goal-ring">

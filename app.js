@@ -17,7 +17,7 @@ const els = {
   calendar: $("calendar"), dayDetailTitle: $("dayDetailTitle"), dayDetail: $("dayDetail"),
   exportBtn: $("exportBtn"), importFile: $("importFile"),
   statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"),
-  yearChart: $("yearChart"), monthTable: $("monthTable"), statsSummary: $("statsSummary"), metricBtns: [...document.querySelectorAll("[data-metric]")],
+  yearChart: $("yearChart"), chartTooltip: $("chartTooltip"), statsSummary: $("statsSummary"), seriesBtns: [...document.querySelectorAll("[data-series]")],
   soundToggle: $("soundToggle"),
   spineShelf: $("spineShelf"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), draftHistory: $("draftHistory"), bookEditPopup: $("bookEditPopup"), bookEditClose: $("bookEditClose"), bookEditForm: $("bookEditForm"), bookEditDelete: $("bookEditDelete"), editTitle: $("editTitle"), editAuthor: $("editAuthor"), editStatus: $("editStatus"), editCurrentPage: $("editCurrentPage"), editTotalPages: $("editTotalPages"), editFinishedAt: $("editFinishedAt"), editFavorite: $("editFavorite"), editFinishedUnknown: $("editFinishedUnknown"),
   annualGoalInput: $("annualGoalInput"), annualGoalYearLabel: $("annualGoalYearLabel"), annualGoalText: $("annualGoalText"),
@@ -686,12 +686,7 @@ els.calNext.addEventListener("click", () => {
 });
 // ---------- 統計 ----------
 let statsYear = new Date().getFullYear();
-let chartMetric = "pages";
-const METRICS = {
-  pages: { label: "ページ数", unit: "ページ", color: "var(--accent)" },
-  minutes: { label: "読んだ分数", unit: "分", color: "var(--accent-2)" },
-  finished: { label: "読了冊数", unit: "冊", color: "var(--gold)" },
-};
+const seriesVisible = { pages: true, minutes: true, finished: true };
 function monthStats(year) {
   return Array.from({ length: 12 }, (_, i) => {
     const prefix = `${year}-${String(i + 1).padStart(2, "0")}`;
@@ -704,43 +699,85 @@ function monthStats(year) {
     };
   });
 }
+const niceCeil = (v) => {
+  if (v <= 5) return 5;
+  const pow = 10 ** Math.floor(Math.log10(v));
+  return Math.ceil(v / pow) * pow;
+};
 function renderStats() {
   els.statsTitle.textContent = `${statsYear}年`;
   const months = monthStats(statsYear);
-  const metric = METRICS[chartMetric];
-  els.metricBtns.forEach((b) => b.classList.toggle("active", b.dataset.metric === chartMetric));
-  // SVG棒グラフ：指標切り替え式で、データが増えても見通しを保つ
-  const W = 720, H = 260, padL = 44, padR = 10, padT = 26, padB = 30;
+  els.seriesBtns.forEach((b) => b.classList.toggle("active", !!seriesVisible[b.dataset.series]));
+  // 複合グラフ：ページ=棒（左軸）、分数=折れ線（右軸）、読了=◆マーカー
+  const W = 720, H = 280, padL = 46, padR = 46, padT = 30, padB = 30;
   const plotW = W - padL - padR, plotH = H - padT - padB;
-  const max = Math.max(1, ...months.map((m) => m[chartMetric]));
-  const niceMax = max <= 5 ? 5 : Math.ceil(max / 5) * 5;
-  const slot = plotW / 12, barW = Math.min(34, slot * 0.58);
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${statsYear}年の月別${metric.label}">`;
+  const maxPages = niceCeil(Math.max(1, ...months.map((m) => m.pages)));
+  const maxMinutes = niceCeil(Math.max(1, ...months.map((m) => m.minutes)));
+  const slot = plotW / 12, barW = Math.min(34, slot * 0.56);
+  const cx = (i) => padL + slot * i + slot / 2;
+  const yPages = (v) => padT + plotH - (v / maxPages) * plotH;
+  const yMinutes = (v) => padT + plotH - (v / maxMinutes) * plotH;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${statsYear}年の月別ページ数・分数・読了冊数">`;
   for (let i = 0; i <= 4; i += 1) {
-    const v = (niceMax / 4) * i;
-    const y = padT + plotH - (v / niceMax) * plotH;
+    const y = padT + plotH - (plotH / 4) * i;
     svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" class="chart-grid"/>`;
-    svg += `<text x="${padL - 6}" y="${y + 4}" class="chart-axis" text-anchor="end">${Math.round(v)}</text>`;
+    if (seriesVisible.pages) svg += `<text x="${padL - 6}" y="${y + 4}" class="chart-axis axis-pages" text-anchor="end">${Math.round((maxPages / 4) * i)}</text>`;
+    if (seriesVisible.minutes) svg += `<text x="${W - padR + 6}" y="${y + 4}" class="chart-axis axis-minutes">${Math.round((maxMinutes / 4) * i)}</text>`;
+  }
+  if (seriesVisible.pages) {
+    months.forEach((m, i) => {
+      const y = yPages(m.pages);
+      svg += `<rect x="${cx(i) - barW / 2}" y="${y}" width="${barW}" height="${Math.max(padT + plotH - y, m.pages ? 2 : 0)}" rx="3" class="bar-pages"/>`;
+      if (m.pages) svg += `<text x="${cx(i)}" y="${y - 5}" class="chart-value-svg" text-anchor="middle">${m.pages}</text>`;
+    });
+  }
+  if (seriesVisible.minutes) {
+    const pts = months.map((m, i) => `${cx(i)},${yMinutes(m.minutes)}`).join(" ");
+    svg += `<polyline points="${pts}" class="line-minutes"/>`;
+    months.forEach((m, i) => {
+      svg += `<circle cx="${cx(i)}" cy="${yMinutes(m.minutes)}" r="3.5" class="dot-minutes"/>`;
+    });
+  }
+  if (seriesVisible.finished) {
+    months.forEach((m, i) => {
+      if (!m.finished) return;
+      const y = Math.min(yPages(m.pages), seriesVisible.minutes ? yMinutes(m.minutes) : Infinity) - 16;
+      const cy = Math.max(14, y);
+      svg += `<path d="M ${cx(i)} ${cy - 6} L ${cx(i) + 6} ${cy} L ${cx(i)} ${cy + 6} L ${cx(i) - 6} ${cy} Z" class="marker-finished"/>`;
+      svg += `<text x="${cx(i) + 9}" y="${cy + 4}" class="chart-value-svg finished-label">${m.finished}冊</text>`;
+    });
   }
   months.forEach((m, i) => {
-    const v = m[chartMetric];
-    const h = (v / niceMax) * plotH;
-    const x = padL + slot * i + (slot - barW) / 2;
-    const y = padT + plotH - h;
-    svg += `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(h, v ? 2 : 0)}" rx="3" fill="${metric.color}"><title>${m.month}月：${v}${metric.unit}（${m.pages}ページ／${m.minutes}分／読了${m.finished}冊）</title></rect>`;
-    if (v) svg += `<text x="${x + barW / 2}" y="${y - 5}" class="chart-value-svg" text-anchor="middle">${v}</text>`;
-    svg += `<text x="${padL + slot * i + slot / 2}" y="${H - 8}" class="chart-axis" text-anchor="middle">${m.month}月</text>`;
+    svg += `<text x="${cx(i)}" y="${H - 8}" class="chart-axis" text-anchor="middle">${m.month}月</text>`;
+    svg += `<rect x="${padL + slot * i}" y="${padT}" width="${slot}" height="${plotH}" class="chart-hover" data-month="${i}"/>`;
   });
+  svg += `<line id="chartGuide" y1="${padT}" y2="${padT + plotH}" class="chart-guide hidden"/>`;
   svg += "</svg>";
   els.yearChart.innerHTML = svg;
-  // 月別数値表（グラフの補完）
+  // ホバーで月ごとの数値をツールチップ表示
+  const guide = els.yearChart.querySelector("#chartGuide");
+  els.yearChart.querySelectorAll(".chart-hover").forEach((rect) => {
+    const show = (e) => {
+      const m = months[Number(rect.dataset.month)];
+      els.chartTooltip.innerHTML = `<strong>${statsYear}年${m.month}月</strong><br>ページ：${m.pages}ページ<br>分数：${m.minutes}分<br>読了：${m.finished}冊`;
+      els.chartTooltip.classList.remove("hidden");
+      guide.setAttribute("x1", cx(m.month - 1));
+      guide.setAttribute("x2", cx(m.month - 1));
+      guide.classList.remove("hidden");
+      const wrap = els.yearChart.parentElement.getBoundingClientRect();
+      const x = (e.touches ? e.touches[0].clientX : e.clientX) - wrap.left;
+      const y = (e.touches ? e.touches[0].clientY : e.clientY) - wrap.top;
+      els.chartTooltip.style.left = `${Math.min(x + 14, wrap.width - 150)}px`;
+      els.chartTooltip.style.top = `${Math.max(0, y - 10)}px`;
+    };
+    const hide = () => { els.chartTooltip.classList.add("hidden"); guide.classList.add("hidden"); };
+    rect.addEventListener("mousemove", show);
+    rect.addEventListener("mouseleave", hide);
+    rect.addEventListener("touchstart", show, { passive: true });
+    rect.addEventListener("touchend", hide);
+  });
   const totals = months.reduce((a, m) => ({ pages: a.pages + m.pages, minutes: a.minutes + m.minutes, finished: a.finished + m.finished }), { pages: 0, minutes: 0, finished: 0 });
-  els.monthTable.innerHTML = `<table><thead><tr><th></th>${months.map((m) => `<th>${m.month}月</th>`).join("")}<th>合計</th></tr></thead><tbody>
-    <tr><th>ページ</th>${months.map((m) => `<td>${m.pages || ""}</td>`).join("")}<td><strong>${totals.pages}</strong></td></tr>
-    <tr><th>分数</th>${months.map((m) => `<td>${m.minutes || ""}</td>`).join("")}<td><strong>${totals.minutes}</strong></td></tr>
-    <tr><th>読了</th>${months.map((m) => `<td>${m.finished || ""}</td>`).join("")}<td><strong>${totals.finished}</strong></td></tr>
-  </tbody></table>`;
-  // 年間目標（表示中の年）
+  // 年間目標（表示中の年ごとに別の値を保持）
   state.annualGoals = state.annualGoals || {};
   if (state.annualGoals[statsYear] == null) {
     state.annualGoals[statsYear] = statsYear === new Date().getFullYear() ? (state.annualGoal || 12) : 12;
@@ -755,7 +792,10 @@ function renderStats() {
   els.annualGoalText.textContent = `${statsYear}年は ${goalFinished} / ${goal}冊読了${goalFinished >= goal ? "。目標達成！" : `（あと${goal - goalFinished}冊）`}`;
   els.statsSummary.textContent = `${statsYear}年は合計 ${totals.pages}ページ、${totals.minutes}分、${totals.finished}冊読了しました。`;
 }
-els.metricBtns.forEach((btn) => btn.addEventListener("click", () => { chartMetric = btn.dataset.metric; renderStats(); }));
+els.seriesBtns.forEach((btn) => btn.addEventListener("click", () => {
+  seriesVisible[btn.dataset.series] = !seriesVisible[btn.dataset.series];
+  renderStats();
+}));
 els.statsPrev.addEventListener("click", () => { statsYear -= 1; renderStats(); });
 els.annualGoalInput.addEventListener("change", () => {
   state.annualGoals = state.annualGoals || {};

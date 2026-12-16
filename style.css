@@ -402,3 +402,21 @@ button:active{transform:translateY(0) scale(.98)}
 .month-table thead th{background:var(--panel-2);color:var(--muted)}
 .month-table tbody th{background:var(--panel-2);color:var(--muted);white-space:nowrap}
 .year-chart{display:block;min-height:0}
+
+/* 複合グラフ（v40）：ページ=棒、分数=線、読了=◆ */
+.year-chart-wrap{position:relative}
+.legend-btn{display:flex;align-items:center;gap:2px;background:transparent;border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--muted);opacity:.55}
+.legend-btn.active{opacity:1;color:var(--text)}
+.legend-minutes{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--accent-2);margin-right:6px;vertical-align:middle}
+.bar-pages{fill:var(--accent);opacity:.85}
+.line-minutes{fill:none;stroke:var(--accent-2);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.dot-minutes{fill:var(--panel);stroke:var(--accent-2);stroke-width:2}
+.marker-finished{fill:var(--gold);stroke:rgba(0,0,0,.25)}
+.finished-label{fill:var(--gold)}
+.axis-pages{fill:var(--accent)}
+.axis-minutes{fill:var(--accent-2)}
+.chart-hover{fill:transparent}
+.chart-guide{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;pointer-events:none}
+.chart-guide.hidden{display:none}
+.chart-tooltip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:12px;line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:5;white-space:nowrap}
+.chart-tooltip.hidden{display:none}
