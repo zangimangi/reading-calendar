@@ -350,14 +350,25 @@ function renderSpines() {
     els.spineShelf.innerHTML = `<div class="spine-empty">${finished.length ? "お気に入りの読了本はまだありません。「すべて見る」で読了した本を表示できます。" : "読了した本が、ここに背表紙として並んでいきます。"}</div>`;
     return;
   }
-  shown.forEach((book) => {
+  const makeSpine = (book) => {
     const spine = document.createElement("div");
     spine.className = `spine${book.favorite ? " favorite" : ""}`;
     styleSpine(spine, book);
     spine.textContent = `${book.favorite ? "★" : ""}${book.title}`;
     spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} 読了 ${book.finishedAt || "日付不明"}`;
-    els.spineShelf.appendChild(spine);
-  });
+    return spine;
+  };
+  if (spineExpanded) {
+    // すべて見る：横25冊ごとに段を追加
+    for (let i = 0; i < shown.length; i += 25) {
+      const row = document.createElement("div");
+      row.className = "spine-shelf spine-row";
+      shown.slice(i, i + 25).forEach((book) => row.appendChild(makeSpine(book)));
+      els.spineShelf.appendChild(row);
+    }
+  } else {
+    shown.forEach((book) => els.spineShelf.appendChild(makeSpine(book)));
+  }
 }
 els.spineToggle.addEventListener("click", () => { spineExpanded = !spineExpanded; renderSpines(); });
 
