@@ -334,7 +334,8 @@ function renderSpines() {
     const spine = document.createElement("div");
     spine.className = `spine${book.favorite ? " favorite" : ""}`;
     spine.style.background = bookColor(book.title);
-    spine.style.height = `${92 + (book.title.length % 5) * 7}px`;
+    spine.style.height = `${104 + (book.title.length % 4) * 8}px`;
+    spine.style.fontSize = `${Math.max(8.5, Math.min(12, 150 / Math.max(6, book.title.length)))}px`;
     spine.textContent = `${book.favorite ? "★" : ""}${book.title}`;
     spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} 読了 ${book.finishedAt || "日付不明"}`;
     els.spineShelf.appendChild(spine);
@@ -399,6 +400,9 @@ function renderDraft() {
     small.textContent = `${book.author || ""}${book.totalPages ? ` ／ ${book.totalPages}ページ` : ""}${book.favorite ? " ★" : ""}`;
     el.appendChild(small);
     el.addEventListener("click", () => {
+      state.draftWins = state.draftWins || {};
+      state.draftWins[book.id] = (state.draftWins[book.id] || 0) + 1;
+      save();
       draft.champion = book;
       draft.queue.shift();
       draft.matchNo += 1;
@@ -423,40 +427,53 @@ function renderDraftHistory() {
 }
 els.draftStart.addEventListener("click", startDraft);
 
-// 直近のドラフト結果を読むタブ下部に表示。積読のままなら「次に読む本」として選べる
+// 次に読む本：積読の背表紙棚（最大20冊）。勝ち残り回数が多い順、次に追加が古い順
 function renderNextBook() {
-  const latest = (state.draftHistory || [])[0];
-  if (!latest) { els.nextBookPanel.hidden = true; return; }
+  const wins = state.draftWins || {};
+  const want = state.books
+    .filter((b) => b.status === "want")
+    .slice()
+    .sort((a, b) => (wins[b.id] || 0) - (wins[a.id] || 0) || String(a.createdAt || "").localeCompare(String(b.createdAt || "")) || String(a.id).localeCompare(String(b.id)))
+    .slice(0, 20);
   els.nextBookPanel.hidden = false;
-  const book = state.books.find((b) => b.id === latest.bookId);
   els.nextBookArea.innerHTML = "";
-  const line = document.createElement("p");
-  line.className = "note";
-  line.textContent = `${latest.date} のドラフトで一番読みたい本：『${latest.title}』${latest.author ? `（${latest.author}）` : ""}`;
-  els.nextBookArea.appendChild(line);
-  if (book && book.status === "want") {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "draft-choice next-book-btn";
-    btn.textContent = `次に読む本：『${book.title}』`;
-    const small = document.createElement("small");
-    small.textContent = "タップすると「読んでいる」に移行します";
-    btn.appendChild(small);
-    btn.addEventListener("click", () => {
+  const latest = (state.draftHistory || [])[0];
+  if (latest) {
+    const line = document.createElement("p");
+    line.className = "note";
+    line.textContent = `直近のドラフト（${latest.date}）で一番読みたい本：『${latest.title}』`;
+    els.nextBookArea.appendChild(line);
+  }
+  if (!want.length) {
+    const p = document.createElement("p");
+    p.className = "note";
+    p.textContent = "積読の本はまだありません。本棚タブで追加すると、ここに背表紙として並びます。";
+    els.nextBookArea.appendChild(p);
+    return;
+  }
+  const shelf = document.createElement("div");
+  shelf.className = "spine-shelf next-shelf";
+  want.forEach((book) => {
+    const spine = document.createElement("button");
+    spine.type = "button";
+    spine.className = `spine spine-btn${book.favorite ? " favorite" : ""}`;
+    spine.style.background = bookColor(book.title);
+    spine.style.height = `${104 + (book.title.length % 4) * 8}px`;
+    spine.style.fontSize = `${Math.max(8.5, Math.min(12, 150 / Math.max(6, book.title.length)))}px`;
+    spine.textContent = `${book.favorite ? "★" : ""}${book.title}`;
+    spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} 勝ち残り${wins[book.id] || 0}回 — クリックで読み始める`;
+    spine.addEventListener("click", () => {
       book.status = "reading";
       save(); render();
       toast(`『${book.title}』を読み始めます`);
     });
-    els.nextBookArea.appendChild(btn);
-  } else if (book && book.status === "reading") {
-    const p = document.createElement("p");
-    p.textContent = "この本は現在「読んでいる」に入っています。";
-    els.nextBookArea.appendChild(p);
-  } else if (book && book.status === "finished") {
-    const p = document.createElement("p");
-    p.textContent = "この本は読了済みです";
-    els.nextBookArea.appendChild(p);
-  }
+    shelf.appendChild(spine);
+  });
+  els.nextBookArea.appendChild(shelf);
+  const hint = document.createElement("p");
+  hint.className = "note";
+  hint.textContent = "ドラフトで勝ち残った回数が多い本から左に並んでいます。背表紙をクリックすると「読んでいる」に移行します。";
+  els.nextBookArea.appendChild(hint);
 }
 
 // ---------- カレンダー ----------
