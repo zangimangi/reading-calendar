@@ -12,14 +12,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書クエスト">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main class="wrap">
     <header class="topbar">
       <div>
         <h1>📚 読書クエスト</h1>
-        <p class="subtitle">ポモドーロで読んで、経験値を貯めて、本棚を育てよう</p>
+        <p class="subtitle">本を選んで、タイマーを押すだけ</p>
       </div>
       <div class="player-card">
         <div class="player-top">
@@ -33,13 +33,12 @@
     </header>
 
     <nav class="tabs" aria-label="メニュー">
-      <a href="#today">今日</a>
-      <a href="#shelf">本棚</a>
-      <a href="#records">記録</a>
-      <a href="#quests">クエスト</a>
+      <button type="button" data-tab="today" class="active">📖 読む</button>
+      <button type="button" data-tab="shelf">📚 本棚</button>
+      <button type="button" data-tab="records">📊 記録</button>
     </nav>
 
-    <section id="today" class="grid">
+    <section id="today" class="grid" data-panel="today">
       <div class="panel timer-panel">
         <h2>ポモドーロ</h2>
         <div class="presets" role="group" aria-label="集中時間">
@@ -72,7 +71,7 @@
       </div>
 
       <div class="panel">
-        <h2>今日の目標</h2>
+        <h2>今日の進み具合</h2>
         <div class="goal-row">
           <div>
             <div class="goal-num"><span id="todayMinutes">0</span> / <span id="goalMinutesLabel">25</span>分</div>
@@ -83,22 +82,17 @@
             <div class="bar"><div id="goalPagesFill" class="bar-fill pages"></div></div>
           </div>
         </div>
+        <details class="goal-details"><summary>目標を変更</summary>
         <div class="goal-settings">
           <label>目標（分）<input id="goalMinutesInput" type="number" min="1" max="600" value="25"></label>
           <label>目標（ページ）<input id="goalPagesInput" type="number" min="1" max="1000" value="10"></label>
           <button id="goalSave" type="button">保存</button>
-        </div>
+        </div></details>
 
-        <h2>デイリークエスト</h2>
-        <ul id="dailyQuests" class="quest-list"></ul>
-
-        <h2>過去の1行</h2>
-        <p id="pastMemo" class="past-memo">まだメモがありません。読んだら1行残してみましょう。</p>
-        <button id="pastMemoBtn" type="button">別の1行を表示</button>
       </div>
     </section>
 
-    <section id="shelf" class="panel">
+    <section id="shelf" class="panel" data-panel="shelf" hidden>
       <div class="section-head">
         <h2>本棚</h2>
         <div class="filters" role="group" aria-label="本棚フィルター">
@@ -123,7 +117,7 @@
       <div id="bookList" class="book-list"></div>
     </section>
 
-    <section id="records" class="grid">
+    <section id="records" class="grid" data-panel="records" hidden>
       <div class="panel">
         <h2>読了の記録</h2>
         <div class="stat-cards">
@@ -136,6 +130,13 @@
         <ul id="finishedMonthList" class="simple-list"></ul>
         <h3>今年読了した本</h3>
         <ul id="finishedYearList" class="simple-list"></ul>
+
+        <h2>デイリークエスト</h2>
+        <ul id="dailyQuests" class="quest-list"></ul>
+
+        <h2>過去の1行</h2>
+        <p id="pastMemo" class="past-memo">まだメモがありません。読んだら1行残してみましょう。</p>
+        <button id="pastMemoBtn" type="button">別の1行を表示</button>
       </div>
 
       <div class="panel">
@@ -150,7 +151,7 @@
       </div>
     </section>
 
-    <section id="quests" class="grid">
+    <section id="quests" class="grid" data-panel="records" hidden>
       <div class="panel">
         <h2>ウィークリークエスト</h2>
         <ul id="weeklyQuests" class="quest-list"></ul>
@@ -197,6 +198,6 @@
 
   <div id="toast" class="toast hidden" role="status"></div>
 
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

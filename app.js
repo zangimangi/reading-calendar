@@ -557,6 +557,15 @@ els.importFile.addEventListener("change", async () => {
 })();
 
 els.presetBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.focus) === state.focusMinutes));
+
+// タブ切り替え（最初は「読む」だけ表示してシンプルに）
+const tabBtns = [...document.querySelectorAll("[data-tab]")];
+const panels = [...document.querySelectorAll("[data-panel]")];
+tabBtns.forEach((btn) => btn.addEventListener("click", () => {
+  tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+  panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== btn.dataset.tab; });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}));
 render();
 showPastMemo();
 

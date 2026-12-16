@@ -110,3 +110,8 @@ label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4
   .timer-text{font-size:46px}
   h1{font-size:25px}
 }
+[hidden]{display:none!important}
+.tabs button{background:var(--panel);border:1px solid var(--border);padding:9px 20px;border-radius:999px;font-size:15px}
+.tabs button.active{background:var(--accent);color:#0b1020;font-weight:800;border-color:var(--accent)}
+.goal-details{margin-top:12px}
+.goal-details summary{color:var(--muted);font-size:13px;cursor:pointer}
