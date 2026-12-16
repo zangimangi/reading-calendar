@@ -277,9 +277,14 @@
   <div id="bookEditPopup" class="fav-popup hidden" role="dialog" aria-modal="true" aria-label="本の編集">
     <div class="fav-popup-card book-edit-card">
       <button id="bookEditClose" class="fav-popup-close" type="button" aria-label="閉じる">✕</button>
-      <p class="fav-popup-title">本の編集</p>
+      <div class="cover-title-row">
+        <h2 id="editTitleDisplay" class="cover-title"></h2>
+        <button id="editTitlePencil" class="pencil-btn" type="button" aria-label="タイトルを編集" title="タイトルを編集">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg>
+        </button>
+      </div>
       <form id="bookEditForm" class="book-edit-form">
-        <label class="wide">タイトル<input id="editTitle" type="text" required></label>
+        <input id="editTitle" class="cover-title-input wide" type="text" required hidden>
         <label class="wide">著者<input id="editAuthor" type="text"></label>
         <label>ステータス
           <select id="editStatus">

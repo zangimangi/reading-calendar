@@ -448,3 +448,18 @@ button:active{transform:translateY(0) scale(.98)}
 .spine{position:relative}
 .spine.status-reading::after{content:"";position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:11px;height:38px;background:linear-gradient(180deg,#e5484d,#c92a2e);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:0 2px 4px rgba(0,0,0,.3);z-index:2;pointer-events:none}
 .spine.status-reading{box-shadow:inset -5px 0 rgba(0,0,0,.14),inset 3px 0 rgba(255,255,255,.35),0 0 0 2px rgba(229,72,77,.55)}
+
+/* 背表紙の文字を中央揃え（v43） */
+.spine{align-items:center;justify-content:center;text-align:center}
+/* 表紙ポップアップ：白枠なし・タイトル大きく・鉛筆編集 */
+.book-edit-form{background:transparent;padding:6px 4px;color:inherit}
+.book-edit-form label{color:inherit;opacity:.85}
+.book-edit-form .sound-toggle{color:inherit;opacity:1}
+.book-edit-form input,.book-edit-form select{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);color:inherit}
+.book-edit-form select option{color:#333}
+.cover-title-row{display:flex;align-items:flex-start;justify-content:center;gap:8px;position:relative;z-index:1;padding:4px 18px 0}
+.cover-title{font-family:var(--serif);font-size:24px;line-height:1.35;text-align:center;margin:0;letter-spacing:.06em;word-break:break-word}
+.pencil-btn{flex:0 0 auto;background:transparent;border:none;color:inherit;opacity:.75;padding:4px;cursor:pointer}
+.pencil-btn:hover{opacity:1}
+.pencil-btn svg{width:18px;height:18px;display:block}
+.cover-title-input{grid-column:1/-1;background:transparent!important;border:none!important;border-bottom:1.5px dashed currentColor!important;border-radius:0!important;font-family:var(--serif);font-size:22px!important;text-align:center;color:inherit;padding:4px 2px!important;outline:none}

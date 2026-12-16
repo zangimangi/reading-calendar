@@ -19,7 +19,7 @@ const els = {
   statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"),
   yearChart: $("yearChart"), chartTooltip: $("chartTooltip"), statsSummary: $("statsSummary"), seriesBtns: [...document.querySelectorAll("[data-series]")],
   soundToggle: $("soundToggle"),
-  spineShelf: $("spineShelf"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), draftHistory: $("draftHistory"), bookEditPopup: $("bookEditPopup"), bookEditCard: document.querySelector(".book-edit-card"), bookEditClose: $("bookEditClose"), bookEditForm: $("bookEditForm"), bookEditDelete: $("bookEditDelete"), editTitle: $("editTitle"), editAuthor: $("editAuthor"), editStatus: $("editStatus"), editCurrentPage: $("editCurrentPage"), editTotalPages: $("editTotalPages"), editFinishedAt: $("editFinishedAt"), editFavorite: $("editFavorite"), editFinishedUnknown: $("editFinishedUnknown"),
+  spineShelf: $("spineShelf"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), draftHistory: $("draftHistory"), bookEditPopup: $("bookEditPopup"), bookEditCard: document.querySelector(".book-edit-card"), bookEditClose: $("bookEditClose"), bookEditForm: $("bookEditForm"), bookEditDelete: $("bookEditDelete"), editTitle: $("editTitle"), editTitleDisplay: $("editTitleDisplay"), editTitlePencil: $("editTitlePencil"), editAuthor: $("editAuthor"), editStatus: $("editStatus"), editCurrentPage: $("editCurrentPage"), editTotalPages: $("editTotalPages"), editFinishedAt: $("editFinishedAt"), editFavorite: $("editFavorite"), editFinishedUnknown: $("editFinishedUnknown"),
   annualGoalInput: $("annualGoalInput"), annualGoalYearLabel: $("annualGoalYearLabel"), annualGoalText: $("annualGoalText"),
   goalRingFill: $("goalRingFill"), goalRingText: $("goalRingText"),
   themeBtns: [...document.querySelectorAll("[data-theme]")],
@@ -340,6 +340,9 @@ let editingBookId = null;
 function openBookEdit(book) {
   editingBookId = book.id;
   els.editTitle.value = book.title || "";
+  els.editTitleDisplay.textContent = book.title || "";
+  els.editTitle.hidden = true;
+  els.editTitleDisplay.hidden = false;
   els.editAuthor.value = book.author || "";
   els.editStatus.value = book.status || "want";
   els.editCurrentPage.value = book.currentPage || 0;
@@ -360,6 +363,19 @@ function closeBookEdit() {
   els.bookEditPopup.classList.add("hidden");
 }
 els.bookEditClose.addEventListener("click", closeBookEdit);
+els.editTitlePencil.addEventListener("click", () => {
+  els.editTitle.hidden = false;
+  els.editTitleDisplay.hidden = true;
+  els.editTitle.focus();
+  els.editTitle.select();
+});
+els.editTitle.addEventListener("input", () => { els.editTitleDisplay.textContent = els.editTitle.value; });
+els.editTitle.addEventListener("blur", () => {
+  if (els.editTitle.value.trim()) {
+    els.editTitle.hidden = true;
+    els.editTitleDisplay.hidden = false;
+  }
+});
 els.bookEditPopup.addEventListener("click", (e) => { if (e.target === els.bookEditPopup) closeBookEdit(); });
 els.bookEditForm.addEventListener("submit", (e) => {
   e.preventDefault();
