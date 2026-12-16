@@ -401,3 +401,4 @@ button:active{transform:translateY(0) scale(.98)}
 .month-table th,.month-table td{border:1px solid var(--border);padding:5px 4px;min-width:34px}
 .month-table thead th{background:var(--panel-2);color:var(--muted)}
 .month-table tbody th{background:var(--panel-2);color:var(--muted);white-space:nowrap}
+.year-chart{display:block;min-height:0}
