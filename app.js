@@ -308,14 +308,18 @@ function renderCalendar() {
     Object.entries(byBook).forEach(([title, bookPages]) => {
       const line = document.createElement("span");
       line.className = "cal-book";
-      line.textContent = `『${title}』${bookPages}p`;
+      // Macカレンダーの予定バーのように、本ごとに色分けした帯で名前を残す
+      let hash = 0;
+      for (const ch of title) hash = (hash * 31 + ch.codePointAt(0)) % 360;
+      line.style.background = `hsl(${hash} 65% 42%)`;
+      line.textContent = `${title} ${bookPages}p`;
       line.title = `『${title}』 ${bookPages}ページ`;
       cell.appendChild(line);
     });
     finished.forEach((b) => {
       const line = document.createElement("span");
       line.className = "cal-finished";
-      line.textContent = `🎉『${b.title}』読了`;
+      line.textContent = `🎉 ${b.title} 読了`;
       line.title = `『${b.title}』をこの日に読了`;
       cell.appendChild(line);
     });
