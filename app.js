@@ -762,6 +762,13 @@ const niceCeil = (v) => {
 function renderStats() {
   els.statsTitle.textContent = `${statsYear}年`;
   const months = monthStats(statsYear);
+  state.annualGoals = state.annualGoals || {};
+  if (state.annualGoals[statsYear] == null) {
+    state.annualGoals[statsYear] = statsYear === new Date().getFullYear() ? (state.annualGoal || 12) : 12;
+  }
+  const goal = state.annualGoals[statsYear];
+  let cum = 0;
+  months.forEach((m) => { cum += m.finished; m.cumFinished = cum; });
   els.seriesBtns.forEach((b) => b.classList.toggle("active", !!seriesVisible[b.dataset.series]));
   // 複合グラフ：ページ=棒（左軸）、分数=折れ線（右軸）、読了=◆マーカー
   const W = 720, H = 280, padL = 46, padR = 46, padT = 30, padB = 30;
@@ -794,12 +801,22 @@ function renderStats() {
     });
   }
   if (seriesVisible.finished) {
+    const maxCum = Math.max(goal, months[11].cumFinished, 1);
+    const yCum = (v) => padT + plotH - (v / maxCum) * plotH;
+    // 年間目標ライン
+    svg += `<line x1="${padL}" y1="${yCum(goal)}" x2="${W - padR}" y2="${yCum(goal)}" class="goal-line"/>`;
+    svg += `<text x="${W - padR}" y="${yCum(goal) - 5}" class="chart-value-svg finished-label" text-anchor="end">目標${goal}冊</text>`;
+    // 累計ステップ線
+    let d = `M ${cx(0)} ${yCum(months[0].cumFinished)}`;
+    for (let i = 1; i < 12; i += 1) {
+      d += ` L ${cx(i)} ${yCum(months[i - 1].cumFinished)} L ${cx(i)} ${yCum(months[i].cumFinished)}`;
+    }
+    svg += `<path d="${d}" class="line-finished"/>`;
     months.forEach((m, i) => {
       if (!m.finished) return;
-      const y = Math.min(yPages(m.pages), seriesVisible.minutes ? yMinutes(m.minutes) : Infinity) - 16;
-      const cy = Math.max(14, y);
+      const cy = yCum(m.cumFinished);
       svg += `<path d="M ${cx(i)} ${cy - 6} L ${cx(i) + 6} ${cy} L ${cx(i)} ${cy + 6} L ${cx(i) - 6} ${cy} Z" class="marker-finished"/>`;
-      svg += `<text x="${cx(i) + 9}" y="${cy + 4}" class="chart-value-svg finished-label">${m.finished}冊</text>`;
+      svg += `<text x="${cx(i) + 9}" y="${cy + 4}" class="chart-value-svg finished-label">${m.cumFinished}冊</text>`;
     });
   }
   months.forEach((m, i) => {
@@ -814,7 +831,7 @@ function renderStats() {
   els.yearChart.querySelectorAll(".chart-hover").forEach((rect) => {
     const show = (e) => {
       const m = months[Number(rect.dataset.month)];
-      els.chartTooltip.innerHTML = `<strong>${statsYear}年${m.month}月</strong><br>ページ：${m.pages}ページ<br>分数：${m.minutes}分<br>読了：${m.finished}冊`;
+      els.chartTooltip.innerHTML = `<strong>${statsYear}年${m.month}月</strong><br>ページ：${m.pages}ページ<br>分数：${m.minutes}分<br>読了：${m.finished}冊（累計${m.cumFinished}冊）`;
       els.chartTooltip.classList.remove("hidden");
       guide.setAttribute("x1", cx(m.month - 1));
       guide.setAttribute("x2", cx(m.month - 1));
@@ -833,11 +850,6 @@ function renderStats() {
   });
   const totals = months.reduce((a, m) => ({ pages: a.pages + m.pages, minutes: a.minutes + m.minutes, finished: a.finished + m.finished }), { pages: 0, minutes: 0, finished: 0 });
   // 年間目標（表示中の年ごとに別の値を保持）
-  state.annualGoals = state.annualGoals || {};
-  if (state.annualGoals[statsYear] == null) {
-    state.annualGoals[statsYear] = statsYear === new Date().getFullYear() ? (state.annualGoal || 12) : 12;
-  }
-  const goal = state.annualGoals[statsYear];
   const goalFinished = totals.finished;
   const pct = Math.min(100, Math.round((goalFinished / goal) * 100));
   els.annualGoalInput.value = goal;

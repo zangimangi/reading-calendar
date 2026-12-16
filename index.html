@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=46">
+  <link rel="stylesheet" href="style.css?v=47">
 </head>
 <body>
   <main class="wrap">
@@ -160,7 +160,7 @@
         <div class="chart-legend" role="group" aria-label="グラフの系列表示切り替え">
           <button type="button" data-series="pages" class="legend-btn active"><i class="legend-pages"></i>ページ数（棒・左軸）</button>
           <button type="button" data-series="minutes" class="legend-btn active"><i class="legend-minutes"></i>読んだ分数（線・右軸）</button>
-          <button type="button" data-series="finished" class="legend-btn active"><i class="legend-finished"></i>読了冊数（◆）</button>
+          <button type="button" data-series="finished" class="legend-btn active"><i class="legend-finished"></i>読了累計（階段線・◆）</button>
         </div>
         <div class="year-chart-wrap">
           <div id="yearChart" class="year-chart"></div>
@@ -295,6 +295,6 @@
       </form>
     </div>
   </div>
-  <script src="app.js?v=46"></script>
+  <script src="app.js?v=47"></script>
 </body>
 </html>
