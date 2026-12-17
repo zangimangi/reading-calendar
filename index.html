@@ -15,18 +15,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=62">
+  <link rel="stylesheet" href="style.css?v=63">
 </head>
 <body>
   <main class="wrap">
     <header class="topbar">
       <div class="brand">
         <p class="eyebrow">THE ARCHIVE — A PERSONAL LIBRARY</p>
-        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M12 3.2v2.3"/><path d="M12 17.2c-1.6-1.2-3.4-1.6-5-1.3V9.7c1.6-.3 3.4.1 5 1.3 1.6-1.2 3.4-1.6 5-1.3v6.2c-1.6-.3-3.4.1-5 1.3z"/><path d="M12 11v6.2"/></svg> 読書カレンダー</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 20.5V11a7.5 7.5 0 0 1 15 0v9.5"/><path d="M2.8 20.5h18.4"/><path d="M12 16.8c-1.7-1.3-3.6-1.7-5.4-1.4V9.2c1.8-.3 3.7.1 5.4 1.4 1.7-1.3 3.6-1.7 5.4-1.4v6.2c-1.8-.3-3.7.1-5.4 1.4z"/><path d="M12 10.6v6.2"/><circle cx="12" cy="5.6" r="1.05"/></svg> 読書カレンダー</h1>
       </div>
       <div class="player-card">
         <div class="player-top">
-          <span id="streakLabel" class="streak"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.8 2.4 3 4.2 3 6.2a3 3 0 1 1-6 0C9 7.2 10.2 5.4 12 3z"/><path d="M12 10.4c.8 1 1.2 1.7 1.2 2.5a1.2 1.2 0 1 1-2.4 0c0-.8.4-1.5 1.2-2.5z"/><path d="M8.5 20.6h7"/></svg> 0日連続</span>
+          <span id="streakLabel" class="streak"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2v1.6"/><path d="M8.6 8.2h6.8l1 8.6H7.6z"/><path d="M12 10.2c1 1.2 1.5 2 1.5 2.9a1.5 1.5 0 1 1-3 0c0-.9.5-1.7 1.5-2.9z"/><path d="M6.8 19.6h10.4M9 21.4h6"/></svg> 0日連続</span>
           <span id="todaySummary">今日 0ページ</span>
         </div>
       </div>
@@ -35,15 +35,95 @@
     <div class="scene-layout">
     <nav class="scene-left" aria-label="メニュー">
       <button type="button" class="scene-obj active" data-tab="today" aria-label="読む">
-        <span class="obj-art" aria-hidden="true"><svg viewBox="0 0 120 120"><ellipse cx="60" cy="108" rx="34" ry="6" fill="rgba(0,0,0,.45)"/><path d="M40 20h42l10 10v72H50L40 92z" fill="#e8dcc3"/><path d="M82 30h10v72H82zM40 92h52v10H50z" fill="#c9b58c"/><rect x="30" y="14" width="58" height="90" rx="5" fill="#24453a"/><rect x="30" y="14" width="10" height="90" rx="5" fill="#172d27"/><rect x="36" y="20" width="46" height="78" rx="3" fill="none" stroke="#b49a68" stroke-width="1.6"/><path d="M48 68V45a11 11 0 0 1 22 0v23" fill="none" stroke="#b49a68" stroke-width="2.4"/><path d="M59 52c-2.4-1.8-5-2.4-7.5-2v13c2.5-.4 5.1.2 7.5 2 2.4-1.8 5-2.4 7.5-2V50c-2.5-.4-5.1.2-7.5 2zM59 52v13" fill="none" stroke="#e8dcc3" stroke-width="1.8"/><path d="M70 14v36l-6.5-5.5L57 50V14z" fill="#8a3542"/></svg></span>
+        <span class="obj-art" aria-hidden="true"><svg viewBox="0 0 120 120"><defs>
+<linearGradient id="rd-cover" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e5243"/><stop offset=".45" stop-color="#1d3a2f"/><stop offset="1" stop-color="#12241d"/></linearGradient>
+<linearGradient id="rd-spine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d1d17"/><stop offset=".55" stop-color="#24453a"/><stop offset="1" stop-color="#0f2019"/></linearGradient>
+<linearGradient id="rd-pages" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2e7cb"/><stop offset="1" stop-color="#cdba87c"/></linearGradient>
+<linearGradient id="rd-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3cd9c"/><stop offset=".5" stop-color="#b49a68"/><stop offset="1" stop-color="#7d653c"/></linearGradient>
+<linearGradient id="rd-ribbon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2129"/><stop offset=".5" stop-color="#7c3542"/><stop offset="1" stop-color="#3c1a21"/></linearGradient>
+<radialGradient id="rd-light" cx=".3" cy=".18" r=".95"><stop offset="0" stop-color="rgba(255,224,170,.34)"/><stop offset=".55" stop-color="rgba(255,224,170,0)"/></radialGradient>
+<filter id="rd-grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2 0"/></filter></defs>
+<ellipse cx="60" cy="108" rx="35" ry="5.5" fill="rgba(0,0,0,.5)"/><ellipse cx="60" cy="107" rx="22" ry="3.4" fill="rgba(0,0,0,.45)"/>
+<path d="M38 18h46l9 8v78H47l-9-8z" fill="#d9c69c"/>
+<path d="M84 26h9v78h-9zM38 96h55v8H47z" fill="#bfa87c"/>
+<g stroke="#a68f5f" stroke-width=".8" opacity=".75"><path d="M85.5 32v66M88.5 32v66M91.5 32v66M44 98.5h47M44 101.5h47"/></g>
+<rect x="27" y="12" width="60" height="94" rx="4" fill="url(#rd-cover)"/>
+<rect x="27" y="12" width="60" height="94" rx="4" fill="url(#rd-light)"/>
+<rect x="27" y="12" width="60" height="94" rx="4" filter="url(#rd-grain)" opacity=".55"/>
+<path d="M27 16a4 4 0 0 1 4-4h7v94h-7a4 4 0 0 1-4-4z" fill="url(#rd-spine)"/>
+<g stroke="rgba(0,0,0,.5)" stroke-width="2.6"><path d="M27 32h11M27 52h11M27 72h11M27 92h11"/></g>
+<g stroke="url(#rd-brass)" stroke-width="1.1"><path d="M27 34.6h11M27 54.6h11M27 74.6h11M27 94.6h11"/></g>
+<path d="M38 12v94" stroke="rgba(0,0,0,.55)" stroke-width="1.4"/>
+<rect x="43" y="19" width="38" height="80" fill="none" stroke="url(#rd-brass)" stroke-width="1.3"/>
+<rect x="46" y="22" width="32" height="74" fill="none" stroke="rgba(180,154,104,.55)" stroke-width=".7"/>
+<g fill="url(#rd-brass)"><path d="M43 19h7l-7 7zM81 19h-7l7 7zM43 99h7l-7-7zM81 99h-7l7-7z"/></g>
+<path d="M50 66V47a12 12 0 0 1 24 0v19" fill="none" stroke="url(#rd-brass)" stroke-width="1.8"/>
+<path d="M62 54c-2.6-2-5.6-2.7-8.6-2.3v14.6c3-.4 6 .3 8.6 2.3 2.6-2 5.6-2.7 8.6-2.3V51.7c-3-.4-6 .3-8.6 2.3zM62 54v14.6" fill="none" stroke="#e8dcc3" stroke-width="1.5"/>
+<path d="M53 80h18M57 86h10" stroke="rgba(180,154,104,.8)" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M72 12v40l-6.5-5.6L59 52V12z" fill="url(#rd-ribbon)"/>
+<path d="M72 12v40l-6.5-5.6" fill="none" stroke="rgba(255,220,190,.28)" stroke-width="1"/>
+<rect x="27" y="12" width="60" height="94" rx="4" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="1.2"/></svg></span>
         <span class="obj-label">読む</span>
       </button>
       <button type="button" class="scene-obj" data-tab="settings" aria-label="設定">
-        <span class="obj-art" aria-hidden="true"><svg viewBox="0 0 120 120"><ellipse cx="60" cy="108" rx="36" ry="6" fill="rgba(0,0,0,.45)"/><path d="M42 22h44l10 10v70H52L42 92z" fill="#e8dcc3"/><path d="M86 32h10v70H86zM42 92h54v10H52z" fill="#c9b58c"/><rect x="88" y="40" width="10" height="9" fill="#8a3542"/><rect x="88" y="55" width="10" height="9" fill="#b49a68"/><rect x="88" y="70" width="10" height="9" fill="#3f6b52"/><rect x="26" y="16" width="64" height="88" rx="5" fill="#5d3a28"/><rect x="26" y="16" width="13" height="88" rx="5" fill="#38291f"/><path d="M26 34h13M26 52h13M26 70h13M26 88h13" stroke="#b49a68" stroke-width="2.4"/><rect x="47" y="30" width="34" height="42" rx="2" fill="#e8dcc3" stroke="#b49a68" stroke-width="1.6"/><text x="64" y="62" text-anchor="middle" font-size="27" fill="#592d35" font-family="'Noto Serif JP',serif" font-weight="700">辞</text><path d="M50 84h28M54 92h20" stroke="#b49a68" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+        <span class="obj-art" aria-hidden="true"><svg viewBox="0 0 120 120"><defs>
+<linearGradient id="st-cover" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6e3d47"/><stop offset=".5" stop-color="#4c262f"/><stop offset="1" stop-color="#33171e"/></linearGradient>
+<linearGradient id="st-spine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1218"/><stop offset=".55" stop-color="#592d35"/><stop offset="1" stop-color="#2e151b"/></linearGradient>
+<linearGradient id="st-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3cd9c"/><stop offset=".5" stop-color="#b49a68"/><stop offset="1" stop-color="#7d653c"/></linearGradient>
+<radialGradient id="st-light" cx=".3" cy=".16" r=".95"><stop offset="0" stop-color="rgba(255,224,170,.3)"/><stop offset=".55" stop-color="rgba(255,224,170,0)"/></radialGradient>
+<filter id="st-grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2 0"/></filter></defs>
+<ellipse cx="60" cy="108" rx="37" ry="5.5" fill="rgba(0,0,0,.5)"/><ellipse cx="60" cy="107" rx="23" ry="3.4" fill="rgba(0,0,0,.45)"/>
+<path d="M40 20h46l9 8v76H49l-9-8z" fill="#d9c69c"/>
+<path d="M86 28h9v76h-9zM40 96h55v8H49z" fill="#bfa87c"/>
+<g stroke="#a68f5f" stroke-width=".8" opacity=".75"><path d="M87.5 34v64M90.5 34v64M93.5 34v64M46 98.5h47M46 101.5h47"/></g>
+<g><rect x="86" y="40" width="9" height="10" fill="#7c5a3a"/><rect x="86" y="56" width="9" height="10" fill="#4c5a44"/><rect x="86" y="72" width="9" height="10" fill="#5d4a63"/></g>
+<rect x="24" y="14" width="64" height="92" rx="4" fill="url(#st-cover)"/>
+<rect x="24" y="14" width="64" height="92" rx="4" fill="url(#st-light)"/>
+<rect x="24" y="14" width="64" height="92" rx="4" filter="url(#st-grain)" opacity=".55"/>
+<path d="M24 18a4 4 0 0 1 4-4h9v92h-9a4 4 0 0 1-4-4z" fill="url(#st-spine)"/>
+<g stroke="rgba(0,0,0,.5)" stroke-width="3"><path d="M24 32h13M24 50h13M24 68h13M24 86h13"/></g>
+<g stroke="url(#st-brass)" stroke-width="1.1"><path d="M24 35h13M24 53h13M24 71h13M24 89h13"/></g>
+<path d="M37 14v92" stroke="rgba(0,0,0,.55)" stroke-width="1.4"/>
+<rect x="44" y="26" width="36" height="46" rx="2" fill="#e8dcc3"/>
+<rect x="44" y="26" width="36" height="46" rx="2" fill="url(#st-light)"/>
+<rect x="44" y="26" width="36" height="46" rx="2" fill="none" stroke="url(#st-brass)" stroke-width="1.6"/>
+<rect x="47.5" y="29.5" width="29" height="39" fill="none" stroke="rgba(122,90,58,.65)" stroke-width=".8"/>
+<g stroke="#7a6a50" stroke-linecap="round"><path d="M52 40h20" stroke-width="2.4"/><path d="M55 48h14" stroke-width="1.4"/><path d="M52 56h20" stroke-width="1.4"/><path d="M56 63h12" stroke-width="1.4"/></g>
+<circle cx="62" cy="84" r="6.5" fill="none" stroke="url(#st-brass)" stroke-width="1.7"/>
+<circle cx="62" cy="82" r="2.1" fill="url(#st-brass)"/><path d="M60.6 83.4h2.8l.9 5h-4.6z" fill="url(#st-brass)"/>
+<path d="M80 52h8v14h-8z" fill="url(#st-brass)"/><circle cx="84" cy="59" r="2.4" fill="#4c262f"/>
+<rect x="24" y="14" width="64" height="92" rx="4" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="1.2"/></svg></span>
         <span class="obj-label">設定</span>
       </button>
       <button type="button" class="scene-obj" data-tab="shelf" aria-label="本棚">
-        <span class="obj-art" aria-hidden="true"><svg viewBox="0 0 120 120"><ellipse cx="60" cy="108" rx="38" ry="6" fill="rgba(0,0,0,.45)"/><path d="M24 104V46a36 36 0 0 1 72 0v58z" fill="#38291f"/><path d="M30 104V48a30 30 0 0 1 60 0v56z" fill="#1c2b24"/><path d="M24 104V46a36 36 0 0 1 72 0v58" fill="none" stroke="#b49a68" stroke-width="2"/><rect x="30" y="70" width="60" height="5" fill="#54382a"/><rect x="30" y="99" width="60" height="5" fill="#54382a"/><g><rect x="36" y="44" width="8" height="26" fill="#8a3542"/><rect x="46" y="40" width="7" height="30" fill="#3f6b52"/><rect x="55" y="46" width="9" height="24" fill="#b49a68"/><rect x="66" y="42" width="7" height="28" fill="#5a4632"/><rect x="75" y="47" width="8" height="23" fill="#74313d" transform="rotate(7 79 70)"/></g><g><rect x="35" y="79" width="9" height="20" fill="#3f6b52"/><rect x="46" y="76" width="7" height="23" fill="#8a3542"/><rect x="55" y="81" width="10" height="18" fill="#6b5636"/><rect x="67" y="77" width="8" height="22" fill="#2f5f8f"/><rect x="77" y="82" width="7" height="17" fill="#b49a68"/></g></svg></span>
+        <span class="obj-art" aria-hidden="true"><svg viewBox="0 0 120 120"><defs>
+<linearGradient id="sh-wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a3423"/><stop offset=".5" stop-color="#38291f"/><stop offset="1" stop-color="#241811"/></linearGradient>
+<linearGradient id="sh-inner" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1a14"/><stop offset="1" stop-color="#1d2f26"/></linearGradient>
+<linearGradient id="sh-board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4c33"/><stop offset=".45" stop-color="#43301f"/><stop offset="1" stop-color="#241811"/></linearGradient>
+<linearGradient id="sh-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3cd9c"/><stop offset="1" stop-color="#7d653c"/></linearGradient>
+<filter id="sh-grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.14 0"/></filter></defs>
+<ellipse cx="60" cy="109" rx="40" ry="5.5" fill="rgba(0,0,0,.5)"/><ellipse cx="60" cy="108" rx="25" ry="3.4" fill="rgba(0,0,0,.45)"/>
+<path d="M20 106V44a40 40 0 0 1 80 0v62z" fill="url(#sh-wood)"/>
+<path d="M20 106V44a40 40 0 0 1 80 0v62z" filter="url(#sh-grain)" opacity=".6"/>
+<g stroke="rgba(0,0,0,.35)" stroke-width="1" fill="none"><path d="M24 100V46a36 36 0 0 1 12-27M96 100V46a36 36 0 0 0-12-27"/></g>
+<path d="M28 106V46a32 32 0 0 1 64 0v60z" fill="url(#sh-inner)"/>
+<path d="M28 46a32 32 0 0 1 64 0" fill="none" stroke="rgba(255,224,170,.16)" stroke-width="5"/>
+<rect x="34" y="42" width="8" height="28" fill="#6e3540"/><rect x="34" y="42" width="2.7" height="28" fill="rgba(255,235,200,.14)"/><rect x="39.8" y="42" width="2.2" height="28" fill="rgba(0,0,0,.32)"/><path d="M34 46h8M34 66h8" stroke="#b49a68" stroke-width="1"/>
+<rect x="43" y="38" width="7" height="32" fill="#33513f"/><rect x="43" y="38" width="2.4" height="32" fill="rgba(255,235,200,.14)"/><rect x="48.0" y="38" width="2.0" height="32" fill="rgba(0,0,0,.32)"/><path d="M43 42h7M43 66h7" stroke="#b49a68" stroke-width="1"/>
+<rect x="51" y="45" width="9" height="25" fill="#7a5c33"/><rect x="51" y="45" width="3.1" height="25" fill="rgba(255,235,200,.14)"/><rect x="57.5" y="45" width="2.5" height="25" fill="rgba(0,0,0,.32)"/><path d="M51 49h9M51 66h9" stroke="#e8dcc3" stroke-width="1"/>
+<rect x="61" y="40" width="7" height="30" fill="#4a3826"/><rect x="61" y="40" width="2.4" height="30" fill="rgba(255,235,200,.14)"/><rect x="66.0" y="40" width="2.0" height="30" fill="rgba(0,0,0,.32)"/><path d="M61 44h7M61 66h7" stroke="#b49a68" stroke-width="1"/>
+<g transform="rotate(8 76 70)"><rect x="70" y="44" width="8" height="26" fill="#592d35"/><rect x="70" y="44" width="2.7" height="26" fill="rgba(255,235,200,.14)"/><rect x="75.8" y="44" width="2.2" height="26" fill="rgba(0,0,0,.32)"/><path d="M70 48h8M70 66h8" stroke="#b49a68" stroke-width="1"/></g>
+<path d="M82 70v-14l7 14z" fill="url(#sh-brass)"/>
+<rect x="28" y="70" width="64" height="6" fill="url(#sh-board)"/><rect x="28" y="70" width="64" height="1.6" fill="rgba(255,230,190,.35)"/>
+<rect x="33" y="80" width="9" height="20" fill="#33513f"/><rect x="33" y="80" width="3.1" height="20" fill="rgba(255,235,200,.14)"/><rect x="39.5" y="80" width="2.5" height="20" fill="rgba(0,0,0,.32)"/><path d="M33 84h9M33 96h9" stroke="#b49a68" stroke-width="1"/>
+<rect x="43" y="77" width="7" height="23" fill="#6e3540"/><rect x="43" y="77" width="2.4" height="23" fill="rgba(255,235,200,.14)"/><rect x="48.0" y="77" width="2.0" height="23" fill="rgba(0,0,0,.32)"/><path d="M43 81h7M43 96h7" stroke="#b49a68" stroke-width="1"/>
+<rect x="51" y="82" width="10" height="18" fill="#5d4a2e"/><rect x="51" y="82" width="3.4" height="18" fill="rgba(255,235,200,.14)"/><rect x="58.2" y="82" width="2.8" height="18" fill="rgba(0,0,0,.32)"/><path d="M51 86h10M51 96h10" stroke="#e8dcc3" stroke-width="1"/>
+<rect x="62" y="78" width="8" height="22" fill="#2e4453"/><rect x="62" y="78" width="2.7" height="22" fill="rgba(255,235,200,.14)"/><rect x="67.8" y="78" width="2.2" height="22" fill="rgba(0,0,0,.32)"/><path d="M62 82h8M62 96h8" stroke="#b49a68" stroke-width="1"/>
+<rect x="71" y="83" width="7" height="17" fill="#7a5c33"/><rect x="71" y="83" width="2.4" height="17" fill="rgba(255,235,200,.14)"/><rect x="76.0" y="83" width="2.0" height="17" fill="rgba(0,0,0,.32)"/><path d="M71 87h7M71 96h7" stroke="#592d35" stroke-width="1"/>
+<rect x="79" y="90" width="9" height="4" fill="#4c262f"/><rect x="80" y="86" width="8" height="4" fill="#1d3a2f"/>
+<rect x="28" y="100" width="64" height="6" fill="url(#sh-board)"/><rect x="28" y="100" width="64" height="1.6" fill="rgba(255,230,190,.35)"/>
+<path d="M20 106V44a40 40 0 0 1 80 0v62" fill="none" stroke="url(#sh-brass)" stroke-width="1.6"/>
+<path d="M16 106h88" stroke="#241811" stroke-width="4" stroke-linecap="round"/></svg></span>
         <span class="obj-label">本棚</span>
       </button>
     </nav>
@@ -53,9 +133,9 @@
       <div class="panel timer-panel page page-left">
         <h2>ポモドーロ</h2>
         <div class="preset-row">
-          <span class="preset-label"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.8h10V20l-5-3.7L7 20z"/><path d="M7 8h10"/></svg> 読書</span>
+          <span class="preset-label"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 3.6h9.6V20.4L12 16.8l-4.8 3.6z"/><path d="M9.4 6.2h5.2"/></svg> 読書</span>
           <label class="custom-min"><input id="focusCustom" type="number" min="1" max="300" value="25">分</label>
-          <span class="preset-label"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12v4a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16 11h1.8a2.7 2.7 0 0 1 0 5.4H16"/><path d="M8 3.6c0 1.1-.8 1.4-.8 2.4M12 3.6c0 1.1-.8 1.4-.8 2.4"/><path d="M4 21.2h13"/></svg> 休憩</span>
+          <span class="preset-label"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 10.2h11.2v3.6a5.2 5.2 0 0 1-5.2 5.2H9.6a5.2 5.2 0 0 1-5.2-5.2z"/><path d="M15.6 11.2h1.6a2.6 2.6 0 0 1 0 5.2h-1.9"/><path d="M8.2 3.8c0 1-.7 1.3-.7 2.2M11.8 3.8c0 1-.7 1.3-.7 2.2"/><path d="M3.6 21h13.2"/></svg> 休憩</span>
           <label class="custom-min"><input id="breakCustom" type="number" min="1" max="120" value="5">分</label>
         </div>
         <div class="timer-ring">
@@ -102,7 +182,7 @@
           <button type="button" data-filter="want">積読</button>
           <button type="button" data-filter="finished">読了</button>
           <button type="button" data-filter="draft">ドラフト順</button>
-          <button type="button" data-filter="favorite"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="6"/><path d="M12 6.8l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z"/><path d="M8.6 15.2 7.2 21l4.8-2.5L16.8 21l-1.4-5.8"/></svg> お気に入り</button>
+          <button type="button" data-filter="favorite"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="6.2"/><circle cx="12" cy="10" r="4.6" stroke-width=".8"/><path d="M12 7.2l.85 1.75 1.93.28-1.4 1.36.33 1.92L12 11.6l-1.71.91.33-1.92-1.4-1.36 1.93-.28z" stroke-width="1.1"/><path d="M8.4 15.4 7 21l5-2.6L17 21l-1.4-5.6"/></svg> お気に入り</button>
         </div>
       </div>
       <form id="bookForm" class="book-form">
@@ -157,8 +237,6 @@
     <section id="stats" data-panel="stats" hidden>
      <div class="scrapbook">
       <div class="scrapbook-spread">
-       <div class="photo-card photo-a" aria-hidden="true"><span class="photo-scene scene-library"></span></div>
-       <div class="photo-card photo-b" aria-hidden="true"><span class="photo-scene scene-window"></span></div>
         <div class="stats-subtabs" id="statsSubtabs" role="tablist" aria-label="統計の表示期間">
           <span class="subtab-thumb" aria-hidden="true"></span>
           <button type="button" data-stats-mode="year" class="active">年間の推移</button>
@@ -221,7 +299,6 @@
 
     <section id="calendarView" data-panel="calendar" hidden>
      <div class="wall-calendar">
-      <div class="cal-hanger" aria-hidden="true"><span class="cal-hook"></span></div>
       <div class="cal-sheet">
         <div class="cal-rings" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div class="cal-head">
@@ -248,8 +325,8 @@
       <div class="panel page page-left">
         <h2>テーマ</h2>
         <div class="filters" id="themeBtns">
-          <button type="button" data-theme="dark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 15.5A8 8 0 1 1 8.5 4.5a6.5 6.5 0 0 0 11 11z"/><path d="M17.2 3.6l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/></svg> ダーク</button>
-          <button type="button" data-theme="light"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 4v3M5.6 7.6l2.1 2.1M18.4 7.6l-2.1 2.1"/><path d="M3 18h18M7 21.2h10"/></svg> ライト</button>
+          <button type="button" data-theme="dark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.6 15.8A8.2 8.2 0 1 1 8.2 4.4a6.7 6.7 0 0 0 11.4 11.4z"/></svg> ダーク</button>
+          <button type="button" data-theme="light"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.4 17.6a5.6 5.6 0 0 1 11.2 0"/><path d="M12 5.4v2.6M5.9 8l1.9 1.9M18.1 8l-1.9 1.9"/><path d="M3.2 17.6h17.6M6.8 20.8h10.4"/></svg> ライト</button>
         </div>
         <h2>タイマー終了音</h2>
         <label class="sound-toggle"><input id="soundToggle" type="checkbox" checked> 終了音とバイブを有効にする</label>
@@ -269,15 +346,71 @@
       <div class="scene-table">
         <nav class="table-objs" aria-label="メニュー">
       <button type="button" class="scene-obj" data-tab="draft" aria-label="ドラフト">
-        <span class="obj-art" aria-hidden="true"><svg viewBox="0 0 120 120"><ellipse cx="60" cy="106" rx="40" ry="6" fill="rgba(0,0,0,.45)"/><g transform="rotate(-3 60 92)"><rect x="22" y="84" width="76" height="17" rx="3" fill="#38291f"/><rect x="26" y="87" width="68" height="11" fill="#e8dcc3"/><rect x="22" y="84" width="76" height="6" rx="3" fill="#54382a"/></g><g transform="rotate(2 60 72)"><rect x="27" y="64" width="68" height="17" rx="3" fill="#592d35"/><rect x="31" y="67" width="60" height="11" fill="#e8dcc3"/><rect x="27" y="64" width="68" height="6" rx="3" fill="#74313d"/></g><g transform="rotate(-2 60 52)"><rect x="32" y="44" width="58" height="17" rx="3" fill="#24453a"/><rect x="36" y="47" width="50" height="11" fill="#e8dcc3"/><rect x="32" y="44" width="58" height="6" rx="3" fill="#3f6b52"/><path d="M74 44v17l-5-4-5 4V44z" fill="#b49a68"/></g><path d="M60 18l3.2 7 7 3.2-7 3.2L60 38.4l-3.2-7-7-3.2 7-3.2z" fill="#b49a68"/></svg></span>
+        <span class="obj-art" aria-hidden="true"><svg viewBox="0 0 120 120"><defs>
+<radialGradient id="dr-light" cx=".32" cy=".14" r="1"><stop offset="0" stop-color="rgba(255,224,170,.26)"/><stop offset=".6" stop-color="rgba(255,224,170,0)"/></radialGradient>
+<filter id="dr-grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.13 0"/></filter></defs>
+<ellipse cx="60" cy="106" rx="42" ry="5.5" fill="rgba(0,0,0,.5)"/><ellipse cx="60" cy="105" rx="26" ry="3.4" fill="rgba(0,0,0,.45)"/>
+<g transform="rotate(-1.6 60 94)"><rect x="18" y="86" width="84" height="16" rx="2.5" fill="#38291f"/><rect x="21" y="90.5" width="78" height="9" fill="#e9dcbc"/><g stroke="#b3a075" stroke-width=".7"><path d="M22 93h76M22 95.6h76M22 98.2h76"/></g><rect x="18" y="86" width="84" height="5" rx="2.5" fill="#54382a"/><rect x="18" y="86" width="7" height="16" fill="rgba(0,0,0,.35)"/><path d="M25 86v16" stroke="rgba(180,154,104,.7)" stroke-width="1"/><rect x="18" y="86" width="84" height="16" rx="2.5" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="1"/></g>
+<g transform="rotate(1.4 60 77)"><rect x="23" y="69" width="76" height="16" rx="2.5" fill="#4c262f"/><rect x="26" y="73.5" width="70" height="9" fill="#e9dcbc"/><g stroke="#b3a075" stroke-width=".7"><path d="M27 76h68M27 78.6h68M27 81.2h68"/></g><rect x="23" y="69" width="76" height="5" rx="2.5" fill="#6e3d47"/><rect x="23" y="69" width="7" height="16" fill="rgba(0,0,0,.35)"/><path d="M30 69v16" stroke="rgba(180,154,104,.7)" stroke-width="1"/><rect x="23" y="69" width="76" height="16" rx="2.5" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="1"/></g>
+<g transform="rotate(-1.2 60 60)"><rect x="28" y="52" width="68" height="16" rx="2.5" fill="#1d3a2f"/><rect x="31" y="56.5" width="62" height="9" fill="#e9dcbc"/><g stroke="#b3a075" stroke-width=".7"><path d="M32 59h60M32 61.6h60M32 64.2h60"/></g><rect x="28" y="52" width="68" height="5" rx="2.5" fill="#2e5243"/><rect x="28" y="52" width="7" height="16" fill="rgba(0,0,0,.35)"/><path d="M35 52v16" stroke="rgba(180,154,104,.7)" stroke-width="1"/><rect x="28" y="52" width="68" height="16" rx="2.5" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="1"/><path d="M80 52v16l-4.5-3.6L71 68V52z" fill="#7c3542"/></g>
+<g transform="rotate(1.8 60 43)"><rect x="34" y="35" width="56" height="16" rx="2.5" fill="#5d4a2e"/><rect x="37" y="39.5" width="50" height="9" fill="#e9dcbc"/><g stroke="#b3a075" stroke-width=".7"><path d="M38 42h48M38 44.6h48M38 47.2h48"/></g><rect x="34" y="35" width="56" height="5" rx="2.5" fill="#7a5c33"/><rect x="34" y="35" width="7" height="16" fill="rgba(0,0,0,.35)"/><path d="M41 35v16" stroke="rgba(180,154,104,.7)" stroke-width="1"/><rect x="34" y="35" width="56" height="16" rx="2.5" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="1"/></g>
+<rect x="10" y="28" width="100" height="80" fill="url(#dr-light)"/>
+<rect x="14" y="30" width="92" height="76" filter="url(#dr-grain)" opacity=".5"/></svg></span>
         <span class="obj-label">ドラフト</span>
       </button>
       <button type="button" class="scene-obj" data-tab="stats" aria-label="統計">
-        <span class="obj-art" aria-hidden="true"><svg viewBox="0 0 120 120"><ellipse cx="60" cy="106" rx="42" ry="6" fill="rgba(0,0,0,.45)"/><path d="M14 34c14-5 30-4 46 4 16-8 32-9 46-4v62c-14-5-30-4-46 4-16-8-32-9-46-4z" fill="#592d35"/><path d="M18 36c13-4 27-3 42 4 15-7 29-8 42-4v56c-13-4-27-3-42 4-15-7-29-8-42-4z" fill="#f0e5cb"/><path d="M60 40v56" stroke="#c9b58c" stroke-width="2"/><path d="M26 84h28M26 84V52M66 84h28M66 84V52" stroke="#97835f" stroke-width="1.6"/><rect x="30" y="72" width="6" height="12" fill="#96762a"/><rect x="40" y="64" width="6" height="20" fill="#96762a"/><rect x="72" y="68" width="6" height="16" fill="#96762a"/><rect x="83" y="58" width="6" height="26" fill="#96762a"/><polyline points="27,76 36,64 45,68 53,54" fill="none" stroke="#2f5f8f" stroke-width="2.6" stroke-linecap="round"/><polyline points="67,74 76,60 85,64 94,48" fill="none" stroke="#3f6b52" stroke-width="2.6" stroke-linecap="round"/><circle cx="94" cy="48" r="3" fill="#3f6b52"/></svg></span>
+        <span class="obj-art" aria-hidden="true"><svg viewBox="0 0 120 120"><defs>
+<linearGradient id="gr-cover" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e3d47"/><stop offset="1" stop-color="#3c1a21"/></linearGradient>
+<linearGradient id="gr-page-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2d2ac"/><stop offset=".82" stop-color="#f4ead0"/><stop offset="1" stop-color="#c9b58c"/></linearGradient>
+<linearGradient id="gr-page-r" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#e2d2ac"/><stop offset=".82" stop-color="#f4ead0"/><stop offset="1" stop-color="#c9b58c"/></linearGradient>
+<linearGradient id="gr-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ab72"/><stop offset="1" stop-color="#8a6d3b"/></linearGradient>
+<filter id="gr-grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/></filter></defs>
+<ellipse cx="60" cy="107" rx="44" ry="5.5" fill="rgba(0,0,0,.5)"/><ellipse cx="60" cy="106" rx="27" ry="3.4" fill="rgba(0,0,0,.45)"/>
+<path d="M11 32c15-5.4 32-4.4 49 4.4 17-8.8 34-9.8 49-4.4v64c-15-5.4-32-4.4-49 4.4-17-8.8-34-9.8-49-4.4z" fill="url(#gr-cover)"/>
+<path d="M11 32c15-5.4 32-4.4 49 4.4 17-8.8 34-9.8 49-4.4v64c-15-5.4-32-4.4-49 4.4-17-8.8-34-9.8-49-4.4z" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="1.2"/>
+<path d="M16 34.5c13.6-4.4 28.6-3.4 44 4.4v58c-15.4-7.8-30.4-8.8-44-4.4z" fill="url(#gr-page-l)"/>
+<path d="M104 34.5c-13.6-4.4-28.6-3.4-44 4.4v58c15.4-7.8 30.4-8.8 44-4.4z" fill="url(#gr-page-r)"/>
+<path d="M16 34.5c13.6-4.4 28.6-3.4 44 4.4v58c-15.4-7.8-30.4-8.8-44-4.4zM104 34.5c-13.6-4.4-28.6-3.4-44 4.4v58c15.4-7.8 30.4-8.8 44-4.4z" filter="url(#gr-grain)" opacity=".55"/>
+<path d="M60 39v58" stroke="#a68f5f" stroke-width="2"/>
+<path d="M60 39v58" stroke="rgba(90,70,40,.35)" stroke-width="5" opacity=".5"/>
+<g stroke="#b3a075" stroke-width=".8" stroke-dasharray="2.4 2.6"><path d="M23 52h30M23 64h30M23 76h30M67 52h30M67 64h30M67 76h30"/></g>
+<path d="M23 88h31M23 88V47M66 88h31M66 88V47" stroke="#8a744a" stroke-width="1.5"/>
+<g fill="url(#gr-brass)" stroke="#6e5626" stroke-width=".7">
+<rect x="27" y="74" width="6" height="14"/><rect x="37" y="66" width="6" height="22"/><rect x="47" y="70" width="6" height="18"/>
+<rect x="70" y="70" width="6" height="18"/><rect x="80" y="60" width="6" height="28"/><rect x="90" y="52" width="6" height="36"/></g>
+<g stroke="rgba(70,50,20,.45)" stroke-width=".7"><path d="M27 80l6-4M37 74l6-5M47 77l6-4M70 77l6-4M80 68l6-5M90 60l6-5"/></g>
+<polyline points="24,80 34,68 44,72 53,56" fill="none" stroke="#33506e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="67,78 77,64 87,68 97,48" fill="none" stroke="#33513f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#f4ead0" stroke="#33506e" stroke-width="1.6"><circle cx="34" cy="68" r="2.4"/><circle cx="53" cy="56" r="2.4"/></g>
+<g fill="#f4ead0" stroke="#33513f" stroke-width="1.6"><circle cx="77" cy="64" r="2.4"/><circle cx="97" cy="48" r="2.4"/></g>
+<path d="M97 96v14l-4.6-3.8L87.8 110V96z" fill="#592d35" opacity=".92"/></svg></span>
         <span class="obj-label">統計</span>
       </button>
       <button type="button" class="scene-obj" data-tab="calendar" aria-label="カレンダー">
-        <span class="obj-art" aria-hidden="true"><svg viewBox="0 0 120 120"><ellipse cx="60" cy="108" rx="36" ry="6" fill="rgba(0,0,0,.45)"/><path d="M60 8v10" stroke="#b49a68" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="10" r="5" fill="none" stroke="#b49a68" stroke-width="2.6"/><rect x="26" y="20" width="68" height="84" rx="4" fill="#e8dcc3"/><rect x="26" y="20" width="68" height="20" rx="4" fill="#24453a"/><text x="60" y="35" text-anchor="middle" font-size="13" fill="#e8dcc3" font-family="'EB Garamond',serif" font-weight="600">12</text><g stroke="#b49a68" stroke-width="2.4"><path d="M38 16v10M54 16v10M70 16v10M86 16v10"/></g><g stroke="#c9b58c" stroke-width="1.4"><path d="M26 56h68M26 72h68M26 88h68M43 40v64M60 40v64M77 40v64"/></g><circle cx="68" cy="80" r="7" fill="none" stroke="#9c3a34" stroke-width="2.2"/><g fill="#8a744a"><circle cx="34" cy="48" r="2"/><circle cx="51" cy="48" r="2"/><circle cx="68" cy="64" r="2"/><circle cx="85" cy="80" r="2"/><circle cx="34" cy="96" r="2"/></g></svg></span>
+        <span class="obj-art" aria-hidden="true"><svg viewBox="0 0 120 120"><defs>
+<linearGradient id="ca-linen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0e5cb"/><stop offset="1" stop-color="#d9c69c"/></linearGradient>
+<linearGradient id="ca-head" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e5243"/><stop offset="1" stop-color="#172d27"/></linearGradient>
+<linearGradient id="ca-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4c33"/><stop offset="1" stop-color="#38291f"/></linearGradient>
+<linearGradient id="ca-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3cd9c"/><stop offset="1" stop-color="#7d653c"/></linearGradient>
+<pattern id="ca-weave" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 1.5h3M1.5 0v3" stroke="rgba(122,100,64,.28)" stroke-width=".7"/></pattern>
+<filter id="ca-grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/></filter></defs>
+<ellipse cx="60" cy="109" rx="37" ry="5.5" fill="rgba(0,0,0,.5)"/><ellipse cx="60" cy="108" rx="23" ry="3.4" fill="rgba(0,0,0,.45)"/>
+<path d="M60 6 34 20M60 6l26 14" stroke="#8a744a" stroke-width="1.8"/>
+<circle cx="60" cy="7" r="4.4" fill="none" stroke="url(#ca-brass)" stroke-width="2.4"/>
+<path d="M28 26h68v78l-8 6H28z" fill="#c9b58c"/>
+<rect x="24" y="22" width="72" height="84" rx="3" fill="url(#ca-linen)"/>
+<rect x="24" y="22" width="72" height="84" rx="3" fill="url(#ca-weave)"/>
+<rect x="24" y="22" width="72" height="84" rx="3" filter="url(#ca-grain)" opacity=".5"/>
+<path d="M24 25a3 3 0 0 1 3-3h66a3 3 0 0 1 3 3v17H24z" fill="url(#ca-head)"/>
+<path d="M24 42h72" stroke="url(#ca-brass)" stroke-width="1.6"/>
+<text x="60" y="37.5" text-anchor="middle" font-size="14" fill="#e8dcc3" font-family="'EB Garamond',serif" font-weight="600" letter-spacing="3">12</text>
+<g fill="none" stroke="url(#ca-brass)" stroke-width="2.2"><circle cx="36" cy="20" r="4"/><circle cx="52" cy="20" r="4"/><circle cx="68" cy="20" r="4"/><circle cx="84" cy="20" r="4"/></g>
+<rect x="20" y="15" width="80" height="6" rx="3" fill="url(#ca-wood)"/>
+<g stroke="rgba(122,100,64,.55)" stroke-width="1"><path d="M24 58h72M24 74h72M24 90h72M42 42v64M60 42v64M78 42v64"/></g>
+<g fill="#7a6a50"><circle cx="33" cy="50" r="1.9"/><circle cx="51" cy="50" r="1.9"/><circle cx="69" cy="66" r="1.9"/><circle cx="87" cy="82" r="1.9"/><circle cx="33" cy="98" r="1.9"/><circle cx="87" cy="50" r="1.9"/></g>
+<circle cx="69" cy="82" r="7" fill="none" stroke="#9c3a34" stroke-width="2" stroke-dasharray="40 4" transform="rotate(-14 69 82)"/>
+<path d="M88 106l8-8v5a3 3 0 0 1-3 3z" fill="#bfa87c"/>
+<rect x="24" y="22" width="72" height="84" rx="3" fill="none" stroke="rgba(90,70,40,.6)" stroke-width="1.2"/></svg></span>
         <span class="obj-label">カレンダー</span>
       </button>
         </nav>
@@ -310,7 +443,7 @@
       <p id="favPopupBook" class="note"></p>
       <p>お気に入りに登録しますか？</p>
       <button id="favPopupStar" class="fav-star" type="button" aria-label="お気に入りに登録">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="6"/><path d="M12 6.8l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z"/><path d="M8.6 15.2 7.2 21l4.8-2.5L16.8 21l-1.4-5.8"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="6.4"/><circle cx="12" cy="10" r="4.9" stroke-width=".65"/><path d="M12 6.9l.95 1.95 2.15.31-1.56 1.52.37 2.14L12 11.8l-1.91 1.02.37-2.14-1.56-1.52 2.15-.31z" stroke-width=".95"/><path d="M8.2 15.6 6.8 21.2l5.2-2.7 5.2 2.7-1.4-5.6"/></svg>
       </button>
     </div>
   </div>
@@ -320,7 +453,7 @@
       <div class="cover-title-row">
         <h2 id="editTitleDisplay" class="cover-title"></h2>
         <button id="editTitlePencil" class="pencil-btn" type="button" aria-label="タイトルを編集" title="タイトルを編集">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l5 7.2L12 21l-5-10.8z"/><circle cx="12" cy="11.6" r="1.6"/><path d="M12 13.2V21"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l4.8 7.4L12 21l-4.8-10.6z"/><path d="M7.2 10.4h9.6" stroke-width=".9"/><circle cx="12" cy="11.8" r="1.35"/><path d="M12 13.2V21"/></svg>
         </button>
       </div>
       <form id="bookEditForm" class="book-edit-form">
@@ -345,6 +478,6 @@
       </form>
     </div>
   </div>
-  <script src="app.js?v=62"></script>
+  <script src="app.js?v=63"></script>
 </body>
 </html>

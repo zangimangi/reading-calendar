@@ -56,7 +56,7 @@ body::after{
 .wrap{position:relative;z-index:1;max-width:1420px;margin:0 auto;padding:26px 22px 56px}
 [hidden]{display:none!important}
 img,svg{max-width:100%}
-.icon{width:1.05em;height:1.05em;vertical-align:-0.18em;flex:0 0 auto}
+.icon{width:1.08em;height:1.08em;vertical-align:-0.18em;flex:0 0 auto;color:#9a7c46}
 
 /* --- ヘッダー：真鍮プレートと革の銘板 --- */
 .topbar{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
@@ -213,7 +213,7 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
 .timer-panel h2{justify-content:center}
 .preset-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
 .preset-label{font-weight:700;font-size:14px;min-width:62px;text-align:left;font-family:var(--sans);letter-spacing:.03em}
-.preset-label .icon{color:var(--burgundy)}
+.preset-label .icon{color:#8a6d3b}
 .custom-min{flex-direction:row;align-items:center;gap:3px;color:var(--text)}
 .custom-min input{width:64px;padding:6px 8px;text-align:center}
 .timer-ring{position:relative;width:236px;height:236px;margin:12px auto}
@@ -363,7 +363,7 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
 .bracket-book.in-match{border-color:var(--brass-dark);box-shadow:0 0 0 2px var(--brass);font-weight:700}
 
 /* ============================================================
-   統計：読書日誌（写真と鉛筆メモのスクラップブック）
+   統計：読書日誌（鉛筆メモのスクラップブック）
    ============================================================ */
 .scrapbook{
   position:relative;max-width:1020px;margin:0 auto 8px;padding:16px 18px 22px;
@@ -373,7 +373,7 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
 }
 .scrapbook-spread{
   position:relative;border-radius:6px;color:var(--text);
-  padding:104px 30px 16px;
+  padding:26px 30px 16px;
   background:
     var(--noise),
     repeating-linear-gradient(to bottom,transparent 0 27px,rgba(140,110,70,.14) 27px 28px),
@@ -397,41 +397,6 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
 .stats-chart-panel .section-head h2{margin-top:2px}
 .scrapbook-spread h2,.scrapbook-spread h3{color:#3a2c20}
 .scrapbook-spread .note{color:var(--muted)}
-/* 貼られた写真（CSSグラデーションのみ、外部画像なし） */
-.photo-card{
-  position:absolute;z-index:0;width:104px;padding:7px 7px 9px;pointer-events:none;
-  background:linear-gradient(170deg,#fbf6e8,#f1e7cf);
-  border:1px solid #d8c8a4;box-shadow:0 8px 20px rgba(60,40,15,.35);
-}
-.photo-card::before{ /* テープ */
-  content:"";position:absolute;top:-11px;left:50%;width:56px;height:20px;
-  transform:translateX(-50%) rotate(-3deg);
-  background:linear-gradient(180deg,rgba(232,220,190,.75),rgba(214,196,155,.6));
-  border-left:1px dashed rgba(140,110,70,.5);border-right:1px dashed rgba(140,110,70,.5);
-  box-shadow:0 2px 5px rgba(60,40,15,.18);
-}
-.photo-a{top:12px;right:30px;transform:rotate(4deg)}
-.photo-b{top:8px;right:152px;width:90px;transform:rotate(-5deg)}
-.photo-scene{display:block;height:62px;border:1px solid rgba(90,64,32,.35)}
-.photo-b .photo-scene{height:54px}
-.scene-library{
-  background:
-    radial-gradient(60px 44px at 78% 12%,rgba(255,214,150,.85),transparent 70%),
-    repeating-linear-gradient(to bottom,transparent 0 22px,#38291F 22px 26px,transparent 26px 30px),
-    repeating-linear-gradient(90deg,#5a2f36 0 9px,#2e4038 9px 17px,#6b5636 17px 24px,#24352e 24px 35px,#54382a 35px 43px),
-    linear-gradient(#293D34,#172D27);
-}
-.scene-window{
-  background:
-    radial-gradient(26px 26px at 72% 30%,#f4d98c 0 40%,transparent 72%),
-    linear-gradient(to bottom,transparent 62%,#38291F 62% 66%,transparent 66%),
-    linear-gradient(90deg,transparent 48%,rgba(56,41,31,.8) 48% 52%,transparent 52%),
-    linear-gradient(170deg,#b8c4b2,#7d927e 55%,#4c6355);
-}
-.photo-caption{
-  display:block;text-align:center;padding:3px 0 2px;
-  font-family:var(--eng);font-style:italic;font-weight:500;font-size:14px;letter-spacing:.04em;color:#6f6152;
-}
 /* 鉛筆の走り書き */
 .pencil-note{
   position:absolute;z-index:0;margin:0;pointer-events:none;color:#5d4c38;
@@ -500,20 +465,7 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
 /* ============================================================
    統計：読書カレンダー（壁掛けカレンダー、本とは独立）
    ============================================================ */
-.wall-calendar{position:relative;max-width:1020px;margin:20px auto 0;padding-top:52px}
-.cal-hanger{position:absolute;top:0;left:0;right:0;height:52px;pointer-events:none}
-.cal-hanger::before,.cal-hanger::after{ /* 吊り紐 */
-  content:"";position:absolute;top:15px;width:45%;height:2px;border-radius:2px;
-}
-.cal-hanger::before{right:50%;transform-origin:right center;transform:rotate(-4.4deg);
-  background:linear-gradient(90deg,rgba(138,116,74,.25),#8a744a 35%,#8a744a)}
-.cal-hanger::after{left:50%;transform-origin:left center;transform:rotate(4.4deg);
-  background:linear-gradient(270deg,rgba(138,116,74,.25),#8a744a 35%,#8a744a)}
-.cal-hook{ /* 真鍮フック */
-  position:absolute;top:2px;left:50%;width:20px;height:20px;transform:translateX(-50%);
-  border:3.5px solid var(--brass);border-radius:50%;
-  box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,240,210,.7);
-}
+.wall-calendar{position:relative;max-width:1020px;margin:14px auto 0;padding-top:14px}
 .cal-sheet{
   position:relative;color:var(--text);border-radius:4px 4px 6px 6px;
   /* 麻布（リネン）：縦横の織り目＋生成り・亜麻色 */
@@ -624,7 +576,6 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
 .cal-memo .simple-list{color:#4c3f31}
 .cal-memo .simple-list li{border-bottom-color:rgba(140,110,70,.45)}
 body[data-theme="light"] .cal-sheet{box-shadow:0 20px 40px rgba(90,64,32,.35),inset 0 0 50px rgba(150,115,60,.12)}
-body[data-theme="light"] .cal-hook{box-shadow:0 3px 8px rgba(90,64,32,.4),inset 0 1px 2px rgba(255,240,210,.7)}
 
 /* ============================================================
    設定：革装丁の辞書
@@ -796,18 +747,12 @@ body[data-theme="light"] .panel{box-shadow:0 14px 30px rgba(90,64,32,.3),inset 0
   .draft-vs{grid-template-columns:1fr;gap:8px}
   .draft-choice{min-height:66px;padding:18px 12px}
   .scrapbook{padding:12px 12px 16px}
-  .scrapbook-spread{padding:88px 14px 12px}
+  .scrapbook-spread{padding:18px 14px 12px}
   .stats-side{grid-template-columns:1fr;gap:0}
   .chart-axis{font-size:25px}
-  .photo-a{width:84px;top:12px;right:16px}
-  .photo-a .photo-scene{height:50px}
-  .photo-b{display:none}
   .note-a{top:26px;left:18px;font-size:17px}
   .stat-cards{grid-template-columns:repeat(2,1fr)}
-  .wall-calendar{padding-top:44px}
-  .cal-hanger{height:44px}
-  .cal-hanger::before{transform:rotate(-10deg)}
-  .cal-hanger::after{transform:rotate(10deg)}
+  .wall-calendar{padding-top:12px}
   .cal-sheet{padding:0 12px 16px}
   .cal-rings{padding:0 14px}
   .cal-rings span{width:12px;height:26px;border-width:2.5px}
