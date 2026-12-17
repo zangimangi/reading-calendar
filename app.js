@@ -430,26 +430,26 @@ function fillBookSelects() {
 
 
 // 背表紙の見た目：本ごとに色と模様が決定的に決まる（同じ本は常に同じ装丁）
-// 色はカラフルに幅を持たせつつ、古書らしい落ち着いた彩度に抑える
+// 色はパステルカラーを中心に、暗い書棚背景で映える明るさにする。文字は濃色で読めるようにする
 const SPINE_PALETTE = [
-  { bg: "#23483c", fg: "#ecdfc0", accent: "#c9a86a", dark: "#12261e", light: "#3a6a58" }, // 深緑
-  { bg: "#6e2f3a", fg: "#f0dfc8", accent: "#c9a86a", dark: "#401a21", light: "#8f4753" }, // バーガンディ
-  { bg: "#2c3e63", fg: "#e6e0cc", accent: "#b49a68", dark: "#182540", light: "#46598a" }, // 紺
-  { bg: "#b8862f", fg: "#3d2c10", accent: "#6e4f16", dark: "#7d5a1c", light: "#d3a44c" }, // 芥子
-  { bg: "#a65335", fg: "#f4e6d2", accent: "#e0b878", dark: "#66301e", light: "#c0714e" }, // 錆色
-  { bg: "#4b3a63", fg: "#e8dfc8", accent: "#b49a68", dark: "#2c213c", light: "#67548a" }, // 紫
-  { bg: "#6b4630", fg: "#f0e2c8", accent: "#c9a86a", dark: "#402818", light: "#8a5f42" }, // 茶
-  { bg: "#e3d3ae", fg: "#4a3a26", accent: "#96762a", dark: "#b3a075", light: "#f4ead0" }, // 生成り
-  { bg: "#2f5f5a", fg: "#e9e4cc", accent: "#c9a86a", dark: "#1a3835", light: "#468078" }, // 青緑
-  { bg: "#6b6b35", fg: "#f2eccf", accent: "#d8c078", dark: "#40401e", light: "#8a8a4c" }, // オリーブ
-  { bg: "#46607a", fg: "#e8e6d4", accent: "#c9a86a", dark: "#2a3c4e", light: "#60809c" }, // スレートブルー
-  { bg: "#5d3348", fg: "#f0e0cc", accent: "#c9a86a", dark: "#381d2b", light: "#7d4a61" }, // プラム
-  { bg: "#b06a4a", fg: "#f8ecd8", accent: "#6e3a24", dark: "#74422a", light: "#c98a66" }, // テラコッタ
-  { bg: "#33302c", fg: "#e8dcc0", accent: "#b49a68", dark: "#191714", light: "#4c4741" }, // 墨
-  { bg: "#4a5d3a", fg: "#eef0d8", accent: "#c9b878", dark: "#2c3822", light: "#647a50" }, // 苔色
-  { bg: "#a66a72", fg: "#f8ece0", accent: "#6e3a42", dark: "#6e4048", light: "#bf8a90" }, // くすみローズ
-  { bg: "#35406e", fg: "#e6e2cc", accent: "#b49a68", dark: "#1e2542", light: "#4e5a8f" }, // 藍
-  { bg: "#7a4a2a", fg: "#f2e4c8", accent: "#d8b078", dark: "#4a2c16", light: "#9a653e" }, // 革茶
+  { bg: "#f3c6cf", fg: "#5a2e3a", accent: "#b65c74", dark: "#d99dab", light: "#f9dde2" }, // 淡ピンク
+  { bg: "#bfe3cf", fg: "#274a38", accent: "#4f8a68", dark: "#93c4a8", light: "#dcf2e4" }, // ミント
+  { bg: "#d3c8ec", fg: "#40325e", accent: "#7a68b0", dark: "#ab9bd4", light: "#e8e1f7" }, // ラベンダー
+  { bg: "#bcd9ee", fg: "#2c465e", accent: "#5a84ac", dark: "#8fb8d8", light: "#ddeef9" }, // 空色
+  { bg: "#f6cfb4", fg: "#5e3a24", accent: "#c07a4a", dark: "#e2ab84", light: "#fbe4d2" }, // 桃色
+  { bg: "#f2e3b8", fg: "#57451e", accent: "#a8842f", dark: "#d9c084", light: "#f9efce" }, // クリーム
+  { bg: "#c9d6b8", fg: "#3d4a2c", accent: "#718653", dark: "#a3b78c", light: "#e2ebd4" }, // セージ
+  { bg: "#f5e6a8", fg: "#5a4a16", accent: "#b09428", dark: "#dec978", light: "#faf0c4" }, // 淡い黄色
+  { bg: "#f7d3dd", fg: "#63303f", accent: "#c06a82", dark: "#e8aebd", light: "#fbe7ec" }, // 桜色
+  { bg: "#b8e0dd", fg: "#274a4a", accent: "#4f8a86", dark: "#8cc4c0", light: "#dcf2f0" }, // 水色ミント
+  { bg: "#c5cdea", fg: "#323e63", accent: "#6878b0", dark: "#9aa8d4", light: "#e2e7f7" }, // 藤色
+  { bg: "#f8d8b0", fg: "#63431f", accent: "#c08a44", dark: "#e8ba84", light: "#fbe9cf" }, // アプリコット
+  { bg: "#eeb9c4", fg: "#5e2f3a", accent: "#b45c72", dark: "#d892a2", light: "#f8dbe1" }, // ローズ
+  { bg: "#cfe6b0", fg: "#3f5226", accent: "#7a9a4c", dark: "#aac984", light: "#e6f3d2" }, // 若草
+  { bg: "#b9c4ec", fg: "#303c66", accent: "#5f70b4", dark: "#8f9ed8", light: "#dde2f8" }, // ペリウィンクル
+  { bg: "#e0c6e8", fg: "#4e3060", accent: "#9668ae", dark: "#c09cd0", light: "#f0e2f5" }, // ライラック
+  { bg: "#ecd3c0", fg: "#5c4030", accent: "#a87a5c", dark: "#d4b096", light: "#f7e8da" }, // ベージュピンク
+  { bg: "#f2bfae", fg: "#63382c", accent: "#bc705c", dark: "#dd9a86", light: "#f9ded4" }, // サーモン
 ];
 const SPINE_PATTERNS = 8; // 布織り／革粒／マーブル／ストライプ／ダイヤ格子／箔ドット／金箔帯／題箋
 function spineHash(title) {
@@ -474,13 +474,19 @@ function applySpineVars(el, color) {
   el.style.setProperty("--sd", color.dark);
   el.style.setProperty("--sl", color.light);
 }
+// 背表紙の幅は1か所で決める（行詰め計算と実描画でずらさない）。
+// 縦書きは高さ約130px・行間1.3で1列およそ9文字。列数から幅を決め、上限を設ける。
+function spineWidth(book) {
+  const len = (book.title || "").length + (book.favorite ? 1 : 0);
+  const cols = Math.max(1, Math.ceil(len / 9));
+  return Math.min(104, 30 + (cols - 1) * 19 + (spineHash(book.title) % 3) * 2);
+}
 function styleSpine(el, book) {
   const len = book.title.length;
   const look = spineLook(book);
-  const cols = Math.max(1, Math.ceil(len / 14));
-  el.style.width = `${Math.min(118, 34 + (cols - 1) * 24 + (look.hash % 3) * 3)}px`;
+  el.style.width = `${spineWidth(book)}px`;
   el.style.height = `${122 + (look.hash % 6) * 6}px`;
-  el.style.fontSize = `${len > 28 ? 9.5 : len > 16 ? 10.5 : 12}px`;
+  el.style.fontSize = `${len > 36 ? 9 : len > 24 ? 10 : len > 14 ? 11 : 12}px`;
   applySpineVars(el, look.color);
   el.style.backgroundColor = look.color.bg;
   el.style.color = look.color.fg;
@@ -489,10 +495,6 @@ function styleSpine(el, book) {
 
 // ---------- 本棚ビジュアル（背表紙・全冊表示） ----------
 const statusLabelOf = (book) => ({ reading: "読んでいる", want: "積読", finished: "読了" }[book.status] || "");
-function spineWidth(book) {
-  const cols = Math.max(1, Math.ceil(book.title.length / 14));
-  return Math.min(118, 32 + (cols - 1) * 24 + (spineHash(book.title) % 3) * 3);
-}
 function renderSpines() {
   const shown = shelfFilter === "draft" ? draftOrder(filteredBooks()) : sortBooks(filteredBooks(), state.spineSort || "added-desc");
   els.spineShelf.innerHTML = "";
@@ -501,7 +503,7 @@ function renderSpines() {
     return;
   }
   // 段ごとに棚板が付くよう、コンテナ幅に合わせて行に詰める
-  const avail = Math.max(240, (els.spineShelf.clientWidth || 720) - 24);
+  const avail = Math.max(200, (els.spineShelf.clientWidth || 720) - 28);
   const rows = [];
   let row = [], rowW = 0;
   shown.forEach((book) => {
