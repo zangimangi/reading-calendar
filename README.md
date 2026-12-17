@@ -2,7 +2,7 @@
 
 「何日に・何の本を・何ページまで読んだか」を記録する、Mac / iPhone 対応の読書記録 PWA です。
 
-公開URL: https://zangimangi.github.io/reading-quest/
+公開URL: https://zangimangi.github.io/reading-calendar/
 
 ## 特徴
 
