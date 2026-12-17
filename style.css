@@ -489,3 +489,8 @@ body[data-theme="light"]{--chart-pages:#2f6fb4}
 .stats-subtabs{display:flex;gap:8px;margin-bottom:14px}
 .stats-subtabs button{flex:1;padding:10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:inherit;cursor:pointer}
 .stats-subtabs button.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.stats-subtabs{position:relative;display:flex;gap:0;padding:4px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel-2,var(--panel));margin-bottom:14px}
+.stats-subtabs .subtab-thumb{position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);border-radius:999px;background:var(--accent);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.stats-subtabs.mode-month .subtab-thumb{transform:translateX(100%)}
+.stats-subtabs button{position:relative;z-index:1;flex:1;padding:10px;border:none;border-radius:999px;background:transparent;color:var(--muted);font:inherit;cursor:pointer;transition:color .25s}
+.stats-subtabs button.active{background:transparent;border-color:transparent;color:#fff;font-weight:700}

@@ -16,7 +16,7 @@ const els = {
   calPrev: $("calPrev"), calNext: $("calNext"), calTitle: $("calTitle"),
   calendar: $("calendar"), dayDetailTitle: $("dayDetailTitle"), dayDetail: $("dayDetail"),
   exportBtn: $("exportBtn"), importFile: $("importFile"),
-  statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"), statsHeading: $("statsHeading"), goalHeading: $("goalHeading"), statsModeBtns: document.querySelectorAll("[data-stats-mode]"),
+  statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"), statsHeading: $("statsHeading"), goalHeading: $("goalHeading"), statsModeBtns: document.querySelectorAll("[data-stats-mode]"), statsSubtabs: $("statsSubtabs"),
   yearChart: $("yearChart"), chartTooltip: $("chartTooltip"), statsSummary: $("statsSummary"), seriesBtns: [...document.querySelectorAll("[data-series]")],
   soundToggle: $("soundToggle"),
   spineShelf: $("spineShelf"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), draftHistory: $("draftHistory"), bookEditPopup: $("bookEditPopup"), bookEditCard: document.querySelector(".book-edit-card"), bookEditClose: $("bookEditClose"), bookEditForm: $("bookEditForm"), bookEditDelete: $("bookEditDelete"), editTitle: $("editTitle"), editTitleDisplay: $("editTitleDisplay"), editTitlePencil: $("editTitlePencil"), editAuthor: $("editAuthor"), editStatus: $("editStatus"), editCurrentPage: $("editCurrentPage"), editTotalPages: $("editTotalPages"), editFinishedAt: $("editFinishedAt"), editFavorite: $("editFavorite"), editFinishedUnknown: $("editFinishedUnknown"),
@@ -810,6 +810,7 @@ function renderStats() {
   els.statsNext.textContent = isYear ? "翌年 →" : "翌月 →";
   els.goalHeading.textContent = isYear ? "年間目標" : "月間目標";
   els.statsModeBtns.forEach((b) => b.classList.toggle("active", b.dataset.statsMode === statsMode));
+  if (els.statsSubtabs) els.statsSubtabs.classList.toggle("mode-month", statsMode === "month");
   const months = isYear
     ? monthStats(statsYear).map((m) => ({ ...m, label: `${m.month}月`, title: `${statsYear}年${m.month}月` }))
     : dayStats(mYear, mMonth).map((d) => ({ ...d, label: (d.day === 1 || d.day % 5 === 0) ? `${d.day}日` : "", title: `${mYear}年${mMonth}月${d.day}日` }));
