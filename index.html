@@ -5,19 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>読書カレンダー | 読書記録</title>
   <meta name="description" content="何日に何の本を何ページ読んだかを記録するシンプルな読書アプリ">
-  <meta name="theme-color" content="#1a1f2e">
+  <meta name="theme-color" content="#172D27">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=55">
+  <link rel="stylesheet" href="style.css?v=56">
 </head>
 <body>
   <main class="wrap">
     <header class="topbar">
-      <div>
+      <div class="brand">
+        <p class="eyebrow">THE ARCHIVE — A PERSONAL LIBRARY</p>
         <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v53c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v53"/></svg> 読書カレンダー</h1>
         <p class="subtitle">本を選んで、タイマーを押すだけ</p>
       </div>
@@ -37,8 +38,8 @@
       <button type="button" data-tab="settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v53M12 18.2v53M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg> 設定</button>
     </nav>
 
-    <section id="today" class="grid" data-panel="today">
-      <div class="panel timer-panel">
+    <section id="today" class="grid open-book" data-panel="today">
+      <div class="panel timer-panel page page-left">
         <h2>ポモドーロ</h2>
         <div class="preset-row">
           <span class="preset-label"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v53c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v53"/></svg> 読書</span>
@@ -68,7 +69,7 @@
         <p class="note">終わったら「何ページまで読んだか」だけ記録します。</p>
       </div>
 
-      <div class="panel">
+      <div class="panel page page-right">
         <h2>今日の記録</h2>
         <ul id="todayList" class="simple-list"></ul>
         <h2>手動で記録</h2>
@@ -80,11 +81,9 @@
           <button id="manualFinish" type="button">読了</button>
         </form>
       </div>
-
-      </div>
     </section>
 
-    <section id="shelf" class="panel" data-panel="shelf" hidden>
+    <section id="shelf" class="panel bookcase" data-panel="shelf" hidden>
       <div class="section-head">
         <h2>本棚</h2>
         <div class="filters" role="group" aria-label="本棚フィルター">
@@ -135,7 +134,7 @@
 
 
     <section id="draft" data-panel="draft" hidden>
-      <div class="panel">
+      <div class="panel writing-desk">
         <h2>積読ドラフト</h2>
         <p class="note">積読の全ての本をトーナメント形式で対決させます。1回戦で全ての本を順々に対決させ、勝った本が次の回戦へ進みます。最後の1冊が「その回で一番読みたい本」として記録されます。</p>
       <div class="draft-head">
@@ -148,6 +147,8 @@
     </section>
 
     <section id="stats" data-panel="stats" hidden>
+     <div class="terminal">
+      <div class="terminal-screen">
       <div class="panel">
         <div class="stats-subtabs" id="statsSubtabs" role="tablist" aria-label="統計の表示期間">
           <span class="subtab-thumb" aria-hidden="true"></span>
@@ -215,10 +216,14 @@
         <h3 id="dayDetailTitle">日付を選んでください</h3>
         <ul id="dayDetail" class="simple-list"></ul>
       </div>
+      </div>
+      <div class="terminal-stand" aria-hidden="true"></div>
+      <div class="terminal-keyboard" aria-hidden="true"></div>
+     </div>
     </section>
 
-    <section id="settings" data-panel="settings" hidden>
-      <div class="panel">
+    <section id="settings" class="dictionary" data-panel="settings" hidden>
+      <div class="panel page page-left">
         <h2>テーマ</h2>
         <div class="filters" id="themeBtns">
           <button type="button" data-theme="dark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg> ダーク</button>
@@ -228,7 +233,7 @@
         <label class="sound-toggle"><input id="soundToggle" type="checkbox" checked> 終了音とバイブを有効にする</label>
       </div>
 
-      <div class="panel">
+      <div class="panel page page-right">
         <h2>データ</h2>
         <p class="note">データはこの端末に自動保存されます。MacとiPhoneの間で移すときはエクスポート／インポートを使ってください。</p>
         <div class="data-actions">
@@ -300,6 +305,6 @@
       </form>
     </div>
   </div>
-  <script src="app.js?v=55"></script>
+  <script src="app.js?v=56"></script>
 </body>
 </html>
