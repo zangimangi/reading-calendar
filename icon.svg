@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#1a1f2e"/>
-  <path d="M256 140c-36-28-84-36-140-28v260c56-8 104 0 140 28 36-28 84-36 140-28V112c-56-8-104 0-140 28z" fill="#eef1f8"/>
-  <path d="M256 140v260" stroke="#6ea8fe" stroke-width="14"/>
-  <path d="M150 180c28-4 56 0 78 12M150 232c28-4 56 0 78 12M284 192c22-12 50-16 78-12M284 244c22-12 50-16 78-12" stroke="#9aa3b8" stroke-width="14" stroke-linecap="round" fill="none"/>
-  <path d="M256 84l14 30 33 4-24 23 6 33-29-16-29 16 6-33-24-23 33-4z" fill="#ffd43b"/>
+  <rect width="512" height="512" rx="96" fill="#172D27"/>
+  <rect x="26" y="26" width="460" height="460" rx="76" fill="none" stroke="#B49A68" stroke-width="6" opacity="0.65"/>
+  <path d="M116 424V238a140 140 0 0 1 280 0v186" fill="none" stroke="#B49A68" stroke-width="17" stroke-linecap="round"/>
+  <path d="M256 108v34" stroke="#B49A68" stroke-width="17" stroke-linecap="round"/>
+  <path d="M256 356c-34-25-74-33-112-27V205c38-6 78 2 112 27 34-25 74-33 112-27v124c-38-6-78 2-112 27z" fill="#E8DCC3"/>
+  <path d="M256 232v124" stroke="#8a744a" stroke-width="10"/>
+  <path d="M322 214v88l-24-19-24 19v-94" fill="#592D35"/>
+  <path d="M168 258c22-3 44 1 64 13M168 296c22-3 44 1 64 13" stroke="#a08a64" stroke-width="11" stroke-linecap="round" fill="none"/>
 </svg>

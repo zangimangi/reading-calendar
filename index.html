@@ -12,39 +12,42 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="読書カレンダー">
-  <link rel="stylesheet" href="style.css?v=58">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=59">
 </head>
 <body>
   <main class="wrap">
     <header class="topbar">
       <div class="brand">
         <p class="eyebrow">THE ARCHIVE — A PERSONAL LIBRARY</p>
-        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v53c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v53"/></svg> 読書カレンダー</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M12 3.2v2.3"/><path d="M12 17.2c-1.6-1.2-3.4-1.6-5-1.3V9.7c1.6-.3 3.4.1 5 1.3 1.6-1.2 3.4-1.6 5-1.3v6.2c-1.6-.3-3.4.1-5 1.3z"/><path d="M12 11v6.2"/></svg> 読書カレンダー</h1>
         <p class="subtitle">本を選んで、タイマーを押すだけ</p>
       </div>
       <div class="player-card">
         <div class="player-top">
-          <span id="streakLabel" class="streak"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3-2 4.5-2 7a2 2 0 0 0 4 0c0-1-.5-1.8-.5-1.8S17 10 17 13.5A5 5 0 0 1 7 13.5C7 8.5 11 6.5 12 3z"/></svg> 0日連続</span>
+          <span id="streakLabel" class="streak"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.8 2.4 3 4.2 3 6.2a3 3 0 1 1-6 0C9 7.2 10.2 5.4 12 3z"/><path d="M12 10.4c.8 1 1.2 1.7 1.2 2.5a1.2 1.2 0 1 1-2.4 0c0-.8.4-1.5 1.2-2.5z"/><path d="M8.5 20.6h7"/></svg> 0日連続</span>
           <span id="todaySummary">今日 0ページ</span>
         </div>
       </div>
     </header>
 
     <nav class="tabs" aria-label="メニュー">
-      <button type="button" data-tab="today" class="active"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v53c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v53"/></svg> 読む</button>
-      <button type="button" data-tab="shelf"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 20V8l3-1v53"/><path d="M11 20V6h3v53"/><path d="M16 20l2.5-11 2.5 1L19 20"/></svg> 本棚</button>
-      <button type="button" data-tab="draft"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h4l8 12h4"/><path d="M20 6h-4l-2.5 3.8M4 18h4l2.5-3.8"/><path d="M17 3l3 3-3 3M17 15l3 3-3 3"/></svg> ドラフト</button>
-      <button type="button" data-tab="stats"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg> 統計</button>
-      <button type="button" data-tab="settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v53M12 18.2v53M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg> 設定</button>
+      <button type="button" data-tab="today" class="active"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C10.3 5.3 7.8 4.9 4.5 5.3v13c3.3-.4 5.8 0 7.5 1.3 1.7-1.3 4.2-1.7 7.5-1.3v-13c-3.3-.4-5.8 0-7.5 1.3z"/><path d="M12 6.6v13"/><path d="M16.2 5.2v6.3l-1.7-1.4-1.7 1.4V5.4"/></svg> 読む</button>
+      <button type="button" data-tab="shelf"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 21V10.5a7.5 7.5 0 0 1 15 0V21"/><path d="M3 21h18"/><path d="M4.5 15.6h15"/><path d="M8 15.6v-4.1M11 15.6V9.9M14.6 15.6v-3.7"/></svg> 本棚</button>
+      <button type="button" data-tab="draft"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h6.5v13H4z"/><path d="M13.5 5.5H20v13h-6.5z"/><path d="M12 9.8l1.7 2.2L12 14.2l-1.7-2.2z"/></svg> ドラフト</button>
+      <button type="button" data-tab="stats"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4.5" width="16" height="15" rx="2"/><circle cx="16.4" cy="8.2" r="1.4"/><path d="M6.8 16.4l3.4-3.9 2.8 2.4 3.4-4.4"/><path d="M9.2 4.5l1.4 2.2"/></svg> 統計</button>
+      <button type="button" data-tab="settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.8" cy="16.2" r="4.3"/><path d="M11 13.2 20 4.2"/><path d="M16.6 7.6l2.6 2.6"/><path d="M13.9 10.3l2.1 2.1"/></svg> 設定</button>
     </nav>
 
     <section id="today" class="grid open-book" data-panel="today">
       <div class="panel timer-panel page page-left">
         <h2>ポモドーロ</h2>
         <div class="preset-row">
-          <span class="preset-label"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v53c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v53"/></svg> 読書</span>
+          <span class="preset-label"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.8h10V20l-5-3.7L7 20z"/><path d="M7 8h10"/></svg> 読書</span>
           <label class="custom-min"><input id="focusCustom" type="number" min="1" max="300" value="25">分</label>
-          <span class="preset-label"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v53a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z"/><path d="M17 10h2a2.5 2.5 0 0 1 0 5h-2M7 5c0-1 .8-1 .8-2M11 5c0-1 .8-1 .8-2"/></svg> 休憩</span>
+          <span class="preset-label"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12v4a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16 11h1.8a2.7 2.7 0 0 1 0 5.4H16"/><path d="M8 3.6c0 1.1-.8 1.4-.8 2.4M12 3.6c0 1.1-.8 1.4-.8 2.4"/><path d="M4 21.2h13"/></svg> 休憩</span>
           <label class="custom-min"><input id="breakCustom" type="number" min="1" max="120" value="5">分</label>
         </div>
         <div class="timer-ring">
@@ -92,7 +95,7 @@
           <button type="button" data-filter="want">積読</button>
           <button type="button" data-filter="finished">読了</button>
           <button type="button" data-filter="draft">ドラフト順</button>
-          <button type="button" data-filter="favorite"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg> お気に入り</button>
+          <button type="button" data-filter="favorite"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="6"/><path d="M12 6.8l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z"/><path d="M8.6 15.2 7.2 21l4.8-2.5L16.8 21l-1.4-5.8"/></svg> お気に入り</button>
         </div>
       </div>
       <form id="bookForm" class="book-form">
@@ -147,8 +150,11 @@
     </section>
 
     <section id="stats" data-panel="stats" hidden>
-     <div class="terminal">
-      <div class="terminal-screen">
+     <div class="scrapbook">
+      <div class="scrapbook-spread">
+       <div class="photo-card photo-a" aria-hidden="true"><span class="photo-scene scene-library"></span><span class="photo-caption">library</span></div>
+       <div class="photo-card photo-b" aria-hidden="true"><span class="photo-scene scene-window"></span><span class="photo-caption">reading days</span></div>
+       <p class="pencil-note note-a" aria-hidden="true">読書の記録</p>
       <div class="panel">
         <div class="stats-subtabs" id="statsSubtabs" role="tablist" aria-label="統計の表示期間">
           <span class="subtab-thumb" aria-hidden="true"></span>
@@ -169,6 +175,7 @@
           <button type="button" data-series="finished" class="legend-btn active"><i class="legend-finished"></i>読了冊数（棒）</button>
         </div>
         <div class="year-chart-wrap">
+          <span class="pencil-annot" aria-hidden="true">鉛筆で記録中</span>
           <div id="yearChart" class="year-chart"></div>
           <div id="chartTooltip" class="chart-tooltip hidden"></div>
         </div>
@@ -216,9 +223,8 @@
         <h3 id="dayDetailTitle">日付を選んでください</h3>
         <ul id="dayDetail" class="simple-list"></ul>
       </div>
+       <p class="pencil-note note-b" aria-hidden="true">— 写真と鉛筆のメモ —</p>
       </div>
-      <div class="terminal-stand" aria-hidden="true"></div>
-      <div class="terminal-keyboard" aria-hidden="true"></div>
      </div>
     </section>
 
@@ -226,8 +232,8 @@
       <div class="panel page page-left">
         <h2>テーマ</h2>
         <div class="filters" id="themeBtns">
-          <button type="button" data-theme="dark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg> ダーク</button>
-          <button type="button" data-theme="light"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v53.5M12 19.5V22M2 12h2.5M19.5 12H22M4.5 4.5l1.8 1.8M17.7 17.7l1.8 1.8M19.5 4.5l-1.8 1.8M6.3 17.7l-1.8 1.8"/></svg> ライト</button>
+          <button type="button" data-theme="dark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 15.5A8 8 0 1 1 8.5 4.5a6.5 6.5 0 0 0 11 11z"/><path d="M17.2 3.6l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/></svg> ダーク</button>
+          <button type="button" data-theme="light"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 4v3M5.6 7.6l2.1 2.1M18.4 7.6l-2.1 2.1"/><path d="M3 18h18M7 21.2h10"/></svg> ライト</button>
         </div>
         <h2>タイマー終了音</h2>
         <label class="sound-toggle"><input id="soundToggle" type="checkbox" checked> 終了音とバイブを有効にする</label>
@@ -270,7 +276,7 @@
       <p id="favPopupBook" class="note"></p>
       <p>お気に入りに登録しますか？</p>
       <button id="favPopupStar" class="fav-star" type="button" aria-label="お気に入りに登録">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="6"/><path d="M12 6.8l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z"/><path d="M8.6 15.2 7.2 21l4.8-2.5L16.8 21l-1.4-5.8"/></svg>
       </button>
     </div>
   </div>
@@ -280,7 +286,7 @@
       <div class="cover-title-row">
         <h2 id="editTitleDisplay" class="cover-title"></h2>
         <button id="editTitlePencil" class="pencil-btn" type="button" aria-label="タイトルを編集" title="タイトルを編集">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l5 7.2L12 21l-5-10.8z"/><circle cx="12" cy="11.6" r="1.6"/><path d="M12 13.2V21"/></svg>
         </button>
       </div>
       <form id="bookEditForm" class="book-edit-form">
@@ -305,6 +311,6 @@
       </form>
     </div>
   </div>
-  <script src="app.js?v=58"></script>
+  <script src="app.js?v=59"></script>
 </body>
 </html>
