@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=60">
+  <link rel="stylesheet" href="style.css?v=61">
 </head>
 <body>
   <main class="wrap">
@@ -23,7 +23,6 @@
       <div class="brand">
         <p class="eyebrow">THE ARCHIVE — A PERSONAL LIBRARY</p>
         <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M12 3.2v2.3"/><path d="M12 17.2c-1.6-1.2-3.4-1.6-5-1.3V9.7c1.6-.3 3.4.1 5 1.3 1.6-1.2 3.4-1.6 5-1.3v6.2c-1.6-.3-3.4.1-5 1.3z"/><path d="M12 11v6.2"/></svg> 読書カレンダー</h1>
-        <p class="subtitle">本を選んで、タイマーを押すだけ</p>
       </div>
       <div class="player-card">
         <div class="player-top">
@@ -69,7 +68,6 @@
           <button id="timerReset" type="button">リセット</button>
           <button id="timerSkip" type="button">終了して記録</button>
         </div>
-        <p class="note">終わったら「何ページまで読んだか」だけ記録します。</p>
       </div>
 
       <div class="panel page page-right">
@@ -129,7 +127,6 @@
         </label>
       </div>
       <p id="filterCount" class="note"></p>
-      <p id="spineNote" class="note">背表紙をクリックすると、更新・修正・削除ができます。</p>
       <div id="spineShelf" class="spine-shelf spine-expanded"></div>
     </section>
 
@@ -139,7 +136,6 @@
     <section id="draft" data-panel="draft" hidden>
       <div class="panel writing-desk">
         <h2>積読ドラフト</h2>
-        <p class="note">積読の全ての本をトーナメント形式で対決させます。1回戦で全ての本を順々に対決させ、勝った本が次の回戦へ進みます。最後の1冊が「その回で一番読みたい本」として記録されます。</p>
       <div class="draft-head">
         <button id="draftStart" type="button">ドラフト開始</button>
       </div>
@@ -152,9 +148,8 @@
     <section id="stats" data-panel="stats" hidden>
      <div class="scrapbook">
       <div class="scrapbook-spread">
-       <div class="photo-card photo-a" aria-hidden="true"><span class="photo-scene scene-library"></span><span class="photo-caption">library</span></div>
-       <div class="photo-card photo-b" aria-hidden="true"><span class="photo-scene scene-window"></span><span class="photo-caption">reading days</span></div>
-       <p class="pencil-note note-a" aria-hidden="true">読書の記録</p>
+       <div class="photo-card photo-a" aria-hidden="true"><span class="photo-scene scene-library"></span></div>
+       <div class="photo-card photo-b" aria-hidden="true"><span class="photo-scene scene-window"></span></div>
         <div class="stats-subtabs" id="statsSubtabs" role="tablist" aria-label="統計の表示期間">
           <span class="subtab-thumb" aria-hidden="true"></span>
           <button type="button" data-stats-mode="year" class="active">年間の推移</button>
@@ -208,11 +203,9 @@
               <div class="stat-card"><span id="totalPages">0</span><small>累計ページ</small></div>
               <div class="stat-card"><span id="totalMinutes">0</span><small>累計分数</small></div>
             </div>
-            <p class="note">月ごとの読了・ページ・分数はグラフで確認できます。</p>
           </div>
         </div>
        </div>
-       <p class="pencil-note note-b" aria-hidden="true">— 写真と鉛筆のメモ —</p>
       </div>
      </div>
 
@@ -222,7 +215,6 @@
         <div class="cal-rings" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div class="cal-head">
           <div class="cal-head-title">
-            <p class="cal-eyebrow" aria-hidden="true">READING CALENDAR</p>
             <h2>読書カレンダー</h2>
           </div>
           <div class="cal-nav cal-month-nav">
@@ -234,7 +226,6 @@
         <div class="cal-weekdays"><span class="wd-sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="wd-sat">土</span></div>
         <div id="calendar" class="calendar"></div>
         <div class="cal-memo">
-          <p class="note">各日に「読んだ本とページ数」と「読了した本」が表示されます。日付を押すと詳細が出ます。</p>
           <h3 id="dayDetailTitle">日付を選んでください</h3>
           <ul id="dayDetail" class="simple-list"></ul>
         </div>
@@ -263,7 +254,6 @@
       </div>
     </section>
 
-    <footer class="footer">読書カレンダー — Mac / iPhone対応。iPhoneでは共有メニューから「ホーム画面に追加」してください。</footer>
   </main>
 
   <div id="sessionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sessionTitle">
@@ -325,6 +315,6 @@
       </form>
     </div>
   </div>
-  <script src="app.js?v=60"></script>
+  <script src="app.js?v=61"></script>
 </body>
 </html>
