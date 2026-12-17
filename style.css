@@ -477,3 +477,12 @@ button:active{transform:translateY(0) scale(.98)}
 .tt-pages{color:var(--accent)}
 .tt-minutes{color:var(--accent-2)}
 .tt-finished{color:var(--gold)}
+
+/* 統計グラフのページ系列はテーマ色（朱色）に引きずられず青で固定（v51） */
+:root{--chart-pages:#6ea8fe}
+body[data-theme="light"]{--chart-pages:#2f6fb4}
+.line-pages{stroke:var(--chart-pages)}
+.dot-pages{stroke:var(--chart-pages)}
+.axis-pages{fill:var(--chart-pages)}
+.legend-pages{background:var(--chart-pages)}
+.tt-pages{color:var(--chart-pages)}

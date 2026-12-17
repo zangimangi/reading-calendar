@@ -754,11 +754,37 @@ function monthStats(year) {
     };
   });
 }
-const niceCeil = (v) => {
-  if (v <= 5) return 5;
+// 軸の目盛りが 0,1,3,4,5 のように飛ばないよう、
+// 3系列で共通の分割数（4〜6）と「きりのいい刻み」を選ぶ。
+const niceStep = (v) => {
+  if (v <= 1) return 1;
   const pow = 10 ** Math.floor(Math.log10(v));
-  return Math.ceil(v / pow) * pow;
+  const n = v / pow;
+  if (n <= 1) return pow;
+  if (n <= 2) return 2 * pow;
+  if (n <= 2.5 && pow >= 10) return 2.5 * pow; // 25, 250…（整数の目盛りになる場合のみ）
+  if (n <= 5) return 5 * pow;
+  return 10 * pow;
 };
+function chartScale(rawPages, rawMinutes, rawFinished) {
+  let best = null;
+  for (let divisions = 4; divisions <= 6; divisions += 1) {
+    const stepPages = niceStep(rawPages / divisions);
+    const stepMinutes = niceStep(rawMinutes / divisions);
+    const stepFinished = niceStep(rawFinished / divisions);
+    const maxPages = stepPages * divisions;
+    const maxMinutes = stepMinutes * divisions;
+    const maxFinished = stepFinished * divisions;
+    // 上限が実データから離れるほど悪い（棒が小さく潰れる場合も含む）。
+    const pad = (max, raw) => (raw > 0 ? Math.log(max / raw) : 0);
+    const score = pad(maxPages, rawPages) + pad(maxMinutes, rawMinutes)
+      + pad(maxFinished, rawFinished) + 0.02 * (divisions - 4);
+    if (!best || score < best.score) {
+      best = { divisions, stepPages, stepMinutes, maxPages, maxMinutes, maxFinished, score };
+    }
+  }
+  return best;
+}
 function renderStats() {
   els.statsTitle.textContent = `${statsYear}年`;
   const months = monthStats(statsYear);
@@ -773,20 +799,23 @@ function renderStats() {
   // 複合グラフ：ページ=折れ線（左軸）、分数=折れ線（右軸）、読了=月ごとの棒
   const W = 720, H = 280, padL = 46, padR = 46, padT = 30, padB = 30;
   const plotW = W - padL - padR, plotH = H - padT - padB;
-  const maxPages = niceCeil(Math.max(1, ...months.map((m) => m.pages)));
-  const maxMinutes = niceCeil(Math.max(1, ...months.map((m) => m.minutes)));
+  const scale = chartScale(
+    Math.max(0, ...months.map((m) => m.pages)),
+    Math.max(0, ...months.map((m) => m.minutes)),
+    Math.max(0, ...months.map((m) => m.finished)),
+  );
+  const { divisions, stepPages, stepMinutes, maxPages, maxMinutes, maxFinished } = scale;
   const slot = plotW / 12, barW = Math.min(34, slot * 0.56);
   const cx = (i) => padL + slot * i + slot / 2;
   const yPages = (v) => padT + plotH - (v / maxPages) * plotH;
   const yMinutes = (v) => padT + plotH - (v / maxMinutes) * plotH;
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${statsYear}年の月別ページ数・分数・読了冊数">`;
-  for (let i = 0; i <= 4; i += 1) {
-    const y = padT + plotH - (plotH / 4) * i;
+  for (let i = 0; i <= divisions; i += 1) {
+    const y = padT + plotH - (plotH / divisions) * i;
     svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" class="chart-grid"/>`;
-    if (seriesVisible.pages) svg += `<text x="${padL - 6}" y="${y + 4}" class="chart-axis axis-pages" text-anchor="end">${Math.round((maxPages / 4) * i)}</text>`;
-    if (seriesVisible.minutes) svg += `<text x="${W - padR + 6}" y="${y + 4}" class="chart-axis axis-minutes">${Math.round((maxMinutes / 4) * i)}</text>`;
+    if (seriesVisible.pages) svg += `<text x="${padL - 6}" y="${y + 4}" class="chart-axis axis-pages" text-anchor="end">${stepPages * i}</text>`;
+    if (seriesVisible.minutes) svg += `<text x="${W - padR + 6}" y="${y + 4}" class="chart-axis axis-minutes">${stepMinutes * i}</text>`;
   }
-  const maxFinished = Math.max(1, ...months.map((m) => m.finished));
   const yFinished = (v) => padT + plotH - (v / maxFinished) * plotH;
   if (seriesVisible.finished) {
     months.forEach((m, i) => {
