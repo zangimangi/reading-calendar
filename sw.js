@@ -1,5 +1,5 @@
-const CACHE = "reading-calendar-v57";
-const ASSETS = ["./", "index.html", "style.css?v=57", "app.js?v=57", "manifest.webmanifest", "icon.svg"];
+const CACHE = "reading-calendar-v58";
+const ASSETS = ["./", "index.html", "style.css?v=58", "app.js?v=58", "manifest.webmanifest", "icon.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

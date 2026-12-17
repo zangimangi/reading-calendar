@@ -412,16 +412,13 @@ els.bookEditDelete.addEventListener("click", () => {
   }
 });
 function fillBookSelects() {
-  // 読了済みは候補に入れない。読んでいる本を先に、次に積読を並べる
-  const list = [
-    ...state.books.filter((b) => b.status === "reading"),
-    ...state.books.filter((b) => b.status === "want"),
-  ];
+  // 候補は読んでいる本のみ（積読・読了済みは入れない）
+  const list = state.books.filter((b) => b.status === "reading");
   [els.timerBookSelect, els.manualBookSelect, els.sessionBookSelect].forEach((sel) => {
     const prev = sel.value;
     sel.innerHTML = list.length
       ? list.map((b) => `<option value="${b.id}"></option>`).join("")
-      : '<option value="">（読める本がありません）</option>';
+      : '<option value="">（読んでいる本がありません）</option>';
     [...sel.options].forEach((opt) => {
       const book = state.books.find((b) => b.id === opt.value);
       if (book) opt.textContent = book.title;
