@@ -486,3 +486,6 @@ body[data-theme="light"]{--chart-pages:#2f6fb4}
 .axis-pages{fill:var(--chart-pages)}
 .legend-pages{background:var(--chart-pages)}
 .tt-pages{color:var(--chart-pages)}
+.stats-subtabs{display:flex;gap:8px;margin-bottom:14px}
+.stats-subtabs button{flex:1;padding:10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+.stats-subtabs button.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
