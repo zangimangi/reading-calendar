@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=59">
+  <link rel="stylesheet" href="style.css?v=60">
 </head>
 <body>
   <main class="wrap">
@@ -155,75 +155,89 @@
        <div class="photo-card photo-a" aria-hidden="true"><span class="photo-scene scene-library"></span><span class="photo-caption">library</span></div>
        <div class="photo-card photo-b" aria-hidden="true"><span class="photo-scene scene-window"></span><span class="photo-caption">reading days</span></div>
        <p class="pencil-note note-a" aria-hidden="true">読書の記録</p>
-      <div class="panel">
         <div class="stats-subtabs" id="statsSubtabs" role="tablist" aria-label="統計の表示期間">
           <span class="subtab-thumb" aria-hidden="true"></span>
           <button type="button" data-stats-mode="year" class="active">年間の推移</button>
           <button type="button" data-stats-mode="month">月間の推移</button>
         </div>
-        <div class="section-head">
-          <h2 id="statsHeading">年間の推移</h2>
-          <div class="cal-nav">
-            <button id="statsPrev" type="button">← 前年</button>
-            <span id="statsTitle" class="cal-title"></span>
-            <button id="statsNext" type="button">翌年 →</button>
+       <div class="stats-columns">
+        <div class="panel stats-chart-panel">
+          <div class="section-head">
+            <h2 id="statsHeading">年間の推移</h2>
+            <div class="cal-nav">
+              <button id="statsPrev" type="button">← 前年</button>
+              <span id="statsTitle" class="cal-title"></span>
+              <button id="statsNext" type="button">翌年 →</button>
+            </div>
+          </div>
+          <div class="chart-legend" role="group" aria-label="グラフの系列表示切り替え">
+            <button type="button" data-series="pages" class="legend-btn active"><i class="legend-pages"></i>ページ数（線・左軸）</button>
+            <button type="button" data-series="minutes" class="legend-btn active"><i class="legend-minutes"></i>読んだ分数（線・右軸）</button>
+            <button type="button" data-series="finished" class="legend-btn active"><i class="legend-finished"></i>読了冊数（棒）</button>
+          </div>
+          <div class="year-chart-wrap">
+            <div id="yearChart" class="year-chart"></div>
+            <div id="chartTooltip" class="chart-tooltip hidden"></div>
+          </div>
+          <p id="statsSummary" class="note"></p>
+        </div>
+        <div class="stats-side">
+          <div class="panel">
+            <div class="annual-goal">
+              <div class="goal-ring">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+                  <circle id="goalRingFill" class="ring-fill goal-ring-fill" cx="60" cy="60" r="52"></circle>
+                </svg>
+                <div class="goal-ring-center"><span id="goalRingText">0%</span></div>
+              </div>
+              <div>
+                <h3 id="goalHeading">年間目標</h3>
+                <p id="annualGoalText" class="note"></p>
+                <label class="custom-min"><span id="annualGoalYearLabel">今年</span>の目標
+                  <input id="annualGoalInput" type="number" min="1" max="1000" placeholder="冊数">冊
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>読了の記録</h2>
+            <div class="stat-cards">
+              <div class="stat-card"><span id="finishedTotal">0</span><small>累計読了</small></div>
+              <div class="stat-card"><span id="favoriteCount">0</span><small>お気に入り</small></div>
+              <div class="stat-card"><span id="totalPages">0</span><small>累計ページ</small></div>
+              <div class="stat-card"><span id="totalMinutes">0</span><small>累計分数</small></div>
+            </div>
+            <p class="note">月ごとの読了・ページ・分数はグラフで確認できます。</p>
           </div>
         </div>
-        <div class="chart-legend" role="group" aria-label="グラフの系列表示切り替え">
-          <button type="button" data-series="pages" class="legend-btn active"><i class="legend-pages"></i>ページ数（線・左軸）</button>
-          <button type="button" data-series="minutes" class="legend-btn active"><i class="legend-minutes"></i>読んだ分数（線・右軸）</button>
-          <button type="button" data-series="finished" class="legend-btn active"><i class="legend-finished"></i>読了冊数（棒）</button>
-        </div>
-        <div class="year-chart-wrap">
-          <span class="pencil-annot" aria-hidden="true">鉛筆で記録中</span>
-          <div id="yearChart" class="year-chart"></div>
-          <div id="chartTooltip" class="chart-tooltip hidden"></div>
-        </div>
-        <p id="statsSummary" class="note"></p>
-        <div class="annual-goal">
-          <div class="goal-ring">
-            <svg viewBox="0 0 120 120" aria-hidden="true">
-              <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
-              <circle id="goalRingFill" class="ring-fill goal-ring-fill" cx="60" cy="60" r="52"></circle>
-            </svg>
-            <div class="goal-ring-center"><span id="goalRingText">0%</span></div>
-          </div>
-          <div>
-            <h3 id="goalHeading">年間目標</h3>
-            <p id="annualGoalText" class="note"></p>
-            <label class="custom-min"><span id="annualGoalYearLabel">今年</span>の目標
-              <input id="annualGoalInput" type="number" min="1" max="1000" placeholder="冊数">冊
-            </label>
-          </div>
-        </div>
+       </div>
+       <p class="pencil-note note-b" aria-hidden="true">— 写真と鉛筆のメモ —</p>
       </div>
+     </div>
 
-      <div class="panel">
-        <h2>読了の記録</h2>
-        <div class="stat-cards">
-          <div class="stat-card"><span id="finishedTotal">0</span><small>累計読了</small></div>
-          <div class="stat-card"><span id="favoriteCount">0</span><small>お気に入り</small></div>
-          <div class="stat-card"><span id="totalPages">0</span><small>累計ページ</small></div>
-          <div class="stat-card"><span id="totalMinutes">0</span><small>累計分数</small></div>
-        </div>
-        <p class="note">月ごとの読了・ページ・分数は上のグラフで確認できます。</p>
-      </div>
-      <div class="panel">
-        <div class="section-head">
-          <h2>読書カレンダー</h2>
-          <div class="cal-nav">
+     <div class="wall-calendar">
+      <div class="cal-hanger" aria-hidden="true"><span class="cal-hook"></span></div>
+      <div class="cal-sheet">
+        <div class="cal-rings" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="cal-head">
+          <div class="cal-head-title">
+            <p class="cal-eyebrow" aria-hidden="true">READING CALENDAR</p>
+            <h2>読書カレンダー</h2>
+          </div>
+          <div class="cal-nav cal-month-nav">
             <button id="calPrev" type="button">← 前月</button>
-            <span id="calTitle" class="cal-title"></span>
+            <span id="calTitle" class="cal-title cal-month-title"></span>
             <button id="calNext" type="button">翌月 →</button>
           </div>
         </div>
-        <div class="cal-weekdays"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+        <div class="cal-weekdays"><span class="wd-sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="wd-sat">土</span></div>
         <div id="calendar" class="calendar"></div>
-        <p class="note">各日に「読んだ本とページ数」と「読了した本」が表示されます。日付を押すと詳細が出ます。</p>
-        <h3 id="dayDetailTitle">日付を選んでください</h3>
-        <ul id="dayDetail" class="simple-list"></ul>
-      </div>
-       <p class="pencil-note note-b" aria-hidden="true">— 写真と鉛筆のメモ —</p>
+        <div class="cal-memo">
+          <p class="note">各日に「読んだ本とページ数」と「読了した本」が表示されます。日付を押すと詳細が出ます。</p>
+          <h3 id="dayDetailTitle">日付を選んでください</h3>
+          <ul id="dayDetail" class="simple-list"></ul>
+        </div>
       </div>
      </div>
     </section>
@@ -311,6 +325,6 @@
       </form>
     </div>
   </div>
-  <script src="app.js?v=59"></script>
+  <script src="app.js?v=60"></script>
 </body>
 </html>

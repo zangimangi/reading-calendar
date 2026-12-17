@@ -333,14 +333,14 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
    統計：読書日誌（写真と鉛筆メモのスクラップブック）
    ============================================================ */
 .scrapbook{
-  position:relative;max-width:1020px;margin:0 auto;padding:16px 18px 22px;
+  position:relative;max-width:1020px;margin:0 auto 8px;padding:16px 18px 22px;
   background:var(--leather-tex);
   border:1px solid #33181d;border-radius:14px 20px 20px 14px;
   box-shadow:0 26px 54px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,225,190,.22),inset 0 0 0 4px rgba(0,0,0,.18);
 }
 .scrapbook-spread{
   position:relative;border-radius:6px;color:var(--text);
-  padding:132px 30px 16px;
+  padding:134px 30px 14px;
   background:
     var(--noise),
     repeating-linear-gradient(to bottom,transparent 0 27px,rgba(140,110,70,.14) 27px 28px),
@@ -356,7 +356,12 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
   position:relative;z-index:1;background:transparent;border:none;border-radius:0;box-shadow:none;
   padding:6px 2px 18px;margin-bottom:8px;color:var(--text);
 }
-.scrapbook-spread .panel+.panel{border-top:1.5px dashed rgba(140,110,70,.5);padding-top:18px}
+.stats-side .panel+.panel{border-top:1.5px dashed rgba(140,110,70,.5);padding-top:16px}
+/* 見開き：左ページ=グラフ、右ページ=目標と読了の記録 */
+.stats-columns{display:grid;grid-template-columns:1.25fr 1fr;gap:8px 54px;align-items:start;position:relative;z-index:1}
+.stats-side{min-width:0}
+.stats-chart-panel{min-width:0}
+.stats-chart-panel .section-head h2{margin-top:2px}
 .scrapbook-spread h2,.scrapbook-spread h3{color:#3a2c20}
 .scrapbook-spread .note{color:var(--muted)}
 /* 貼られた写真（CSSグラデーションのみ、外部画像なし） */
@@ -372,8 +377,8 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
   border-left:1px dashed rgba(140,110,70,.5);border-right:1px dashed rgba(140,110,70,.5);
   box-shadow:0 2px 5px rgba(60,40,15,.18);
 }
-.photo-a{top:20px;right:30px;transform:rotate(4deg)}
-.photo-b{top:14px;right:178px;width:104px;transform:rotate(-5deg)}
+.photo-a{top:14px;right:30px;transform:rotate(4deg)}
+.photo-b{top:10px;right:178px;width:104px;transform:rotate(-5deg)}
 .photo-scene{display:block;height:76px;border:1px solid rgba(90,64,32,.35)}
 .photo-b .photo-scene{height:64px}
 .scene-library{
@@ -403,11 +408,6 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
   border-bottom:2px solid rgba(89,45,53,.55);padding-bottom:3px}
 .note-a::after{content:"✎";margin-left:8px;color:rgba(89,45,53,.7);font-size:16px}
 .note-b{position:relative;text-align:center;font-size:13px;letter-spacing:.08em;color:#7a6a50;transform:rotate(-.6deg);padding:2px 0 6px}
-.pencil-annot{
-  position:absolute;top:-6px;right:8px;z-index:2;pointer-events:none;
-  font-size:12.5px;color:#6b5a44;transform:rotate(-2.5deg);
-  border-bottom:1.5px dashed rgba(107,90,68,.6);padding-bottom:1px;
-}
 /* 期間切替：紙のインデックスタブ */
 .stats-subtabs{position:relative;display:flex;padding:4px;border:1px solid #b39b6e;border-radius:999px;background:rgba(255,250,238,.55);margin-bottom:16px;box-shadow:inset 0 2px 6px rgba(120,90,40,.18)}
 .stats-subtabs .subtab-thumb{position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);border-radius:999px;background:linear-gradient(180deg,#74313d,var(--burgundy));box-shadow:0 3px 8px rgba(60,25,30,.35);transition:transform .35s cubic-bezier(.4,0,.2,1)}
@@ -423,7 +423,7 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
 .legend-btn.active{opacity:1;color:var(--text)}
 .legend-pages{background:#44557a}
 .legend-minutes{display:inline-block;width:14px;height:3px;border-radius:2px;background:#4a6b4f;margin-right:6px;vertical-align:middle}
-.legend-finished{background:#b49a68}
+.legend-finished{background:#a97f3f;border:1px solid #6e4f1e}
 .year-chart-wrap{position:relative}
 .year-chart{display:block}
 .year-chart svg{width:100%;height:auto;display:block}
@@ -435,20 +435,21 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
 .dot-pages{fill:#f2e8d0;stroke:#44557a;stroke-width:2}
 .line-minutes{fill:none;stroke:#4a6b4f;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;opacity:.92}
 .dot-minutes{fill:#f2e8d0;stroke:#4a6b4f;stroke-width:2}
-.bar-finished{fill:rgba(180,154,104,.5);stroke:#8a744a;stroke-width:1.2;stroke-dasharray:3 2}
+.bar-finished{fill:#a97f3f;stroke:#6e4f1e;stroke-width:1.4}
 .chart-hover{fill:transparent}
 .chart-guide{stroke:rgba(89,45,53,.65);stroke-width:1.2;stroke-dasharray:4 4;pointer-events:none}
 .chart-guide.hidden{display:none}
 .chart-tooltip{position:absolute;pointer-events:none;background:linear-gradient(170deg,#fbf6e8,#f1e7cf);border:1px solid #b39b6e;border-radius:3px;padding:8px 12px;font-size:12.5px;line-height:1.65;box-shadow:0 10px 24px rgba(60,40,15,.35);z-index:5;white-space:nowrap;color:#3a2c20;transform:rotate(-1deg);font-family:var(--sans);font-variant-numeric:tabular-nums}
 .chart-tooltip.hidden{display:none}
 .tt-pages{color:#44557a} .tt-minutes{color:#4a6b4f} .tt-finished{color:#96762a}
-.annual-goal{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:16px;border-top:1.5px dashed rgba(140,110,70,.5);padding-top:18px}
-.goal-ring{position:relative;width:122px;height:122px;flex:0 0 auto}
+.annual-goal{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.annual-goal h3{margin-top:0}
+.goal-ring{position:relative;width:112px;height:112px;flex:0 0 auto}
 .goal-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .goal-ring .ring-bg{stroke:#d8c8a4}
 .goal-ring-fill{stroke:#592D35;stroke-dasharray:327;stroke-dashoffset:327}
 .goal-ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:27px;font-weight:600;font-variant-numeric:tabular-nums;color:#3a2c20}
-.stat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .stat-card{
   position:relative;background:linear-gradient(170deg,#fbf6e8,#f1e7cf);border:1px solid #d8c8a4;
   border-radius:3px;text-align:center;padding:16px 6px 12px;box-shadow:0 6px 16px rgba(60,40,15,.22);
@@ -463,19 +464,113 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
 }
 .stat-card span{display:block;font-family:var(--num);font-size:32px;font-weight:600;font-variant-numeric:tabular-nums;color:#592D35;line-height:1.15}
 .stat-card small{color:var(--muted);font-size:12px;letter-spacing:.04em;font-family:var(--sans)}
-.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:var(--muted);font-size:12px;margin-bottom:5px;font-family:var(--serif)}
-.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal-day{
-  min-height:92px;background:rgba(255,250,238,.5);border:1px solid #c9b58c;border-radius:4px;padding:5px;
-  display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;overflow:hidden;color:var(--text);
-  box-shadow:none;transition:transform .2s,border-color .2s;font-family:var(--sans);
+/* ============================================================
+   統計：読書カレンダー（壁掛けカレンダー、本とは独立）
+   ============================================================ */
+.wall-calendar{position:relative;max-width:1020px;margin:20px auto 0;padding-top:52px}
+.cal-hanger{position:absolute;top:0;left:0;right:0;height:52px;pointer-events:none}
+.cal-hanger::before,.cal-hanger::after{ /* 吊り紐 */
+  content:"";position:absolute;top:15px;width:45%;height:2px;border-radius:2px;
 }
-.cal-day:hover{transform:scale(1.035) rotate(-.4deg);border-color:var(--brass-dark);z-index:1;box-shadow:0 8px 18px rgba(60,40,15,.3)}
-.cal-day.blank{background:transparent;border:none;box-shadow:none}
-.cal-day.today{border:2px solid rgba(89,45,53,.75);border-radius:46% 54% 52% 48%/8% 10% 9% 11%}
-.cal-day.selected{outline:2px dashed #96762a;outline-offset:1px}
-.cal-day.has{background:rgba(255,246,222,.85)}
-.cal-num{font-weight:600;font-size:14px;font-family:var(--num);font-variant-numeric:tabular-nums}
+.cal-hanger::before{right:50%;transform-origin:right center;transform:rotate(-4.4deg);
+  background:linear-gradient(90deg,rgba(138,116,74,.25),#8a744a 35%,#8a744a)}
+.cal-hanger::after{left:50%;transform-origin:left center;transform:rotate(4.4deg);
+  background:linear-gradient(270deg,rgba(138,116,74,.25),#8a744a 35%,#8a744a)}
+.cal-hook{ /* 真鍮フック */
+  position:absolute;top:2px;left:50%;width:20px;height:20px;transform:translateX(-50%);
+  border:3.5px solid var(--brass);border-radius:50%;
+  box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,240,210,.7);
+}
+.cal-sheet{
+  position:relative;color:var(--text);border-radius:4px 4px 6px 6px;
+  /* 麻布（リネン）：縦横の織り目＋生成り・亜麻色 */
+  background:
+    repeating-linear-gradient(0deg,rgba(122,98,60,.13) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(122,98,60,.13) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(0deg,rgba(255,252,240,.4) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(255,252,240,.32) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,transparent 0 53px,rgba(140,112,70,.07) 53px 55px,transparent 55px 113px),
+    repeating-linear-gradient(0deg,transparent 0 71px,rgba(140,112,70,.06) 71px 73px,transparent 73px 149px),
+    linear-gradient(175deg,#f0e7d0,#e9dec0 55%,#dfcfa8);
+  background-position:0 0,0 0,0 1px,1px 0,0 0,0 0,0 0;
+  border:1px solid #b39b6e;
+  box-shadow:0 24px 48px rgba(0,0,0,.55),inset 0 0 50px rgba(150,115,60,.16);
+  padding:0 26px 20px;
+}
+.cal-sheet::before,.cal-sheet::after{ /* 下に重なるめくり紙 */
+  content:"";position:absolute;left:6px;right:6px;height:14px;bottom:-8px;z-index:-1;
+  background:
+    repeating-linear-gradient(90deg,rgba(122,98,60,.14) 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,#e6d9ba,#d8c69e);
+  border:1px solid #b39b6e;border-top:none;border-radius:0 0 6px 6px;
+}
+.cal-sheet::after{left:14px;right:14px;bottom:-15px;opacity:.75}
+.cal-rings{ /* 上部の綴じリング */
+  position:relative;z-index:2;display:flex;justify-content:space-between;
+  padding:0 34px;margin:-13px 0 -13px;pointer-events:none;
+}
+.cal-rings span{
+  width:15px;height:30px;border:3px solid #8a744a;border-radius:999px;
+  background:linear-gradient(180deg,transparent 55%,rgba(60,40,18,.25));
+  box-shadow:inset 0 2px 3px rgba(255,240,210,.55),0 2px 4px rgba(60,40,15,.35);
+}
+.cal-head{
+  display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-end;justify-content:space-between;
+  margin:0 -26px;padding:26px 26px 14px;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(0deg,rgba(255,240,210,.06) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(255,240,210,.05) 0 1px,transparent 1px 3px),
+    linear-gradient(165deg,#2c4a3e,var(--forest) 60%,#12241e);
+  background-position:0 0,0 0,0 1px,1px 0,0 0;
+  border-bottom:3px double var(--brass);
+  border-radius:4px 4px 0 0;color:var(--ivory);
+}
+.cal-eyebrow{margin:0 0 2px;font-family:var(--logo);font-weight:600;font-size:11px;letter-spacing:.3em;color:var(--brass)}
+.cal-head h2{margin:0;font-family:var(--serif);font-weight:700;font-size:21px;letter-spacing:.06em;color:var(--ivory)}
+.cal-month-nav{gap:12px}
+.cal-month-nav button{
+  background:linear-gradient(180deg,#3d5c4e,#2c4a3e);color:#e5d9bd;border-color:#5d7a68;
+  box-shadow:inset 0 1px 0 rgba(255,230,190,.25),0 3px 8px rgba(0,0,0,.35);padding:7px 14px;
+}
+.cal-month-nav button:hover{color:#fff3da}
+.cal-month-title{
+  font-family:var(--num);font-weight:600;font-size:30px;line-height:1.1;letter-spacing:.04em;
+  color:#f2e8d0;min-width:150px;text-shadow:0 2px 10px rgba(0,0,0,.5);
+}
+.cal-weekdays{
+  display:grid;grid-template-columns:repeat(7,1fr);text-align:center;
+  margin:16px 0 0;padding:7px 0;
+  background:
+    repeating-linear-gradient(0deg,rgba(122,98,60,.16) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(122,98,60,.16) 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,rgba(196,168,116,.5),rgba(180,154,104,.38));
+  border:1.5px solid #a98f5f;border-bottom:none;
+  color:#54432f;font-size:13px;font-weight:600;letter-spacing:.2em;text-indent:.2em;font-family:var(--serif);
+}
+.cal-weekdays .wd-sun{color:#8c3a44}
+.cal-weekdays .wd-sat{color:#3d5c6e}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:0;border:1.5px solid #a98f5f;background:rgba(255,252,244,.4)}
+.cal-day{
+  min-height:96px;background:rgba(255,252,244,.45);border:none;
+  border-right:1px solid rgba(169,143,95,.55);border-bottom:1px solid rgba(169,143,95,.55);
+  border-radius:0;padding:6px 7px;margin:0;
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;overflow:hidden;color:var(--text);
+  box-shadow:none;transition:background .2s;font-family:var(--sans);
+}
+.cal-day:nth-child(7n){border-right:none}
+.cal-day:hover{transform:none;background:rgba(255,246,222,.9);box-shadow:inset 0 0 0 1.5px var(--brass-dark);z-index:1}
+.cal-day.blank{background:repeating-linear-gradient(45deg,transparent 0 7px,rgba(140,110,70,.07) 7px 8px);box-shadow:none;cursor:default}
+.cal-day.blank:hover{background:repeating-linear-gradient(45deg,transparent 0 7px,rgba(140,110,70,.07) 7px 8px);box-shadow:none}
+.cal-day.today{background:rgba(255,244,214,.95)}
+.cal-day.selected{outline:2px dashed #96762a;outline-offset:-3px}
+.cal-day.has{background:rgba(255,248,228,.85)}
+.cal-num{font-weight:600;font-size:16px;line-height:1.25;font-family:var(--num);font-variant-numeric:tabular-nums;color:#3a2c20}
+.cal-day.today .cal-num{ /* 赤鉛筆の丸囲み */
+  border:2px solid rgba(156,57,68,.8);border-radius:48% 52% 50% 50%/58% 55% 45% 42%;
+  padding:0 6px;margin-left:-6px;color:#8c3a44;
+}
 .cal-pages{color:#4a6b4f;font-weight:600;font-size:14px;font-family:var(--num);font-variant-numeric:tabular-nums}
 .cal-book{
   color:#fff;font-size:11px;font-weight:600;line-height:1.5;border-radius:2px;padding:1px 6px;margin-top:2px;
@@ -487,8 +582,16 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
   border-radius:2px;padding:1px 6px;margin-top:2px;display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   transform:rotate(.5deg);box-shadow:0 2px 4px rgba(60,40,15,.2);
 }
-.scrapbook-spread .simple-list{color:#4c3f31}
-.scrapbook-spread .simple-list li{border-bottom-color:rgba(140,110,70,.45)}
+.cal-memo{ /* カレンダー下部のメモ欄（切り取り線の下） */
+  margin-top:18px;padding-top:14px;
+  border-top:2px dashed rgba(140,110,70,.55);
+  background:repeating-linear-gradient(to bottom,transparent 0 27px,rgba(140,110,70,.12) 27px 28px);
+}
+.cal-memo h3{font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.03em;margin:10px 0 6px;color:#54432f}
+.cal-memo .simple-list{color:#4c3f31}
+.cal-memo .simple-list li{border-bottom-color:rgba(140,110,70,.45)}
+body[data-theme="light"] .cal-sheet{box-shadow:0 20px 40px rgba(90,64,32,.35),inset 0 0 50px rgba(150,115,60,.12)}
+body[data-theme="light"] .cal-hook{box-shadow:0 3px 8px rgba(90,64,32,.4),inset 0 1px 2px rgba(255,240,210,.7)}
 
 /* ============================================================
    設定：革装丁の辞書
@@ -657,14 +760,26 @@ body[data-theme="light"] .panel{box-shadow:0 14px 30px rgba(90,64,32,.3),inset 0
   .draft-choice{min-height:66px;padding:18px 12px}
   .scrapbook{padding:12px 12px 16px}
   .scrapbook-spread{padding:112px 14px 12px}
+  .stats-columns{grid-template-columns:1fr;gap:0}
   .photo-a{width:96px;top:16px;right:16px}
   .photo-a .photo-scene{height:58px}
   .photo-b{display:none}
   .note-a{top:26px;left:18px;font-size:17px}
   .stat-cards{grid-template-columns:repeat(2,1fr)}
-  .calendar{gap:2px}
+  .wall-calendar{padding-top:44px}
+  .cal-hanger{height:44px}
+  .cal-hanger::before{transform:rotate(-10deg)}
+  .cal-hanger::after{transform:rotate(10deg)}
+  .cal-sheet{padding:0 12px 16px}
+  .cal-rings{padding:0 14px}
+  .cal-rings span{width:12px;height:26px;border-width:2.5px}
+  .cal-head{margin:0 -12px;padding:22px 14px 12px}
+  .cal-head h2{font-size:18px}
+  .cal-month-title{font-size:23px;min-width:112px}
+  .cal-month-nav{gap:8px}
+  .cal-month-nav button{padding:6px 9px;font-size:12.5px}
   .cal-day{min-height:66px;padding:3px}
-  .cal-num{font-size:11px}
+  .cal-num{font-size:13px}
   .cal-book,.cal-finished{font-size:8.5px;padding:0 3px}
   .annual-goal{gap:12px}
   .goal-ring{width:98px;height:98px}
