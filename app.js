@@ -349,12 +349,12 @@ function openBookEdit(book) {
   els.editFinishedAt.value = book.finishedAt || "";
   els.editFavorite.checked = !!book.favorite;
   els.editFinishedUnknown.checked = !!book.finishedUnknown;
-  // ポップアップを本の表紙のようなデザインにする（背表紙と同じ色・模様）
-  const hash = spineHash(book.title);
-  const color = SPINE_PALETTE[hash % SPINE_PALETTE.length];
-  els.bookEditCard.className = `fav-popup-card book-edit-card pattern-${hash % 6}`;
-  els.bookEditCard.style.backgroundColor = color.bg;
-  els.bookEditCard.style.color = color.fg;
+  // ポップアップを棚から取り出した1冊の本にする（背表紙と同じ色・模様を引き継ぐ）
+  const look = spineLook(book);
+  els.bookEditCard.className = `fav-popup-card book-edit-card pattern-${look.pattern}`;
+  applySpineVars(els.bookEditCard, look.color);
+  els.bookEditCard.style.backgroundColor = look.color.bg;
+  els.bookEditCard.style.color = look.color.fg;
   els.bookEditPopup.classList.remove("hidden");
 }
 function closeBookEdit() {
@@ -429,33 +429,62 @@ function fillBookSelects() {
 }
 
 
-// 背表紙の見た目：長いタイトルは幅を広げて複数列で全部見えるようにする
+// 背表紙の見た目：本ごとに色と模様が決定的に決まる（同じ本は常に同じ装丁）
+// 色はカラフルに幅を持たせつつ、古書らしい落ち着いた彩度に抑える
 const SPINE_PALETTE = [
-  { bg: "#f2a7bb", fg: "#5b2333" }, // ピンク
-  { bg: "#f6c945", fg: "#5c4303" }, // イエロー
-  { bg: "#c3c8ec", fg: "#333a6b" }, // ラベンダー
-  { bg: "#8a8b4a", fg: "#f7f3df" }, // オリーブ
-  { bg: "#ef7d54", fg: "#fff4ec" }, // オレンジ
-  { bg: "#22302e", fg: "#f3e9c8" }, // ダークグリーン
-  { bg: "#f4b8a0", fg: "#6e3423" }, // ピーチ
-  { bg: "#fdf6ec", fg: "#4a4038" }, // クリーム
+  { bg: "#23483c", fg: "#ecdfc0", accent: "#c9a86a", dark: "#12261e", light: "#3a6a58" }, // 深緑
+  { bg: "#6e2f3a", fg: "#f0dfc8", accent: "#c9a86a", dark: "#401a21", light: "#8f4753" }, // バーガンディ
+  { bg: "#2c3e63", fg: "#e6e0cc", accent: "#b49a68", dark: "#182540", light: "#46598a" }, // 紺
+  { bg: "#b8862f", fg: "#3d2c10", accent: "#6e4f16", dark: "#7d5a1c", light: "#d3a44c" }, // 芥子
+  { bg: "#a65335", fg: "#f4e6d2", accent: "#e0b878", dark: "#66301e", light: "#c0714e" }, // 錆色
+  { bg: "#4b3a63", fg: "#e8dfc8", accent: "#b49a68", dark: "#2c213c", light: "#67548a" }, // 紫
+  { bg: "#6b4630", fg: "#f0e2c8", accent: "#c9a86a", dark: "#402818", light: "#8a5f42" }, // 茶
+  { bg: "#e3d3ae", fg: "#4a3a26", accent: "#96762a", dark: "#b3a075", light: "#f4ead0" }, // 生成り
+  { bg: "#2f5f5a", fg: "#e9e4cc", accent: "#c9a86a", dark: "#1a3835", light: "#468078" }, // 青緑
+  { bg: "#6b6b35", fg: "#f2eccf", accent: "#d8c078", dark: "#40401e", light: "#8a8a4c" }, // オリーブ
+  { bg: "#46607a", fg: "#e8e6d4", accent: "#c9a86a", dark: "#2a3c4e", light: "#60809c" }, // スレートブルー
+  { bg: "#5d3348", fg: "#f0e0cc", accent: "#c9a86a", dark: "#381d2b", light: "#7d4a61" }, // プラム
+  { bg: "#b06a4a", fg: "#f8ecd8", accent: "#6e3a24", dark: "#74422a", light: "#c98a66" }, // テラコッタ
+  { bg: "#33302c", fg: "#e8dcc0", accent: "#b49a68", dark: "#191714", light: "#4c4741" }, // 墨
+  { bg: "#4a5d3a", fg: "#eef0d8", accent: "#c9b878", dark: "#2c3822", light: "#647a50" }, // 苔色
+  { bg: "#a66a72", fg: "#f8ece0", accent: "#6e3a42", dark: "#6e4048", light: "#bf8a90" }, // くすみローズ
+  { bg: "#35406e", fg: "#e6e2cc", accent: "#b49a68", dark: "#1e2542", light: "#4e5a8f" }, // 藍
+  { bg: "#7a4a2a", fg: "#f2e4c8", accent: "#d8b078", dark: "#4a2c16", light: "#9a653e" }, // 革茶
 ];
+const SPINE_PATTERNS = 8; // 布織り／革粒／マーブル／ストライプ／ダイヤ格子／箔ドット／金箔帯／題箋
 function spineHash(title) {
   let hash = 0;
-  for (const ch of title) hash = (hash * 31 + ch.codePointAt(0)) % 9973;
+  for (const ch of title || "") hash = (hash * 31 + ch.codePointAt(0)) % 9973;
   return hash;
+}
+// 色と模様は別のハッシュ成分から取る（組み合わせの偏りを避ける）
+function spineLook(book) {
+  const hash = spineHash(book.title);
+  const hash2 = spineHash([...(book.title || "")].reverse().join("") + (book.author || ""));
+  return {
+    hash,
+    color: SPINE_PALETTE[hash % SPINE_PALETTE.length],
+    pattern: hash2 % SPINE_PATTERNS,
+  };
+}
+function applySpineVars(el, color) {
+  el.style.setProperty("--sb", color.bg);
+  el.style.setProperty("--sf", color.fg);
+  el.style.setProperty("--sa", color.accent);
+  el.style.setProperty("--sd", color.dark);
+  el.style.setProperty("--sl", color.light);
 }
 function styleSpine(el, book) {
   const len = book.title.length;
-  const hash = spineHash(book.title);
+  const look = spineLook(book);
   const cols = Math.max(1, Math.ceil(len / 14));
-  el.style.width = `${Math.min(118, 32 + (cols - 1) * 24 + (hash % 3) * 3)}px`;
-  el.style.height = `${116 + (hash % 5) * 7}px`;
+  el.style.width = `${Math.min(118, 34 + (cols - 1) * 24 + (look.hash % 3) * 3)}px`;
+  el.style.height = `${122 + (look.hash % 6) * 6}px`;
   el.style.fontSize = `${len > 28 ? 9.5 : len > 16 ? 10.5 : 12}px`;
-  const color = SPINE_PALETTE[hash % SPINE_PALETTE.length];
-  el.style.backgroundColor = color.bg;
-  el.style.color = color.fg;
-  el.classList.add(`pattern-${hash % 6}`);
+  applySpineVars(el, look.color);
+  el.style.backgroundColor = look.color.bg;
+  el.style.color = look.color.fg;
+  el.classList.add(`pattern-${look.pattern}`);
 }
 
 // ---------- 本棚ビジュアル（背表紙・全冊表示） ----------
@@ -490,7 +519,10 @@ function renderSpines() {
     spine.type = "button";
     spine.className = `spine spine-btn status-${book.status}${book.favorite ? " favorite" : ""}`;
     styleSpine(spine, book);
-    spine.textContent = `${book.favorite ? "★" : ""}${book.title}`;
+    const titleEl = document.createElement("span");
+    titleEl.className = "spine-title";
+    titleEl.textContent = `${book.favorite ? "★" : ""}${book.title}`;
+    spine.appendChild(titleEl);
     spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} ${statusLabelOf(book)}${book.status === "finished" ? ` ${book.finishedAt || "日付不明"}` : ""} — クリックで編集`;
     spine.addEventListener("click", () => openBookEdit(book));
     rowEl.appendChild(spine);

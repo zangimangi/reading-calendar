@@ -261,36 +261,95 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
 .draft-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .sort-label{display:flex;align-items:center;gap:6px;font-size:13px;color:#cdbd9c;flex-direction:row}
 .sort-label select{width:auto;font-size:13px;padding:6px 8px}
+
+/* 背表紙・表紙の模様（--pat レイヤー。本ごとに決定的に割り当て） */
+.pattern-0{--pat: /* 布装丁の織り目＋金箔の二重罫 */
+  linear-gradient(180deg,transparent 11px,var(--sa) 11px 12.5px,transparent 12.5px 15px,var(--sa) 15px 16px,transparent 16px calc(100% - 16px),var(--sa) calc(100% - 16px) calc(100% - 15px),transparent calc(100% - 15px) calc(100% - 12.5px),var(--sa) calc(100% - 12.5px) calc(100% - 11px),transparent calc(100% - 11px)),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.11) 0 1px,transparent 1px 3px)}
+.pattern-1{--pat: /* 革装丁：背の隆起バンド＋粒感の濃淡 */
+  linear-gradient(180deg,transparent 0 14%,rgba(0,0,0,.42) 14% 16.5%,rgba(255,255,255,.17) 16.5% 17.5%,transparent 17.5% 34%,rgba(0,0,0,.42) 34% 36.5%,rgba(255,255,255,.17) 36.5% 37.5%,transparent 37.5% 54%,rgba(0,0,0,.42) 54% 56.5%,rgba(255,255,255,.17) 56.5% 57.5%,transparent 57.5% 74%,rgba(0,0,0,.42) 74% 76.5%,rgba(255,255,255,.17) 76.5% 77.5%,transparent 77.5%),
+  radial-gradient(130% 55% at 28% 18%,rgba(255,255,255,.13),transparent 60%),
+  radial-gradient(110% 50% at 75% 82%,rgba(0,0,0,.28),transparent 62%)}
+.pattern-2{--pat: /* マーブル（大理石）紙 */
+  var(--marble),
+  radial-gradient(90% 42% at 18% 24%,rgba(255,255,255,.20),transparent 62%),
+  radial-gradient(80% 38% at 84% 68%,rgba(0,0,0,.26),transparent 64%),
+  radial-gradient(60% 30% at 62% 12%,rgba(255,255,255,.13),transparent 60%)}
+.pattern-3{--pat: /* 縦ストライプ＋金箔罫 */
+  linear-gradient(180deg,transparent 12px,var(--sa) 12px 14px,transparent 14px calc(100% - 14px),var(--sa) calc(100% - 14px) calc(100% - 12px),transparent calc(100% - 12px)),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 5px,transparent 5px 11px,rgba(0,0,0,.17) 11px 13px,transparent 13px 19px)}
+.pattern-4{--pat: /* ダイヤ格子 */
+  repeating-linear-gradient(45deg,rgba(255,255,255,.15) 0 1.5px,transparent 1.5px 11px),
+  repeating-linear-gradient(-45deg,rgba(0,0,0,.20) 0 1.5px,transparent 1.5px 11px)}
+.pattern-5{--pat: /* 箔押しドット */
+  radial-gradient(circle,var(--sa) 1.7px,transparent 2.4px),
+  radial-gradient(circle,rgba(255,255,255,.20) 1.2px,transparent 1.9px)}
+.pattern-6{--pat: /* 上下の金箔帯＋布織り */
+  linear-gradient(180deg,transparent 0 9%,var(--sa) 9% 11.5%,rgba(0,0,0,.30) 11.5% 12.5%,transparent 12.5% 84%,rgba(0,0,0,.30) 84% 85%,var(--sa) 85% 87.5%,transparent 87.5%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 1px,transparent 1px 3px)}
+.pattern-7{--pat: /* 題箋ラベル（タイトル下地は .spine-title 側）＋布織り */
+  linear-gradient(180deg,transparent 10px,var(--sa) 10px 11.5px,transparent 11.5px calc(100% - 11.5px),var(--sa) calc(100% - 11.5px) calc(100% - 10px),transparent calc(100% - 10px)),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.11) 0 1px,transparent 1px 3px)}
+
 .spine-shelf{margin-top:8px}
 .spine-row{
-  display:flex;align-items:flex-end;gap:3px;padding:22px 14px 0;margin-bottom:20px;
-  background:
-    radial-gradient(90% 70% at 50% 0%,rgba(255,205,140,.10),transparent 65%),
-    linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.16) 70%,rgba(0,0,0,.34));
-  border-bottom:14px solid #241811;
-  box-shadow:0 12px 18px -8px rgba(0,0,0,.75),inset 0 -14px 0 -12px rgba(255,220,170,.28);
+  display:flex;align-items:flex-end;gap:3px;padding:24px 14px 16px;margin-bottom:22px;
+  background-image:
+    radial-gradient(92% 72% at 50% 0%,rgba(255,205,140,.13),transparent 65%),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.30) 0 2px,transparent 2px 118px),
+    repeating-linear-gradient(93deg,rgba(255,220,170,.045) 0 2px,transparent 2px 9px,rgba(0,0,0,.10) 9px 10px,transparent 10px 26px),
+    linear-gradient(180deg,rgba(0,0,0,.52),rgba(24,15,9,.28) 55%,rgba(0,0,0,.42)),
+    linear-gradient(180deg,rgba(255,228,190,.55) 0 2px,#6f4f32 2px 5px,#4a3423 42%,#33221682 78%,#241811);
+  background-size:auto,auto,auto,auto,100% 16px;
+  background-position:0 0,0 0,0 0,0 0,0 100%;
+  background-repeat:no-repeat;
+  box-shadow:0 14px 20px -8px rgba(0,0,0,.8),inset 14px 0 18px -12px rgba(0,0,0,.75),inset -14px 0 18px -12px rgba(0,0,0,.75),inset 0 14px 18px -12px rgba(0,0,0,.8);
   border-radius:4px 4px 0 0;overflow:visible;
 }
 .spine-row:last-child{margin-bottom:4px}
 .spine{
-  position:relative;flex:0 0 auto;width:34px;border:none;cursor:pointer;font-family:var(--serif);
-  border-radius:5px 5px 2px 2px;color:#fff;display:flex;align-items:center;justify-content:center;
-  padding:14px 3px 10px;writing-mode:vertical-rl;font-size:12px;font-weight:600;letter-spacing:.06em;
-  text-align:center;overflow:visible;white-space:normal;word-break:break-all;line-height:1.25;
+  --marble:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='260'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.13' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.96 0 0 0 0 0.86 0.55 0.55 0.55 0 -0.62'/%3E%3C/filter%3E%3Crect width='180' height='260' filter='url(%23m)'/%3E%3C/svg%3E");
+  position:relative;flex:0 0 auto;width:36px;border:none;cursor:pointer;font-family:var(--serif);
+  border-radius:6px 6px 3px 3px;color:var(--sf,#fff);display:flex;align-items:center;justify-content:center;
+  padding:16px 3px 12px;writing-mode:vertical-rl;font-size:12px;font-weight:600;letter-spacing:.06em;
+  text-align:center;overflow:visible;white-space:normal;word-break:break-all;line-height:1.3;
+  background-color:var(--sb,#444);
   background-image:
-    linear-gradient(180deg,rgba(255,232,190,.75) 0 2px,transparent 2px 7px,rgba(255,232,190,.55) 7px 9px,transparent 9px calc(100% - 9px),rgba(255,232,190,.55) calc(100% - 9px) calc(100% - 7px),transparent calc(100% - 7px) calc(100% - 2px),rgba(255,232,190,.75) calc(100% - 2px)),
-    linear-gradient(90deg,rgba(255,255,255,.22),transparent 30%,transparent 72%,rgba(0,0,0,.34));
-  box-shadow:inset -4px 0 rgba(0,0,0,.22),2px 0 5px rgba(0,0,0,.45);
-  transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;
+    linear-gradient(180deg,#f0e4c4 0 3px,#cbb98d 3px 5px,rgba(0,0,0,.5) 5px 7px,transparent 7px),
+    linear-gradient(0deg,rgba(0,0,0,.55) 0 3px,transparent 11px),
+    linear-gradient(90deg,rgba(0,0,0,.52),rgba(255,255,255,.19) 16%,rgba(255,255,255,.05) 34%,transparent 55%,rgba(0,0,0,.20) 78%,rgba(0,0,0,.55)),
+    var(--pat,linear-gradient(transparent,transparent)),
+    var(--noise),
+    linear-gradient(180deg,var(--sl,#666),var(--sb,#444) 30%,var(--sb,#444) 72%,var(--sd,#222));
+  box-shadow:inset -5px 0 7px rgba(0,0,0,.35),inset 2px 0 3px rgba(255,255,255,.10),3px 0 6px rgba(0,0,0,.5),0 3px 5px rgba(0,0,0,.55);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,filter .3s;
 }
-.spine:hover{transform:translateY(-12px) rotate(-1.6deg);box-shadow:inset -4px 0 rgba(0,0,0,.22),0 14px 22px rgba(0,0,0,.55);z-index:2}
+.spine::before{ /* 表紙との境の溝 */
+  content:"";position:absolute;top:7px;bottom:4px;left:3px;width:2px;border-radius:2px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.38),rgba(255,255,255,.13));
+}
+.spine.pattern-5{
+  background-size:auto,auto,auto,15px 19px,15px 19px,auto,auto;
+  background-position:0 0,0 0,0 0,0 0,7px 9px,0 0,0 0;
+}
+.spine-title{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.38),0 -1px 1px rgba(255,255,255,.14)}
+.spine.pattern-7 .spine-title{
+  background:linear-gradient(180deg,#f4ead0,#e2d2a8);color:#46351f;
+  border:1px solid var(--sa);border-radius:2px;padding:12px 3px;
+  box-shadow:inset 0 0 0 2px rgba(255,252,240,.65),inset 0 0 12px rgba(150,115,60,.35),0 1px 3px rgba(0,0,0,.4);
+  text-shadow:none;
+}
+.spine:hover{transform:translateY(-12px) rotate(-1.6deg);box-shadow:inset -5px 0 7px rgba(0,0,0,.35),0 16px 24px rgba(0,0,0,.6);z-index:2}
 .spine.favorite{outline:2px solid var(--brass);outline-offset:-3px}
-.spine.status-want{opacity:.85}
-.spine.status-reading{padding-top:44px;box-shadow:inset -4px 0 rgba(0,0,0,.22),0 0 0 2px rgba(180,154,104,.75),2px 0 5px rgba(0,0,0,.45)}
+.spine.status-want{filter:saturate(.8) brightness(.95)}
+.spine.status-reading{padding-top:46px;box-shadow:inset -5px 0 7px rgba(0,0,0,.35),0 0 0 2px rgba(180,154,104,.8),3px 0 6px rgba(0,0,0,.5),0 3px 5px rgba(0,0,0,.55)}
 .spine.status-reading::after{ /* しおりリボン */
-  content:"";position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:11px;height:38px;z-index:2;pointer-events:none;
-  background:linear-gradient(180deg,#a84452,#7c2d3a);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);
-  box-shadow:0 2px 4px rgba(0,0,0,.35);
+  content:"";position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:11px;height:40px;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,#5d2731,#a84452 45%,#7c2d3a);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);
+  box-shadow:0 2px 4px rgba(0,0,0,.4);
 }
 .spine-empty{color:#cdbd9c;font-size:14px;padding:26px 8px;text-align:center;font-family:var(--serif);letter-spacing:.03em}
 
@@ -650,28 +709,73 @@ body[data-theme="light"] .cal-sheet{box-shadow:0 20px 40px rgba(90,64,32,.35),in
 .fav-star:hover{transform:none;box-shadow:none}
 .fav-star svg{width:66px;height:66px;transition:transform .25s cubic-bezier(.34,1.56,.64,1),fill .2s}
 .fav-star:hover svg{transform:scale(1.16) rotate(8deg);fill:var(--gold)}
-/* 本編集＝革装丁の表紙（色はJSが本ごとに設定） */
+/* 本編集＝棚から取り出した1冊の本（背表紙と同じ色・模様） */
 .book-edit-card{
-  max-width:450px;text-align:left;border:none;border-radius:6px 16px 16px 6px;
-  padding:28px 26px 24px 40px;position:relative;
-  background-image:var(--noise),linear-gradient(100deg,rgba(0,0,0,.28),transparent 14%,rgba(255,255,255,.10) 55%,rgba(0,0,0,.16));
-  box-shadow:inset 14px 0 rgba(0,0,0,.3),inset 18px 0 rgba(255,232,190,.4),0 24px 54px rgba(0,0,0,.6);
+  --marble:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='260'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.13' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.96 0 0 0 0 0.86 0.55 0.55 0.55 0 -0.62'/%3E%3C/filter%3E%3Crect width='180' height='260' filter='url(%23m)'/%3E%3C/svg%3E");
+  max-width:min(450px,calc(100vw - 52px));text-align:left;border:none;border-radius:5px 14px 14px 5px;
+  padding:30px 28px 26px 54px;position:relative;color:var(--sf,#f2ebdd);
+  background-color:var(--sb,#23483c);
+  background-image:
+    linear-gradient(180deg,transparent 0 11%,rgba(0,0,0,.42) 11% 13.5%,rgba(255,255,255,.17) 13.5% 14.5%,transparent 14.5% 32%,rgba(0,0,0,.42) 32% 34.5%,rgba(255,255,255,.17) 34.5% 35.5%,transparent 35.5% 53%,rgba(0,0,0,.42) 53% 55.5%,rgba(255,255,255,.17) 55.5% 56.5%,transparent 56.5% 74%,rgba(0,0,0,.42) 74% 76.5%,rgba(255,255,255,.17) 76.5% 77.5%,transparent 77.5%),
+    linear-gradient(90deg,var(--sd,#12261e) 0 22px,rgba(255,255,255,.22) 22px 24px,rgba(0,0,0,.5) 24px 27px,rgba(0,0,0,.20) 31px,transparent 42px),
+    radial-gradient(120% 70% at 32% 0%,rgba(255,228,180,.20),transparent 55%),
+    linear-gradient(90deg,transparent 82%,rgba(0,0,0,.20)),
+    linear-gradient(rgba(12,9,5,.26),rgba(12,9,5,.26)),
+    var(--pat,linear-gradient(transparent,transparent)),
+    var(--noise),
+    linear-gradient(105deg,var(--sl,#3a6a58),var(--sb,#23483c) 38%,var(--sb,#23483c) 74%,var(--sd,#12261e));
+  background-size:24px 100%,auto,auto,auto,auto,auto,auto,auto;
+  background-repeat:no-repeat;
+  box-shadow:
+    9px 4px 0 -2px #e9dcba,12px 7px 0 -3px #c3ab7c,14px 10px 0 -5px #a98f5f,
+    0 34px 60px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,240,210,.22);
 }
-.book-edit-card::before{content:"";position:absolute;inset:11px 11px 11px 27px;border:1.5px solid currentColor;opacity:.4;border-radius:4px 11px 11px 4px;pointer-events:none}
-.book-edit-card .fav-popup-close{color:inherit}
+.book-edit-card.pattern-5{
+  background-size:24px 100%,auto,auto,auto,auto,15px 19px,15px 19px,auto,auto;
+  background-position:0 0,0 0,0 0,0 0,0 0,0 0,7px 9px,0 0,0 0;
+}
+.book-edit-card::before{ /* 金箔の二重枠 */
+  content:"";position:absolute;inset:12px 13px 12px 38px;border:1.5px solid var(--sa,#b49a68);opacity:.6;
+  border-radius:3px 10px 10px 3px;pointer-events:none;
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.12),inset 0 0 0 4.5px var(--sa,#b49a68);
+}
+.book-edit-card::after{ /* 右の小口（ページの層） */
+  content:"";position:absolute;top:7px;bottom:7px;right:-8px;width:8px;z-index:-1;border-radius:0 4px 4px 0;
+  background:repeating-linear-gradient(90deg,#f0e4c4 0 1.5px,#c9b586 1.5px 3px);
+  box-shadow:2px 2px 5px rgba(0,0,0,.45);
+}
+.book-edit-card .fav-popup-close{color:inherit;opacity:.85;z-index:3}
 .cover-title-row{display:flex;align-items:flex-start;justify-content:center;gap:8px;position:relative;z-index:1;padding:4px 16px 0}
-.cover-title{font-family:var(--serif);font-size:25px;line-height:1.35;text-align:center;margin:0;letter-spacing:.03em;word-break:break-word}
-.pencil-btn{flex:0 0 auto;background:transparent;border:none;box-shadow:none;color:inherit;opacity:.75;padding:4px;cursor:pointer}
+.cover-title{font-family:var(--serif);font-size:25px;line-height:1.35;text-align:center;margin:0;letter-spacing:.03em;word-break:break-word;color:var(--sf,#f2ebdd);text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.pencil-btn{flex:0 0 auto;background:transparent;border:none;box-shadow:none;color:inherit;opacity:.8;padding:4px;cursor:pointer}
 .pencil-btn:hover{opacity:1;transform:none;box-shadow:none}
 .pencil-btn svg{width:18px;height:18px;display:block}
-.book-edit-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;position:relative;z-index:1;background:transparent;padding:4px 2px;color:inherit}
-.book-edit-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:inherit;opacity:.9}
+.book-edit-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;position:relative;z-index:1;background:transparent;padding:4px 2px;color:inherit}
+.book-edit-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:inherit;opacity:.95;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .book-edit-form label.wide{grid-column:1/-1}
 .book-edit-form .sound-toggle{flex-direction:row;align-items:center;color:inherit;opacity:1}
-.book-edit-form input,.book-edit-form select{background:rgba(255,250,238,.88);border:1px solid rgba(90,64,32,.4);color:#3a2c20;border-radius:7px;font-size:16px;padding:8px}
+.book-edit-form input,.book-edit-form select{
+  background:var(--noise),linear-gradient(180deg,#fbf4e0,#f0e4c6);
+  border:1px solid rgba(110,82,44,.55);color:#3a2c20;border-radius:4px;font-size:16px;padding:8px;
+  box-shadow:inset 0 2px 5px rgba(120,90,40,.28),0 1px 0 rgba(255,244,214,.35);
+}
+.book-edit-form input:focus,.book-edit-form select:focus{outline:2px solid var(--sa,#b49a68);outline-offset:1px}
 .book-edit-form select option{color:#333}
+.book-edit-form input[type="checkbox"]{width:18px;height:18px;accent-color:var(--burgundy)}
 .cover-title-input{grid-column:1/-1;background:transparent!important;border:none!important;border-bottom:1.5px dashed currentColor!important;border-radius:0!important;box-shadow:none!important;font-family:var(--serif);font-size:22px!important;text-align:center;color:inherit!important;padding:4px 2px!important;outline:none}
-.spine.pattern-0,.spine.pattern-1,.spine.pattern-2,.spine.pattern-3,.spine.pattern-4,.spine.pattern-5{background-blend-mode:overlay}
+.book-edit-form .modal-actions{margin-top:4px}
+.book-edit-form .modal-actions .primary{
+  background:linear-gradient(180deg,#d3ba8a,var(--brass) 55%,#8a744a);color:#2a2114;border:1px solid #e2cd9c;
+  box-shadow:inset 0 1px 0 rgba(255,244,214,.7),0 4px 12px rgba(0,0,0,.45);
+}
+#bookEditDelete{
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.34));color:inherit;
+  border:1px solid var(--sa,#b49a68);box-shadow:inset 0 1px 0 rgba(255,244,214,.25),0 4px 12px rgba(0,0,0,.4);
+}
+@media(max-width:820px){
+  .book-edit-card{padding:26px 20px 22px 46px}
+  .cover-title{font-size:21px}
+}
 .toast{
   position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;max-width:92vw;text-align:center;
   background:linear-gradient(180deg,#74313d,var(--burgundy));color:var(--ivory);font-weight:700;letter-spacing:.02em;font-family:var(--sans);
