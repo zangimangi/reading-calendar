@@ -1268,3 +1268,40 @@ body[data-theme="light"] .lamp-shade{background:linear-gradient(180deg,#5f7a68,#
   .room-cal-grid{font-size:7px}
   .room-read{bottom:-76px}
 }
+
+/* 画面ポップアップ：部屋はそのまま、コンテンツが上に被さる */
+.screen-backdrop{position:fixed;inset:0;z-index:35;opacity:0;pointer-events:none;transition:opacity .25s ease;
+  background:radial-gradient(75% 65% at 50% 44%,rgba(24,16,10,.42),rgba(6,10,8,.72))}
+body[data-theme="light"] .screen-backdrop{
+  background:radial-gradient(75% 65% at 50% 44%,rgba(90,64,32,.28),rgba(50,38,22,.52))}
+body.popup-open .screen-backdrop{opacity:1;pointer-events:auto}
+body.popup-open .scene-obj{z-index:38}
+.scene-center{display:none}
+/* ポップアップは中央の空き領域に収め、周囲のナビオブジェクトを押せるようにする */
+body.popup-open .scene-center{display:block;position:fixed;z-index:45;left:50%;top:94px;
+  transform:translateX(-50%);width:min(720px,calc(100vw - 500px));max-height:calc(100dvh - 214px);
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:10px;
+  filter:drop-shadow(0 30px 60px rgba(0,0,0,.65))}
+.screen-close{display:none;position:fixed;top:16px;right:16px;z-index:46;width:44px;height:44px;
+  border-radius:50%;border:none;cursor:pointer;font-size:18px;line-height:1;color:#2c1f10;
+  background:radial-gradient(circle at 34% 28%,#e8d3a2,#b49a68 58%,#8a6d42);
+  box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 1px 2px rgba(255,255,255,.65),inset 0 -3px 6px rgba(60,40,10,.5);
+  transition:transform .2s ease}
+.screen-close:hover{transform:scale(1.08)}
+body.popup-open .screen-close{display:block;top:102px;right:max(16px,calc(50% - 374px))}
+@media(max-width:820px){
+  /* 上部のナビ帯と下部の本を避けて、その間に被せる */
+  body.popup-open .scene-center{left:7px;right:7px;top:212px;transform:none;width:auto;
+    max-height:calc(100dvh - 364px);padding:6px}
+  body.popup-open .screen-close{top:218px;right:14px;width:46px;height:46px}
+}
+/* カレンダー画面の年月表示（ナビ用カレンダーの小さい文字指定に負けないよう明示） */
+.wall-calendar .cal-month-title{font-size:32px;letter-spacing:.04em;color:#3a2c1c;min-width:176px;text-shadow:none}
+@media(max-width:820px){
+  .wall-calendar .cal-month-title{font-size:25px;min-width:138px}
+}
+/* ポップアップ表示中も部屋の配置を変えない（右側オブジェクトを3列目に固定） */
+@media(min-width:821px){
+  .scene-left{grid-column:1}
+  .scene-right{grid-column:3}
+}

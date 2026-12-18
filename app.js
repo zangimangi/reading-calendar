@@ -3,7 +3,6 @@
 const SAVE_KEY = "reading-quest-v1";
 const $ = (id) => document.getElementById(id);
 const els = {
-  todaySummary: $("todaySummary"),
   timerMode: $("timerMode"), timerText: $("timerText"), timerBook: $("timerBook"),
   ringFill: $("ringFill"), timerBookSelect: $("timerBookSelect"),
   timerStart: $("timerStart"), timerReset: $("timerReset"), timerSkip: $("timerSkip"),
@@ -1303,7 +1302,6 @@ els.autoBreakToggle.addEventListener("change", () => {
 // ---------- 描画 ----------
 function render() {
   document.body.dataset.theme = state.theme === "light" ? "light" : "dark";
-  els.todaySummary.textContent = `今日 ${pagesOn(todayKey())}ページ`;
   renderRoomCalendar();
 
   els.todayList.innerHTML = "";
@@ -1417,16 +1415,40 @@ function renderRoomCalendar() {
   }
 }
 
-// タブ切り替え（最初は「読む」だけ表示）
+// 画面ポップアップ：初期表示は部屋のみ。オブジェクトを押すと部屋の上に被さって開く
 const tabBtns = [...document.querySelectorAll("[data-tab]")];
 const panels = [...document.querySelectorAll("[data-panel]")];
+let openTab = null;
+function openScreen(tab) {
+  openTab = tab;
+  tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== tab; });
+  document.body.classList.add("popup-open");
+  if (tab === "shelf") renderSpines();
+  if (tab === "today") applyResume();
+  const center = document.querySelector(".scene-center");
+  if (center) center.scrollTop = 0;
+}
+function closeScreen() {
+  openTab = null;
+  tabBtns.forEach((b) => b.classList.remove("active"));
+  panels.forEach((panel) => { panel.hidden = true; });
+  document.body.classList.remove("popup-open");
+}
 tabBtns.forEach((btn) => btn.addEventListener("click", () => {
-  tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
-  panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== btn.dataset.tab; });
-  if (btn.dataset.tab === "shelf") renderSpines();
-  if (btn.dataset.tab === "today") applyResume();
-  const center = document.querySelector(".scene-center"); if (center) center.scrollTo({ top: 0, behavior: "smooth" });
+  if (openTab === btn.dataset.tab) closeScreen();
+  else openScreen(btn.dataset.tab);
 }));
+const screenBackdrop = $("screenBackdrop");
+if (screenBackdrop) screenBackdrop.addEventListener("click", closeScreen);
+const screenClose = $("screenClose");
+if (screenClose) screenClose.addEventListener("click", closeScreen);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !openTab) return;
+  // 記録・お気に入り・編集などの既存モーダルが開いている間はそちらを優先
+  const topModalOpen = [...document.querySelectorAll(".modal,.fav-popup")].some((m) => !m.classList.contains("hidden"));
+  if (!topModalOpen) closeScreen();
+});
 
 els.spineSort.value = currentSortMode();
 els.manualDate.value = todayKey();
