@@ -703,11 +703,17 @@ function spineLook(book, themeKey) {
   const def = SPINE_THEMES[theme];
   const hash = spineHash(book.title);
   const hash2 = spineHash([...(book.title || "")].reverse().join("") + (book.author || ""));
+  const hash3 = spineHash((book.author || "") + (book.title || "") + "px");
   return {
     hash,
     theme,
     color: def.palette[hash % def.palette.length],
     pattern: def.patternMap[hash2 % def.patternMap.length],
+    // ピクセルの個性：下部の装飾モチーフ・帯の位置・天の小口の厚み・わずかな傾き（決定的）
+    orn: hash3 % 6,
+    bandY: 9 + (hash2 % 4) * 3,
+    cap: 5 + (hash3 % 3) * 2,
+    lean: book.status === "reading" ? 0 : (hash3 % 9 === 0 ? -2 : hash3 % 9 === 4 ? 1.6 : 0),
   };
 }
 function applySpineVars(el, color) {
@@ -723,21 +729,28 @@ function applySpineVars(el, color) {
 // 1列に入る文字数を求め、列数に応じて幅を広げ、必要なら文字を小さくする。
 function spineLayout(book) {
   const look = spineLook(book);
-  const height = 122 + (look.hash % 6) * 6;
   const len = (book.title || "").length + (book.favorite ? 1 : 0);
+  let height = 118 + (look.hash % 6) * 7; // 118〜153pxで高さに個性
+  if (len > 36) height = Math.max(height, 146); // 長いタイトルは背を高くして列を減らす
   const topPad = book.status === "reading" ? 46 : 16;
-  const availH = height - topPad - 12 - (look.pattern === 7 ? 22 : 0);
+  const availH = height - topPad - 26 - (look.pattern === 7 ? 22 : 0); // 下部26pxは装飾モチーフ用
   const labelExtra = look.pattern === 7 ? 8 : 0;
   for (const fontSize of [12, 11, 10, 9]) {
-    const perCol = Math.max(1, Math.floor(availH / (fontSize * 1.1)));
+    const perCol = Math.max(1, Math.floor(availH / (fontSize * 1.42)));
     const cols = Math.max(1, Math.ceil(len / perCol));
     const needed = cols * Math.ceil(fontSize * 1.3) + 10 + labelExtra;
-    if (needed <= 104) {
-      const base = 30 + (look.hash % 3) * 2;
+    if (needed <= 112) {
+      const base = 27 + (look.hash % 5) * 3; // 27〜39pxで太さに個性
       return { width: Math.max(base, needed), height, fontSize, cols };
     }
   }
-  return { width: 104, height, fontSize: 9, cols: Math.ceil(len / Math.max(1, Math.floor(availH / 9.9))) };
+  return { width: 112, height, fontSize: 9, cols: Math.ceil(len / Math.max(1, Math.floor(availH / 12.8))) };
+}
+function spineOrnEl() {
+  const orn = document.createElement("span");
+  orn.className = "spine-orn";
+  orn.setAttribute("aria-hidden", "true");
+  return orn;
 }
 function spineWidth(book) {
   return spineLayout(book).width;
@@ -751,7 +764,10 @@ function styleSpine(el, book, themeKey) {
   applySpineVars(el, look.color);
   el.style.backgroundColor = look.color.bg;
   el.style.color = look.color.fg;
-  el.classList.add(`spine-theme-${look.theme}`, `pattern-${look.pattern}`);
+  el.style.setProperty("--band-y", `${look.bandY}px`);
+  el.style.setProperty("--cap", `${look.cap}px`);
+  el.style.setProperty("--lean", `${look.lean}deg`);
+  el.classList.add(`spine-theme-${look.theme}`, `pattern-${look.pattern}`, `orn-${look.orn}`);
   return look;
 }
 
@@ -793,7 +809,7 @@ function renderSpines() {
     const titleEl = document.createElement("span");
     titleEl.className = "spine-title";
     titleEl.textContent = `${book.favorite ? "★" : ""}${book.title}`;
-    spine.appendChild(titleEl);
+    spine.append(titleEl, spineOrnEl());
     spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} ${statusLabelOf(book)}${book.status === "finished" ? ` ${book.finishedAt || "日付不明"}` : ""}${book.memo ? ` — ${book.memo}` : ""} — クリックで編集`;
     spine.addEventListener("click", () => openBookEdit(book));
     rowEl.appendChild(spine);
@@ -1164,7 +1180,7 @@ function renderStats() {
   const cx = (i) => padL + slot * i + slot / 2;
   const yPages = (v) => padT + plotH - (v / maxPages) * plotH;
   const yMinutes = (v) => padT + plotH - (v / maxMinutes) * plotH;
-  let svg = `<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" role="img" aria-label="${periodLabel}のページ数・分数・読了冊数">`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${periodLabel}のページ数・分数・読了冊数">`;
   for (let i = 0; i <= divisions; i += 1) {
     const y = padT + plotH - (plotH / divisions) * i;
     svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" class="chart-grid"/>`;
@@ -1178,21 +1194,30 @@ function renderStats() {
       svg += `<rect x="${cx(i) - barW / 2}" y="${y}" width="${barW}" height="${Math.max(padT + plotH - y, m.finished ? 2 : 0)}" class="bar-finished"/>`;
     });
   }
-  // 折れ線は段付き（水平→垂直）に描き、マーカーは四角いドットにする
-  const steppedPath = (yOf) => months.map((m, i) => {
-    const x = cx(i), y = yOf(m);
-    return i === 0 ? `M${x},${y}` : `H${x}V${y}`;
-  }).join("");
+  // 折れ線は通常の滑らかな曲線（Catmull-Rom→ベジェ）。制御点は描画範囲内に収める
+  const smoothPath = (yOf) => {
+    const pts = months.map((m, i) => [cx(i), yOf(m)]);
+    if (pts.length < 3) return pts.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join("");
+    const clampY = (y) => Math.max(padT, Math.min(padT + plotH, y));
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i += 1) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = clampY(p1[1] + (p2[1] - p0[1]) / 6);
+      const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = clampY(p2[1] - (p3[1] - p1[1]) / 6);
+      d += `C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0]},${p2[1]}`;
+    }
+    return d;
+  };
   if (seriesVisible.pages) {
-    svg += `<path d="${steppedPath((m) => yPages(m.pages))}" class="line-pages"/>`;
+    svg += `<path d="${smoothPath((m) => yPages(m.pages))}" class="line-pages"/>`;
     months.forEach((m, i) => {
-      svg += `<rect x="${cx(i) - 3.5}" y="${yPages(m.pages) - 3.5}" width="7" height="7" class="dot-pages"/>`;
+      svg += `<circle cx="${cx(i)}" cy="${yPages(m.pages)}" r="4" class="dot-pages"/>`;
     });
   }
   if (seriesVisible.minutes) {
-    svg += `<path d="${steppedPath((m) => yMinutes(m.minutes))}" class="line-minutes"/>`;
+    svg += `<path d="${smoothPath((m) => yMinutes(m.minutes))}" class="line-minutes"/>`;
     months.forEach((m, i) => {
-      svg += `<rect x="${cx(i) - 3.5}" y="${yMinutes(m.minutes) - 3.5}" width="7" height="7" class="dot-minutes"/>`;
+      svg += `<circle cx="${cx(i)}" cy="${yMinutes(m.minutes)}" r="4" class="dot-minutes"/>`;
     });
   }
   months.forEach((m, i) => {
@@ -1309,7 +1334,7 @@ function renderBookDesignOptions() {
       const titleEl = document.createElement("span");
       titleEl.className = "spine-title";
       titleEl.textContent = sample.title;
-      mini.appendChild(titleEl);
+      mini.append(titleEl, spineOrnEl());
       preview.appendChild(mini);
     });
     const name = document.createElement("span");

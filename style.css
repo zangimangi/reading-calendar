@@ -2286,3 +2286,158 @@ body[data-theme="light"] .room-gear svg g{fill:#f4dc9e}
   .priority-item strong{font-size:19px;white-space:nowrap}
   .chart-axis{font-size:25px}
 }
+
+/* ============================================================
+   v80: 折れ線は滑らかに／本棚の背表紙にピクセルの個性
+   ============================================================ */
+/* 統計グラフ：折れ線は通常の滑らかな線（丸い継ぎ目・マーカー） */
+.line-pages,.line-minutes{stroke-linejoin:round;stroke-linecap:round}
+.dot-pages,.dot-minutes{stroke-width:2}
+
+/* 本棚の木部：板目・節・支柱・棚板の釘までピクセルで */
+.scene-center .bookcase{
+  background:
+    radial-gradient(circle at 9% 14%,rgba(0,0,0,.4) 0 3px,rgba(255,220,170,.12) 3px 5px,transparent 6px),
+    radial-gradient(circle at 88% 30%,rgba(0,0,0,.4) 0 3px,rgba(255,220,170,.12) 3px 5px,transparent 6px),
+    radial-gradient(circle at 64% 8%,rgba(0,0,0,.35) 0 2px,transparent 4px),
+    radial-gradient(circle at 30% 88%,rgba(0,0,0,.35) 0 3px,transparent 5px),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(90deg,#503824 0 116px,#2e1f12 116px 120px),
+    linear-gradient(#46321f,#46321f);
+}
+.spine-row{
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.38) 0 3px,rgba(255,220,170,.07) 3px 5px,transparent 5px 118px),
+    repeating-linear-gradient(0deg,rgba(255,220,170,.05) 0 2px,transparent 2px 6px),
+    radial-gradient(90% 70% at 50% 0%,rgba(255,205,140,.15),transparent 65%),
+    linear-gradient(180deg,#f0d9a4 0 3px,#8a6238 3px 6px,#5f4226 6px 12px,#2e1f12 12px),
+    linear-gradient(180deg,#1c130b,#2b1e12 58%,#1c130b);
+  background-size:auto,auto,auto,100% 16px,auto;
+  background-position:0 0,0 0,0 0,0 100%,0 0;
+  background-repeat:no-repeat;
+  box-shadow:0 6px 0 rgba(0,0,0,.55),inset 12px 0 0 rgba(0,0,0,.4),inset -12px 0 0 rgba(0,0,0,.4),
+    inset 0 12px 0 rgba(0,0,0,.5);
+}
+
+/* 背表紙：天の小口の厚み・帯位置・傾きは本ごとに決定的に変える */
+.spine{
+  transform:rotate(var(--lean,0deg));transform-origin:50% 100%;
+  background-image:
+    linear-gradient(180deg,#f6ecd2 0 calc(var(--cap,7px) - 3px),#cbb98d calc(var(--cap,7px) - 3px) calc(var(--cap,7px) - 1px),rgba(0,0,0,.5) calc(var(--cap,7px) - 1px) var(--cap,7px),transparent var(--cap,7px)),
+    linear-gradient(0deg,transparent 0 21px,var(--sa) 21px 23px,transparent 23px),
+    linear-gradient(90deg,rgba(0,0,0,.34) 0 4px,rgba(255,255,255,.24) 4px 8px,
+      transparent 8px calc(100% - 6px),rgba(0,0,0,.36) calc(100% - 6px)),
+    var(--pat,linear-gradient(transparent,transparent)),
+    linear-gradient(180deg,var(--sl,#666) 0 10px,var(--sb,#444) 10px calc(100% - 10px),var(--sd,#222) calc(100% - 10px));
+}
+.spine-row .spine{padding-bottom:27px}
+.spine:hover{transform:translateY(-9px) rotate(0deg)}
+.spine.status-want{filter:saturate(.86) brightness(1.03)} /* 積読でも色を沈めすぎない */
+
+/* 下部の装飾モチーフ（本ごとに6種を決定的に割り当て） */
+.spine-orn{
+  position:absolute;left:50%;bottom:6px;width:14px;height:14px;z-index:1;pointer-events:none;
+  transform:translateX(-50%);background:var(--sa);
+  filter:drop-shadow(1px 1px 0 rgba(0,0,0,.45));
+}
+.orn-0 .spine-orn{clip-path:polygon(38% 0,62% 0,62% 14%,86% 14%,86% 38%,100% 38%,100% 62%,86% 62%,86% 86%,62% 86%,62% 100%,38% 100%,38% 86%,14% 86%,14% 62%,0 62%,0 38%,14% 38%,14% 14%,38% 14%)} /* 段付きダイヤ */
+.orn-1 .spine-orn{clip-path:polygon(38% 0,62% 0,62% 38%,100% 38%,100% 62%,62% 62%,62% 100%,38% 100%,38% 62%,0 62%,0 38%,38% 38%)} /* 十字 */
+.orn-2 .spine-orn{height:4px;bottom:11px;background:repeating-linear-gradient(90deg,var(--sa) 0 4px,transparent 4px 6px)} /* 三つ星ドット */
+.orn-3 .spine-orn{height:10px;bottom:8px;background:linear-gradient(180deg,var(--sa) 0 3px,transparent 3px 6px,var(--sa) 6px 10px)} /* 二重帯 */
+.orn-4 .spine-orn{background:conic-gradient(var(--sa) 25%,transparent 0 50%,var(--sa) 0 75%,transparent 0);background-size:7px 7px} /* 市松 */
+.orn-5 .spine-orn{
+  background:
+    linear-gradient(var(--sa),var(--sa)) center/6px 6px no-repeat,
+    linear-gradient(var(--sb),var(--sb)) center/10px 10px no-repeat,
+    linear-gradient(var(--sa),var(--sa)) center/14px 14px no-repeat;
+} /* 同心四角 */
+.design-preview .spine-orn{width:10px;height:10px;bottom:4px}
+.design-preview .orn-2 .spine-orn{height:3px;bottom:7px}
+.design-preview .orn-3 .spine-orn{height:7px;bottom:5px}
+.spine-theme-minimal .spine-orn{opacity:.8;transform:translateX(-50%) scale(.78)}
+.spine-theme-magic .spine-orn{filter:drop-shadow(1px 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 4px rgba(216,180,106,.55))}
+.spine-theme-waso .spine-orn{opacity:.92}
+
+/* 模様を強く：帯の位置は本ごとにずらし、アクセント色を効かせる */
+.pattern-0{--pat:
+  linear-gradient(180deg,transparent var(--band-y,11px),var(--sa) var(--band-y,11px) calc(var(--band-y,11px) + 4px),
+    transparent calc(var(--band-y,11px) + 4px) calc(var(--band-y,11px) + 7px),var(--sa) calc(var(--band-y,11px) + 7px) calc(var(--band-y,11px) + 9px),
+    transparent calc(var(--band-y,11px) + 9px) calc(100% - var(--band-y,11px) - 9px),
+    var(--sa) calc(100% - var(--band-y,11px) - 9px) calc(100% - var(--band-y,11px) - 7px),
+    transparent calc(100% - var(--band-y,11px) - 7px) calc(100% - var(--band-y,11px) - 4px),
+    var(--sa) calc(100% - var(--band-y,11px) - 4px) calc(100% - var(--band-y,11px)),transparent calc(100% - var(--band-y,11px))),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 2px,transparent 2px 4px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px)}
+.pattern-1{--pat:
+  linear-gradient(180deg,transparent 0 14%,rgba(0,0,0,.5) 14% calc(14% + 5px),var(--sa) calc(14% + 5px) calc(14% + 7px),
+    transparent calc(14% + 7px) 34%,rgba(0,0,0,.5) 34% calc(34% + 5px),var(--sa) calc(34% + 5px) calc(34% + 7px),
+    transparent calc(34% + 7px) 54%,rgba(0,0,0,.5) 54% calc(54% + 5px),var(--sa) calc(54% + 5px) calc(54% + 7px),
+    transparent calc(54% + 7px) 74%,rgba(0,0,0,.5) 74% calc(74% + 5px),var(--sa) calc(74% + 5px) calc(74% + 7px),
+    transparent calc(74% + 7px)),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.09) 0 2px,transparent 2px 4px)}
+.pattern-2{--pat:
+  repeating-linear-gradient(45deg,var(--sa) 0 2px,transparent 2px 9px),
+  repeating-linear-gradient(-45deg,rgba(255,255,255,.55) 0 2px,transparent 2px 9px),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 5px)}
+.pattern-3{--pat:
+  linear-gradient(180deg,transparent var(--band-y,12px),var(--sa) var(--band-y,12px) calc(var(--band-y,12px) + 4px),
+    transparent calc(var(--band-y,12px) + 4px) calc(100% - var(--band-y,12px) - 4px),
+    var(--sa) calc(100% - var(--band-y,12px) - 4px) calc(100% - var(--band-y,12px)),transparent calc(100% - var(--band-y,12px))),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 4px,transparent 4px 8px,var(--sa) 8px 11px,transparent 11px 16px)}
+.pattern-4{--pat:
+  repeating-linear-gradient(45deg,var(--sa) 0 2px,transparent 2px 10px),
+  repeating-linear-gradient(-45deg,rgba(255,255,255,.5) 0 2px,transparent 2px 10px)}
+.pattern-5{--pat:
+  conic-gradient(var(--sa) 25%,transparent 0 50%,var(--sa) 0 75%,transparent 0),
+  conic-gradient(rgba(255,255,255,.65) 25%,transparent 0 50%,rgba(255,255,255,.65) 0 75%,transparent 0)}
+.spine.pattern-5{
+  background-size:auto,auto,auto,12px 12px,12px 12px,auto;
+  background-position:0 0,0 0,0 0,0 0,6px 6px,0 0;
+}
+.pattern-6{--pat:
+  linear-gradient(180deg,transparent 0 var(--band-y,12px),var(--sa) var(--band-y,12px) calc(var(--band-y,12px) + 7px),
+    rgba(0,0,0,.35) calc(var(--band-y,12px) + 7px) calc(var(--band-y,12px) + 9px),
+    transparent calc(var(--band-y,12px) + 9px) calc(100% - var(--band-y,12px) - 9px),
+    rgba(0,0,0,.35) calc(100% - var(--band-y,12px) - 9px) calc(100% - var(--band-y,12px) - 7px),
+    var(--sa) calc(100% - var(--band-y,12px) - 7px) calc(100% - var(--band-y,12px)),transparent calc(100% - var(--band-y,12px))),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 2px,transparent 2px 4px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 4px)}
+.pattern-7{--pat:
+  linear-gradient(180deg,transparent var(--band-y,10px),var(--sa) var(--band-y,10px) calc(var(--band-y,10px) + 4px),
+    transparent calc(var(--band-y,10px) + 4px) calc(100% - var(--band-y,10px) - 4px),
+    var(--sa) calc(100% - var(--band-y,10px) - 4px) calc(100% - var(--band-y,10px)),transparent calc(100% - var(--band-y,10px))),
+  repeating-linear-gradient(90deg,var(--sa) 0 3px,transparent 3px calc(100% - 3px),var(--sa) calc(100% - 3px)),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 2px,transparent 2px 4px)}
+/* テーマ別の個性も強める */
+.spine-theme-mansion.pattern-1{--pat:
+  linear-gradient(180deg,transparent 0 14%,rgba(0,0,0,.55) 14% calc(14% + 5px),var(--sa) calc(14% + 5px) calc(14% + 8px),
+    transparent calc(14% + 8px) 34%,rgba(0,0,0,.55) 34% calc(34% + 5px),var(--sa) calc(34% + 5px) calc(34% + 8px),
+    transparent calc(34% + 8px) 54%,rgba(0,0,0,.55) 54% calc(54% + 5px),var(--sa) calc(54% + 5px) calc(54% + 8px),
+    transparent calc(54% + 8px) 74%,rgba(0,0,0,.55) 74% calc(74% + 5px),var(--sa) calc(74% + 5px) calc(74% + 8px),
+    transparent calc(74% + 8px)),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 2px,transparent 2px 4px)}
+.spine-theme-waso.pattern-7{--pat:
+  linear-gradient(180deg,transparent var(--band-y,10px),var(--sa) var(--band-y,10px) calc(var(--band-y,10px) + 3px),
+    transparent calc(var(--band-y,10px) + 3px) calc(100% - var(--band-y,10px) - 3px),
+    var(--sa) calc(100% - var(--band-y,10px) - 3px) calc(100% - var(--band-y,10px)),transparent calc(100% - var(--band-y,10px))),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 2px,transparent 2px 5px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 6px)}
+.spine-theme-magic.pattern-4{--pat:
+  repeating-linear-gradient(45deg,rgba(232,196,116,.85) 0 2px,transparent 2px 10px),
+  repeating-linear-gradient(-45deg,rgba(232,196,116,.55) 0 2px,transparent 2px 10px),
+  conic-gradient(rgba(240,220,176,.9) 25%,transparent 0 50%,rgba(240,220,176,.9) 0 75%,transparent 0)}
+.spine-theme-magic.pattern-5{--pat:
+  conic-gradient(var(--sa) 25%,transparent 0 50%,var(--sa) 0 75%,transparent 0),
+  conic-gradient(rgba(240,220,176,.95) 25%,transparent 0 50%,rgba(240,220,176,.95) 0 75%,transparent 0)}
+.spine.spine-theme-magic.pattern-4{
+  background-size:auto,auto,auto,auto,auto,14px 14px,auto;
+  background-position:0 0,0 0,0 0,0 0,0 0,7px 7px,0 0;
+}
+.book-edit-card.spine-theme-magic.pattern-4{
+  background-size:24px 100%,auto,auto,auto,auto,auto,14px 14px,auto;
+  background-position:0 0,0 0,0 0,0 0,0 0,0 0,7px 7px,0 0;
+  background-repeat:no-repeat,no-repeat,repeat,repeat,repeat,repeat,repeat,no-repeat;
+}
+.book-edit-card.pattern-5{
+  background-repeat:no-repeat,no-repeat,repeat,repeat,repeat,repeat,no-repeat;
+}
