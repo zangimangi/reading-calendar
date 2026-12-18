@@ -71,7 +71,6 @@ h1 .icon{color:var(--brass)}
   box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,230,190,.18),0 10px 26px rgba(0,0,0,.45);
 }
 .player-top{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;align-items:center;font-family:var(--sans);letter-spacing:.02em}
-.streak{color:#e8c98a;display:inline-flex;align-items:center;gap:5px}
 
 /* --- ナビゲーション：書斎のシーン配置（左の棚・右のテーブル） --- */
 .scene-layout{display:grid;grid-template-columns:138px minmax(0,1fr) 186px;gap:18px;align-items:start;margin-top:24px}
@@ -725,6 +724,13 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
   border-radius:2px;padding:1px 6px;margin-top:2px;display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   transform:rotate(.5deg);box-shadow:0 2px 4px rgba(60,40,15,.2);
 }
+.cal-streak{ /* 連続最終日にペンで書き込んだ文字 */
+  margin-top:auto;align-self:flex-end;white-space:nowrap;
+  font-family:var(--serif);font-size:12.5px;font-weight:600;letter-spacing:.04em;
+  color:#8c3a44;transform:rotate(-2deg);transform-origin:right bottom;
+  border-bottom:1.5px solid rgba(156,57,68,.55);border-radius:0 0 60% 40%/0 0 3px 2px;
+  padding:0 2px 1px;line-height:1.3;
+}
 .cal-memo{ /* カレンダー下部のメモ欄（切り取り線の下） */
   margin-top:18px;padding-top:14px;
   border-top:2px dashed rgba(140,110,70,.55);
@@ -808,6 +814,13 @@ body[data-theme="light"] .cal-sheet{box-shadow:0 20px 40px rgba(90,64,32,.35),in
 .fav-star:hover{transform:none;box-shadow:none}
 .fav-star svg{width:66px;height:66px;transition:transform .25s cubic-bezier(.34,1.56,.64,1),fill .2s}
 .fav-star:hover svg{transform:scale(1.16) rotate(8deg);fill:var(--gold)}
+.fav-star.is-favorite svg{fill:var(--gold)}
+.fav-memo{
+  width:100%;margin:2px 0 6px;padding:9px 12px;font-size:16px;text-align:center;
+  background:var(--noise),linear-gradient(180deg,#fbf4e0,#f0e4c6);
+  border:1px solid rgba(110,82,44,.55);border-radius:4px;color:#3a2c20;
+  box-shadow:inset 0 2px 5px rgba(120,90,40,.28);
+}
 /* 本編集＝棚から取り出した1冊の本（背表紙と同じ色・模様） */
 .book-edit-card{
   --marble:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='260'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.13' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.96 0 0 0 0 0.86 0.55 0.55 0.55 0 -0.62'/%3E%3C/filter%3E%3Crect width='180' height='260' filter='url(%23m)'/%3E%3C/svg%3E");
@@ -967,6 +980,7 @@ body[data-theme="light"] .panel{box-shadow:0 14px 30px rgba(90,64,32,.3),inset 0
   .cal-day{min-height:66px;padding:3px}
   .cal-num{font-size:13px}
   .cal-book,.cal-finished{font-size:8.5px;padding:0 3px}
+  .cal-streak{font-size:9px;letter-spacing:0;padding:0 1px}
   .annual-goal{gap:12px}
   .goal-ring{width:98px;height:98px}
   .manual-form{grid-template-columns:1fr 1fr}

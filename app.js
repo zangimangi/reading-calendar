@@ -3,23 +3,23 @@
 const SAVE_KEY = "reading-quest-v1";
 const $ = (id) => document.getElementById(id);
 const els = {
-  streakLabel: $("streakLabel"), todaySummary: $("todaySummary"),
+  todaySummary: $("todaySummary"),
   timerMode: $("timerMode"), timerText: $("timerText"), timerBook: $("timerBook"),
   ringFill: $("ringFill"), timerBookSelect: $("timerBookSelect"),
   timerStart: $("timerStart"), timerReset: $("timerReset"), timerSkip: $("timerSkip"),
   todayList: $("todayList"),
-  manualForm: $("manualForm"), manualFinish: $("manualFinish"), favPopup: $("favPopup"), favPopupClose: $("favPopupClose"), favPopupStar: $("favPopupStar"), favPopupBook: $("favPopupBook"), manualDate: $("manualDate"), manualPages: $("manualPages"),
+  manualForm: $("manualForm"), manualFinish: $("manualFinish"), favPopup: $("favPopup"), favPopupClose: $("favPopupClose"), favPopupStar: $("favPopupStar"), favPopupBook: $("favPopupBook"), favPopupMemo: $("favPopupMemo"), manualDate: $("manualDate"), manualPages: $("manualPages"),
   manualBookSelect: $("manualBookSelect"),
   bookForm: $("bookForm"), bookTitle: $("bookTitle"), bookAuthor: $("bookAuthor"),
-  bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookFinishedUnknown: $("bookFinishedUnknown"), filterCount: $("filterCount"), spineSort: $("spineSort"),
+  bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookFinishedUnknown: $("bookFinishedUnknown"), bookFinishedUnknownLabel: $("bookFinishedUnknownLabel"), filterCount: $("filterCount"), spineSort: $("spineSort"),
   finishedTotal: $("finishedTotal"), favoriteCount: $("favoriteCount"), totalPages: $("totalPages"), totalMinutes: $("totalMinutes"),
   calPrev: $("calPrev"), calNext: $("calNext"), calTitle: $("calTitle"),
   calendar: $("calendar"), dayDetailTitle: $("dayDetailTitle"), dayDetail: $("dayDetail"),
   exportBtn: $("exportBtn"), importFile: $("importFile"),
   statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"), statsHeading: $("statsHeading"), goalHeading: $("goalHeading"), statsModeBtns: document.querySelectorAll("[data-stats-mode]"), statsSubtabs: $("statsSubtabs"),
   yearChart: $("yearChart"), chartTooltip: $("chartTooltip"), statsSummary: $("statsSummary"), seriesBtns: [...document.querySelectorAll("[data-series]")],
-  soundToggle: $("soundToggle"),
-  spineShelf: $("spineShelf"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), draftHistory: $("draftHistory"), bookEditPopup: $("bookEditPopup"), bookEditCard: document.querySelector(".book-edit-card"), bookEditClose: $("bookEditClose"), bookEditForm: $("bookEditForm"), bookEditDelete: $("bookEditDelete"), editTitle: $("editTitle"), editTitleDisplay: $("editTitleDisplay"), editTitlePencil: $("editTitlePencil"), editAuthor: $("editAuthor"), editStatus: $("editStatus"), editCurrentPage: $("editCurrentPage"), editTotalPages: $("editTotalPages"), editFinishedAt: $("editFinishedAt"), editFavorite: $("editFavorite"), editFinishedUnknown: $("editFinishedUnknown"),
+  soundToggle: $("soundToggle"), autoBreakToggle: $("autoBreakToggle"),
+  spineShelf: $("spineShelf"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), draftHistory: $("draftHistory"), bookEditPopup: $("bookEditPopup"), bookEditCard: document.querySelector(".book-edit-card"), bookEditClose: $("bookEditClose"), bookEditForm: $("bookEditForm"), bookEditDelete: $("bookEditDelete"), editTitle: $("editTitle"), editTitleDisplay: $("editTitleDisplay"), editTitlePencil: $("editTitlePencil"), editAuthor: $("editAuthor"), editStatus: $("editStatus"), editCurrentPage: $("editCurrentPage"), editTotalPages: $("editTotalPages"), editFinishedAt: $("editFinishedAt"), editFavorite: $("editFavorite"), editFinishedUnknown: $("editFinishedUnknown"), editMemo: $("editMemo"),
   annualGoalInput: $("annualGoalInput"), annualGoalYearLabel: $("annualGoalYearLabel"), annualGoalText: $("annualGoalText"),
   goalRingFill: $("goalRingFill"), goalRingText: $("goalRingText"),
   themeBtns: [...document.querySelectorAll("[data-theme]")],
@@ -36,7 +36,7 @@ const els = {
 Object.keys(els).forEach((k) => { if (els[k] == null) els[k] = document.createElement("div"); });
 
 function defaultState() {
-  return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "dark", sound: true, annualGoal: 12, draftHistory: [], bookDesign: "colorful" };
+  return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "dark", sound: true, autoBreak: true, annualGoal: 12, draftHistory: [], bookDesign: "colorful" };
 }
 function loadState() {
   const rawText = localStorage.getItem(SAVE_KEY);
@@ -57,11 +57,13 @@ const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,
 const todayKey = () => dayKey(new Date());
 const sessionsOn = (key) => state.sessions.filter((s) => s.date === key);
 const pagesOn = (key) => sessionsOn(key).reduce((a, s) => a + s.pages, 0);
-function streak() {
+// 連続して読んだ日数（その日で終わる連続）。月をまたいでも数える
+function streakEndingOn(key, readDays) {
+  if (!readDays.has(key)) return 0;
   let count = 0;
-  const d = new Date();
-  if (pagesOn(dayKey(d)) === 0) d.setDate(d.getDate() - 1);
-  while (pagesOn(dayKey(d)) > 0) { count += 1; d.setDate(d.getDate() - 1); }
+  const [y, m, d] = key.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  while (readDays.has(dayKey(date))) { count += 1; date.setDate(date.getDate() - 1); }
   return count;
 }
 const finishedBooks = () => state.books.filter((b) => b.status === "finished");
@@ -144,8 +146,14 @@ function timerDone() {
   beep();
   if (timer.mode === "focus") {
     openSessionModal(Math.round(timer.total / 60));
-    timer.mode = "break";
-    timer.total = timer.left = (state.breakMinutes || 5) * 60;
+    if (state.autoBreak === false) {
+      // 自動切替オフ：休憩に入らず読書タイマーの待機状態へ戻る
+      timer.mode = "focus";
+      timer.total = timer.left = state.focusMinutes * 60;
+    } else {
+      timer.mode = "break";
+      timer.total = timer.left = (state.breakMinutes || 5) * 60;
+    }
   } else {
     toast("休憩終了。次の読書を始めましょう！");
     timer.mode = "focus";
@@ -207,7 +215,23 @@ els.sessionForm.addEventListener("submit", (e) => {
   els.sessionModal.classList.add("hidden");
 });
 els.sessionSkip.addEventListener("click", () => els.sessionModal.classList.add("hidden"));
-els.timerBookSelect.addEventListener("change", renderTimer);
+let userPickedBook = false;
+els.timerBookSelect.addEventListener("change", () => { userPickedBook = true; renderTimer(); });
+els.manualBookSelect.addEventListener("change", () => { userPickedBook = true; });
+// 続きから開始：直近に記録した読んでいる本と到達ページを最初から入れておく
+function applyResume() {
+  if (userPickedBook) return;
+  const last = [...state.sessions].reverse().find((s) => {
+    const book = state.books.find((b) => b.id === s.bookId);
+    return book && book.status === "reading";
+  });
+  if (!last) return;
+  const book = state.books.find((b) => b.id === last.bookId);
+  els.timerBookSelect.value = book.id;
+  els.manualBookSelect.value = book.id;
+  els.manualPages.value = book.currentPage || last.reachedPage || "";
+  renderTimer();
+}
 els.manualForm.addEventListener("submit", (e) => {
   e.preventDefault();
   recordSession({
@@ -220,12 +244,21 @@ els.manualForm.addEventListener("submit", (e) => {
 // ---------- 読了ポップアップ（お気に入り登録） ----------
 let favPopupBookId = null;
 function showFavPopup(book) {
-  if (!book || book.favorite) return;
+  if (!book) return;
   favPopupBookId = book.id;
   els.favPopupBook.textContent = `『${book.title}』`;
+  els.favPopupMemo.value = book.memo || "";
+  els.favPopupStar.classList.toggle("is-favorite", !!book.favorite);
   els.favPopup.classList.remove("hidden");
 }
+function saveFavPopupMemo() {
+  const book = state.books.find((b) => b.id === favPopupBookId);
+  if (!book) return;
+  const memo = els.favPopupMemo.value.trim();
+  if ((book.memo || "") !== memo) { book.memo = memo; save(); render(); }
+}
 function hideFavPopup() {
+  saveFavPopupMemo();
   favPopupBookId = null;
   els.favPopup.classList.add("hidden");
 }
@@ -234,11 +267,14 @@ els.favPopup.addEventListener("click", (e) => { if (e.target === els.favPopup) h
 els.favPopupStar.addEventListener("click", () => {
   const book = state.books.find((b) => b.id === favPopupBookId);
   if (book) {
+    const wasFavorite = !!book.favorite;
     book.favorite = true;
+    book.memo = els.favPopupMemo.value.trim();
     save(); render();
-    toast(`『${book.title}』をお気に入りに登録しました`);
+    if (!wasFavorite) toast(`『${book.title}』をお気に入りに登録しました`);
   }
-  hideFavPopup();
+  favPopupBookId = null;
+  els.favPopup.classList.add("hidden");
 });
 // 記録部分の読了ボタン
 els.manualFinish.addEventListener("click", () => {
@@ -273,6 +309,12 @@ els.filterBtns.forEach((btn) => btn.addEventListener("click", () => {
   els.filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
   renderBooks();
 }));
+function syncFinishedUnknownVisibility() {
+  const show = els.bookStatus.value === "finished";
+  els.bookFinishedUnknownLabel.hidden = !show;
+  if (!show) els.bookFinishedUnknown.checked = false;
+}
+els.bookStatus.addEventListener("change", syncFinishedUnknownVisibility);
 els.bookForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const status = els.bookStatus.value;
@@ -281,18 +323,24 @@ els.bookForm.addEventListener("submit", (e) => {
     author: els.bookAuthor.value.trim(),
     totalPages: Number(els.bookTotalPages.value || 0),
     currentPage: status === "finished" ? Number(els.bookTotalPages.value || 0) : 0,
-    status, favorite: false,
+    status, favorite: false, memo: "",
     finishedAt: status === "finished" && !els.bookFinishedUnknown.checked ? todayKey() : null,
     finishedUnknown: status === "finished" && els.bookFinishedUnknown.checked,
     createdAt: todayKey(),
   });
   els.bookForm.reset();
-  els.bookStatus.value = "want"; save(); render();
+  els.bookStatus.value = "want";
+  syncFinishedUnknownVisibility();
+  save(); render();
   toast("本棚に追加しました📚");
 });
 // 本の並び替え（本棚ビジュアル・積読リスト共通）
+const SORT_MODES = ["added-desc", "added-asc", "title", "author", "status", "favorite", "finished-desc", "finished-asc"];
+function currentSortMode() {
+  // 削除した並び替えが保存されていたらデフォルトに戻す
+  return SORT_MODES.includes(state.spineSort) ? state.spineSort : "added-desc";
+}
 function sortBooks(books, mode) {
-  const wins = state.draftWins || {};
   const statusOrder = { reading: 0, want: 1, finished: 2 };
   const byTitle = (a, b) => String(a.title).localeCompare(String(b.title), "ja");
   const sorted = books.slice();
@@ -304,9 +352,6 @@ function sortBooks(books, mode) {
     case "favorite": sorted.sort((a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || byTitle(a, b)); break;
     case "finished-desc": sorted.sort((a, b) => String(b.finishedAt || "").localeCompare(String(a.finishedAt || "")) || byTitle(a, b)); break;
     case "finished-asc": sorted.sort((a, b) => String(a.finishedAt || "9999").localeCompare(String(b.finishedAt || "9999")) || byTitle(a, b)); break;
-    case "pages-desc": sorted.sort((a, b) => (b.totalPages || 0) - (a.totalPages || 0) || byTitle(a, b)); break;
-    case "pages-asc": sorted.sort((a, b) => (a.totalPages || Infinity) - (b.totalPages || Infinity) || byTitle(a, b)); break;
-    case "draft-wins": sorted.sort((a, b) => (wins[b.id] || 0) - (wins[a.id] || 0) || byTitle(a, b)); break;
     default: break; // added-desc: 配列順（新しい順）のまま
   }
   return sorted;
@@ -350,6 +395,7 @@ function openBookEdit(book) {
   els.editFinishedAt.value = book.finishedAt || "";
   els.editFavorite.checked = !!book.favorite;
   els.editFinishedUnknown.checked = !!book.finishedUnknown;
+  els.editMemo.value = book.memo || "";
   // ポップアップを棚から取り出した1冊の本にする（背表紙と同じ色・模様を引き継ぐ）
   const look = spineLook(book);
   els.bookEditCard.className = `fav-popup-card book-edit-card spine-theme-${look.theme} pattern-${look.pattern}`;
@@ -387,6 +433,7 @@ els.bookEditForm.addEventListener("submit", (e) => {
   book.currentPage = Math.max(0, Number(els.editCurrentPage.value || 0));
   if (book.totalPages) book.currentPage = Math.min(book.currentPage, book.totalPages);
   book.favorite = els.editFavorite.checked;
+  book.memo = els.editMemo.value.trim();
   book.status = els.editStatus.value;
   if (book.status === "finished") {
     book.finishedUnknown = els.editFinishedUnknown.checked;
@@ -592,7 +639,7 @@ function styleSpine(el, book, themeKey) {
 // ---------- 本棚ビジュアル（背表紙・全冊表示） ----------
 const statusLabelOf = (book) => ({ reading: "読んでいる", want: "積読", finished: "読了" }[book.status] || "");
 function renderSpines() {
-  const shown = shelfFilter === "draft" ? draftOrder(filteredBooks()) : sortBooks(filteredBooks(), state.spineSort || "added-desc");
+  const shown = shelfFilter === "draft" ? draftOrder(filteredBooks()) : sortBooks(filteredBooks(), currentSortMode());
   els.spineShelf.innerHTML = "";
   if (!shown.length) {
     els.spineShelf.innerHTML = `<div class="spine-empty">${state.books.length ? "このフィルターに合う本はありません。" : "本を追加すると、ここに背表紙として並んでいきます。"}</div>`;
@@ -621,7 +668,7 @@ function renderSpines() {
     titleEl.className = "spine-title";
     titleEl.textContent = `${book.favorite ? "★" : ""}${book.title}`;
     spine.appendChild(titleEl);
-    spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} ${statusLabelOf(book)}${book.status === "finished" ? ` ${book.finishedAt || "日付不明"}` : ""} — クリックで編集`;
+    spine.title = `『${book.title}』${book.author ? `（${book.author}）` : ""} ${statusLabelOf(book)}${book.status === "finished" ? ` ${book.finishedAt || "日付不明"}` : ""}${book.memo ? ` — ${book.memo}` : ""} — クリックで編集`;
     spine.addEventListener("click", () => openBookEdit(book));
     rowEl.appendChild(spine);
     });
@@ -785,6 +832,7 @@ let selectedDay = todayKey();
 function renderCalendar() {
   els.calTitle.textContent = `${calYear}年${calMonth + 1}月`;
   els.calendar.innerHTML = "";
+  const readDays = new Set(state.sessions.filter((s) => s.pages > 0).map((s) => s.date));
   const first = new Date(calYear, calMonth, 1);
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
   for (let i = 0; i < first.getDay(); i += 1) {
@@ -825,9 +873,23 @@ function renderCalendar() {
       const line = document.createElement("span");
       line.className = "cal-finished";
       line.textContent = `${b.title} 読了`;
-      line.title = `『${b.title}』をこの日に読了`;
+      line.title = `『${b.title}』をこの日に読了${b.memo ? ` — ${b.memo}` : ""}`;
       cell.appendChild(line);
     });
+    // 連続の最終日にペンで書き込む（2日以上、月またぎも数える。
+    // 今日で終わる連続は今日に、過去の連続は翌日に記録がない日＝最終日に出す）
+    const run = streakEndingOn(key, readDays);
+    if (run >= 2) {
+      const [y, m, d] = key.split("-").map(Number);
+      const next = new Date(y, m - 1, d + 1);
+      const nextKey = dayKey(next);
+      if (key === todayKey() || (nextKey < todayKey() && !readDays.has(nextKey))) {
+        const note = document.createElement("span");
+        note.className = "cal-streak";
+        note.textContent = `連続${run}日`;
+        cell.appendChild(note);
+      }
+    }
     cell.addEventListener("click", () => { selectedDay = key; renderCalendar(); renderDayDetail(); });
     els.calendar.appendChild(cell);
   }
@@ -858,7 +920,7 @@ function renderDayDetail() {
   });
   finished.forEach((b) => {
     const li = document.createElement("li");
-    li.textContent = `『${b.title}』を読了${b.favorite ? " ★" : ""}`;
+    li.textContent = `『${b.title}』を読了${b.favorite ? " ★" : ""}${b.memo ? ` — ${b.memo}` : ""}`;
     els.dayDetail.appendChild(li);
   });
 }
@@ -1119,11 +1181,13 @@ els.bookDesignBtns.addEventListener("click", (e) => {
 els.soundToggle.addEventListener("change", () => {
   state.sound = els.soundToggle.checked; save();
 });
+els.autoBreakToggle.addEventListener("change", () => {
+  state.autoBreak = els.autoBreakToggle.checked; save();
+});
 
 // ---------- 描画 ----------
 function render() {
   document.body.dataset.theme = state.theme === "light" ? "light" : "dark";
-  els.streakLabel.lastChild.textContent = ` ${streak()}日連続`;
   els.todaySummary.textContent = `今日 ${pagesOn(todayKey())}ページ`;
 
   els.todayList.innerHTML = "";
@@ -1155,6 +1219,7 @@ function render() {
   els.themeBtns.forEach((b) => b.classList.toggle("active", b.dataset.theme === (state.theme === "light" ? "light" : "dark")));
   renderBookDesignOptions();
   els.soundToggle.checked = state.sound !== false;
+  els.autoBreakToggle.checked = state.autoBreak !== false;
   const wantBooks = state.books.filter((b) => b.status === "want");
   renderDraftHistory();
   els.draftStart.disabled = wantBooks.length < 2;
@@ -1193,14 +1258,17 @@ tabBtns.forEach((btn) => btn.addEventListener("click", () => {
   tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
   panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== btn.dataset.tab; });
   if (btn.dataset.tab === "shelf") renderSpines();
+  if (btn.dataset.tab === "today") applyResume();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }));
 
-els.spineSort.value = state.spineSort || "added-desc";
+els.spineSort.value = currentSortMode();
 els.manualDate.value = todayKey();
 els.focusCustom.value = state.focusMinutes;
 els.breakCustom.value = state.breakMinutes || 5;
+syncFinishedUnknownVisibility();
 render();
+applyResume();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => { /* オフライン対応は任意 */ });
