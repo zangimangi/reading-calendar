@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=73">
+  <link rel="stylesheet" href="style.css?v=74">
 </head>
 <body>
-  <div class="room-bg" aria-hidden="true"><div class="room-wainscot"></div><div class="room-floor"></div><div class="room-vignette"></div></div>
+  <div class="room-bg" aria-hidden="true"><div class="room-window"><span class="window-moon"></span></div><div class="room-wainscot"></div><div class="room-floor"></div><div class="room-vignette"></div></div>
   <main class="wrap">
     <header class="topbar">
       <div class="lamp left" aria-hidden="true"><span class="lamp-glow"></span><span class="lamp-cord"></span><span class="lamp-shade"></span><span class="lamp-bulb"></span></div>
@@ -151,6 +151,11 @@
     <section id="stats" data-panel="stats" hidden>
      <div class="scrapbook">
       <div class="scrapbook-spread">
+        <div class="stats-priority" aria-label="読書の概要">
+          <div class="priority-item"><small>今日</small><strong id="statToday">0ページ</strong><span id="statTodaySub">0分</span></div>
+          <div class="priority-item"><small>今月</small><strong id="statMonth">0ページ</strong><span id="statMonthSub">0分</span></div>
+          <div class="priority-item"><small>年間目標まで</small><strong id="statGoalLeft">あと0冊</strong><span id="statGoalSub"></span></div>
+        </div>
         <div class="stats-subtabs" id="statsSubtabs" role="tablist" aria-label="統計の表示期間">
           <span class="subtab-thumb" aria-hidden="true"></span>
           <button type="button" data-stats-mode="year" class="active">年間の推移</button>
@@ -304,6 +309,9 @@
       <p id="sessionSummary" class="note"></p>
       <form id="sessionForm" class="manual-form">
         <label>何ページまで<input id="sessionPages" type="number" min="0" placeholder="例：123"></label>
+        <div class="page-stepper" aria-label="ページ数を調整">
+          <button type="button" data-step="-10">−10</button><button type="button" data-step="-1">−1</button><button type="button" data-step="1">＋1</button><button type="button" data-step="10">＋10</button>
+        </div>
         <label>本<select id="sessionBookSelect"></select></label>
         <div class="modal-actions">
           <button class="primary" type="submit">記録する</button>
@@ -359,6 +367,6 @@
       </form>
     </div>
   </div>
-  <script src="app.js?v=73"></script>
+  <script src="app.js?v=74"></script>
 </body>
 </html>

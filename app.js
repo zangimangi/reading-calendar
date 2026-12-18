@@ -16,7 +16,7 @@ const els = {
   calendar: $("calendar"), dayDetailTitle: $("dayDetailTitle"), dayDetail: $("dayDetail"),
   exportBtn: $("exportBtn"), importFile: $("importFile"),
   statsPrev: $("statsPrev"), statsNext: $("statsNext"), statsTitle: $("statsTitle"), statsHeading: $("statsHeading"), goalHeading: $("goalHeading"), statsModeBtns: document.querySelectorAll("[data-stats-mode]"), statsSubtabs: $("statsSubtabs"),
-  yearChart: $("yearChart"), chartTooltip: $("chartTooltip"), statsSummary: $("statsSummary"), seriesBtns: [...document.querySelectorAll("[data-series]")],
+  yearChart: $("yearChart"), chartTooltip: $("chartTooltip"), statsSummary: $("statsSummary"), statToday: $("statToday"), statTodaySub: $("statTodaySub"), statMonth: $("statMonth"), statMonthSub: $("statMonthSub"), statGoalLeft: $("statGoalLeft"), statGoalSub: $("statGoalSub"), seriesBtns: [...document.querySelectorAll("[data-series]")],
   soundToggle: $("soundToggle"), autoBreakToggle: $("autoBreakToggle"),
   spineShelf: $("spineShelf"), spineNote: $("spineNote"), draftStart: $("draftStart"), draftArea: $("draftArea"), draftHistory: $("draftHistory"), bookEditPopup: $("bookEditPopup"), bookEditCard: document.querySelector(".book-edit-card"), bookEditClose: $("bookEditClose"), bookEditForm: $("bookEditForm"), bookEditDelete: $("bookEditDelete"), editTitle: $("editTitle"), editTitleDisplay: $("editTitleDisplay"), editTitlePencil: $("editTitlePencil"), editAuthor: $("editAuthor"), editStatus: $("editStatus"), editCurrentPage: $("editCurrentPage"), editTotalPages: $("editTotalPages"), editFinishedAt: $("editFinishedAt"), editFavorite: $("editFavorite"), editFinishedUnknown: $("editFinishedUnknown"), editMemo: $("editMemo"),
   annualGoalInput: $("annualGoalInput"), annualGoalYearLabel: $("annualGoalYearLabel"), annualGoalText: $("annualGoalText"),
@@ -214,6 +214,10 @@ els.sessionForm.addEventListener("submit", (e) => {
   els.sessionModal.classList.add("hidden");
 });
 els.sessionSkip.addEventListener("click", () => els.sessionModal.classList.add("hidden"));
+document.querySelectorAll(".page-stepper button").forEach((btn) => btn.addEventListener("click", () => {
+  const cur = Number(els.sessionPages.value || 0);
+  els.sessionPages.value = String(Math.max(0, cur + Number(btn.dataset.step || 0)));
+}));
 let userPickedBook = false;
 els.timerBookSelect.addEventListener("change", () => { userPickedBook = true; renderTimer(); });
 els.manualBookSelect.addEventListener("change", () => { userPickedBook = true; });
@@ -1215,6 +1219,20 @@ function renderStats() {
   els.annualGoalYearLabel.textContent = periodLabel;
   els.annualGoalText.textContent = `${periodLabel}は ${goalFinished} / ${goal}冊読了${goalFinished >= goal ? "。目標達成！" : `（あと${goal - goalFinished}冊）`}`;
   els.statsSummary.textContent = `${periodLabel}は合計 ${totals.pages}ページ、${totals.minutes}分、${totals.finished}冊読了しました。`;
+  // 優先表示：今日／今月／年間目標まで（表示期間によらず現在の実績）
+  const nowD = new Date();
+  const sumSessions = (list) => list.reduce((a, s) => ({ pages: a.pages + (s.pages || 0), minutes: a.minutes + (s.minutes || 0) }), { pages: 0, minutes: 0 });
+  const todaySum = sumSessions(sessionsOn(todayKey()));
+  const monthPrefix = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, "0")}-`;
+  const monthSum = sumSessions(state.sessions.filter((s) => String(s.date).startsWith(monthPrefix)));
+  const yearGoal = (state.annualGoals && state.annualGoals[nowD.getFullYear()]) || state.annualGoal || 12;
+  const yearFinished = finishedBooks().filter((b) => b.finishedAt && String(b.finishedAt).startsWith(`${nowD.getFullYear()}-`)).length;
+  els.statToday.textContent = `${todaySum.pages}ページ`;
+  els.statTodaySub.textContent = `${todaySum.minutes}分`;
+  els.statMonth.textContent = `${monthSum.pages}ページ`;
+  els.statMonthSub.textContent = `${monthSum.minutes}分`;
+  els.statGoalLeft.textContent = yearFinished >= yearGoal ? "達成" : `あと${yearGoal - yearFinished}冊`;
+  els.statGoalSub.textContent = `${yearFinished} / ${yearGoal}冊`;
 }
 els.seriesBtns.forEach((btn) => btn.addEventListener("click", () => {
   seriesVisible[btn.dataset.series] = !seriesVisible[btn.dataset.series];
@@ -1338,6 +1356,14 @@ function render() {
   renderDraftHistory();
   els.draftStart.disabled = wantBooks.length < 2;
   els.draftStart.textContent = wantBooks.length < 2 ? "ドラフト開始（積読2冊以上で可能）" : "ドラフト開始";
+  // 初回導線：本が0冊のときだけ本棚を光らせ、ラベルで登録先を示す
+  const shelfObj = document.querySelector(".room-shelf");
+  if (shelfObj) {
+    const empty = state.books.length === 0;
+    shelfObj.classList.toggle("guide-glow", empty);
+    const plate = shelfObj.querySelector(".plate");
+    if (plate) plate.textContent = empty ? "本を登録" : "本棚";
+  }
   fillBookSelects();
   renderBooks();
   renderStats();
@@ -1419,8 +1445,11 @@ function renderRoomCalendar() {
 const tabBtns = [...document.querySelectorAll("[data-tab]")];
 const panels = [...document.querySelectorAll("[data-panel]")];
 let openTab = null;
+let closeTimer = null;
 function openScreen(tab) {
+  clearTimeout(closeTimer);
   openTab = tab;
+  document.body.dataset.openTab = tab;
   tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== tab; });
   document.body.classList.add("popup-open");
@@ -1431,9 +1460,12 @@ function openScreen(tab) {
 }
 function closeScreen() {
   openTab = null;
+  delete document.body.dataset.openTab;
   tabBtns.forEach((b) => b.classList.remove("active"));
-  panels.forEach((panel) => { panel.hidden = true; });
   document.body.classList.remove("popup-open");
+  // フェードアウトが終わってから中身を隠す（かくつき防止）
+  clearTimeout(closeTimer);
+  closeTimer = setTimeout(() => { if (!openTab) panels.forEach((panel) => { panel.hidden = true; }); }, 260);
 }
 tabBtns.forEach((btn) => btn.addEventListener("click", () => {
   if (openTab === btn.dataset.tab) closeScreen();
