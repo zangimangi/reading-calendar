@@ -629,16 +629,13 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
 .wall-calendar{position:relative;max-width:1020px;margin:14px auto 0;padding-top:14px}
 .cal-sheet{
   position:relative;color:var(--text);border-radius:4px 4px 6px 6px;
-  /* 麻布（リネン）：縦横の織り目＋生成り・亜麻色 */
+  /* 麻布（リネン）：縦横の織り目＋生成り・亜麻色（暗線と明線を1レイヤーに統合） */
   background:
-    repeating-linear-gradient(0deg,rgba(122,98,60,.13) 0 1px,transparent 1px 3px),
-    repeating-linear-gradient(90deg,rgba(122,98,60,.13) 0 1px,transparent 1px 3px),
-    repeating-linear-gradient(0deg,rgba(255,252,240,.4) 0 1px,transparent 1px 3px),
-    repeating-linear-gradient(90deg,rgba(255,252,240,.32) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(0deg,rgba(122,98,60,.13) 0 1px,rgba(255,252,240,.4) 1px 2px,transparent 2px 3px),
+    repeating-linear-gradient(90deg,rgba(122,98,60,.13) 0 1px,rgba(255,252,240,.32) 1px 2px,transparent 2px 3px),
     repeating-linear-gradient(90deg,transparent 0 53px,rgba(140,112,70,.07) 53px 55px,transparent 55px 113px),
     repeating-linear-gradient(0deg,transparent 0 71px,rgba(140,112,70,.06) 71px 73px,transparent 73px 149px),
     linear-gradient(175deg,#f0e7d0,#e9dec0 55%,#dfcfa8);
-  background-position:0 0,0 0,0 1px,1px 0,0 0,0 0,0 0;
   border:1px solid #b39b6e;
   box-shadow:0 24px 48px rgba(0,0,0,.55),inset 0 0 50px rgba(150,115,60,.16);
   padding:0 26px 20px;
@@ -664,12 +661,9 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
   display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-end;justify-content:space-between;
   margin:0 -26px;padding:26px 26px 14px;
   background:
-    repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px),
-    repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px),
-    repeating-linear-gradient(0deg,rgba(255,240,210,.06) 0 1px,transparent 1px 3px),
-    repeating-linear-gradient(90deg,rgba(255,240,210,.05) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,rgba(255,240,210,.06) 1px 2px,transparent 2px 3px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 1px,rgba(255,240,210,.05) 1px 2px,transparent 2px 3px),
     linear-gradient(165deg,#2c4a3e,var(--forest) 60%,#12241e);
-  background-position:0 0,0 0,0 1px,1px 0,0 0;
   border-bottom:3px double var(--brass);
   border-radius:4px 4px 0 0;color:var(--ivory);
 }
@@ -1509,3 +1503,47 @@ body[data-open-tab="today"] .room-read{opacity:0;pointer-events:none;
 }
 .priority-item small{white-space:nowrap}
 @media(max-width:820px){.priority-item small{font-size:11px;letter-spacing:.06em}}
+
+/* ============================================================
+   v77: ポップアップ表示の軽量化（見た目は現行維持）
+   - 非表示パネルは display:none で捨てず、content-visibility:hidden で
+     描画状態を保持して再表示時の再レイアウト・再描画を避ける
+   - filter のトランジション／常時アニメーションをやめる
+     （大きな要素の毎フレーム再描画になるため。最終状態の見た目は同じ）
+   ============================================================ */
+section[data-panel].panel-off{
+  content-visibility:hidden;visibility:hidden;pointer-events:none;
+  position:absolute;top:10px;left:10px;right:10px;width:auto;
+  contain-intrinsic-size:auto 640px;
+}
+@media(max-width:820px){
+  section[data-panel].panel-off{top:6px;left:6px;right:6px}
+}
+/* 画面外の塊は開いたときに描画する（スクロールで近づくと描画される） */
+.spine-row{content-visibility:auto;contain-intrinsic-size:auto 196px}
+.stats-side{content-visibility:auto;contain-intrinsic-size:auto 340px}
+.cal-memo{content-visibility:auto;contain-intrinsic-size:auto 180px}
+
+/* filterはアニメーションさせず、光は即時表示にする */
+.scene-obj{transition:transform .35s ease}
+.room-read{transition:transform .35s ease,opacity .3s ease}
+.tablet-body{transition:transform .35s ease}
+.spine{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.obj-art{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+
+/* 下部の本の影は drop-shadow フィルタではなく box-shadow で出す
+   （本が動くたびに大きなフィルタ再描画が走るのを避ける） */
+.fg-book{filter:none}
+.fg-cover{box-shadow:0 -14px 30px rgba(0,0,0,.65),inset 0 0 0 2px rgba(227,201,143,.45)}
+
+/* 初回導線の光は filter アニメーションではなく opacity のみで脈動させる */
+@keyframes guidePulse{0%,100%{opacity:.25}50%{opacity:.85}}
+.room-shelf.guide-glow{animation:none}
+.room-shelf.guide-glow::after{content:"";position:absolute;inset:-14px -18px;z-index:-1;
+  pointer-events:none;border-radius:18px;
+  background:radial-gradient(ellipse 62% 58% at 50% 46%,rgba(227,201,143,.34),transparent 72%);
+  animation:guidePulse 2.4s ease-in-out infinite}
+
+/* 起動直後の描画ウォームアップ中は見えないまま描画だけ済ませる */
+.scene-center.warming{visibility:visible!important;opacity:0!important;
+  pointer-events:none!important;transition:none!important}

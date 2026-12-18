@@ -50,6 +50,7 @@ function loadState() {
 }
 let state = loadState();
 function save() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+let openTab = null; // 現在開いている画面（ポップアップ）。描画の絞り込みに使う
 
 // ---------- 日付 ----------
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -756,8 +757,15 @@ function styleSpine(el, book, themeKey) {
 
 // ---------- 本棚ビジュアル（背表紙・全冊表示） ----------
 const statusLabelOf = (book) => ({ reading: "読んでいる", want: "積読", finished: "読了" }[book.status] || "");
+let spineSignature = null;
 function renderSpines() {
   const shown = shelfFilter === "draft" ? draftOrder(filteredBooks()) : sortBooks(filteredBooks(), currentSortMode());
+  // 背表紙の再構築は重いので、表示内容が変わっていないときは作り直さない
+  const availNow = Math.max(200, (els.spineShelf.clientWidth || 720) - 28);
+  const signature = [shelfFilter, currentSortMode(), currentBookDesign(), availNow,
+    shown.map((b) => [b.id, b.title, b.author, b.status, b.favorite ? 1 : 0, b.finishedAt, b.memo].join("")).join("")].join("");
+  if (signature === spineSignature && els.spineShelf.childElementCount) return;
+  spineSignature = signature;
   els.spineShelf.innerHTML = "";
   if (!shown.length) {
     els.spineShelf.innerHTML = `<div class="spine-empty">${state.books.length ? "このフィルターに合う本はありません。" : "本を追加すると、ここに背表紙として並んでいきます。"}</div>`;
@@ -795,7 +803,11 @@ function renderSpines() {
 let spineResizeTimer = null;
 window.addEventListener("resize", () => {
   clearTimeout(spineResizeTimer);
-  spineResizeTimer = setTimeout(renderSpines, 200);
+  spineResizeTimer = setTimeout(() => {
+    // 本棚が閉じている間は作り直さず、次に開くときに幅に合わせて描画する
+    if (openTab === "shelf") renderSpines();
+    else spineSignature = null;
+  }, 200);
 });
 
 // ---------- 積読ドラフト（トーナメント方式） ----------
@@ -1318,6 +1330,18 @@ els.autoBreakToggle.addEventListener("change", () => {
 });
 
 // ---------- 描画 ----------
+// 閉じている画面の再描画は開くときまで遅らせる（記録のたびに全画面を
+// 作り直すと重いため）。初回だけは全画面を描画しておき、
+// 起動直後のウォームアップで描画状態を保持させる。
+const panelsDirty = new Set();
+let firstRender = true;
+function renderPanelNow(tab) {
+  if (tab === "shelf") renderBooks();
+  else if (tab === "stats") renderStats();
+  else if (tab === "calendar") { renderCalendar(); renderDayDetail(); }
+  else if (tab === "settings") renderBookDesignOptions();
+  panelsDirty.delete(tab);
+}
 function render() {
   document.body.dataset.theme = state.theme === "light" ? "light" : "dark";
   renderRoomCalendar();
@@ -1349,7 +1373,6 @@ function render() {
   els.totalMinutes.textContent = state.sessions.reduce((a, s) => a + (s.minutes || 0), 0);
 
   els.themeBtns.forEach((b) => b.classList.toggle("active", b.dataset.theme === (state.theme === "light" ? "light" : "dark")));
-  renderBookDesignOptions();
   els.soundToggle.checked = state.sound !== false;
   els.autoBreakToggle.checked = state.autoBreak !== false;
   const wantBooks = state.books.filter((b) => b.status === "want");
@@ -1365,11 +1388,12 @@ function render() {
     if (plate) plate.textContent = empty ? "本を登録" : "本棚";
   }
   fillBookSelects();
-  renderBooks();
-  renderStats();
-  renderCalendar();
-  renderDayDetail();
+  for (const tab of ["shelf", "stats", "calendar", "settings"]) {
+    if (firstRender || openTab === tab) renderPanelNow(tab);
+    else panelsDirty.add(tab);
+  }
   renderTimer();
+  firstRender = false;
 }
 
 // ---------- データ ----------
@@ -1420,10 +1444,14 @@ function buildRoomShelf() {
     frame.appendChild(row);
   }
 }
+let roomCalSignature = null;
 function renderRoomCalendar() {
   const grid = $("navCalGrid");
   if (!grid) return;
   const now = new Date();
+  const signature = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}|${state.sessions.filter((x) => x.pages > 0).map((x) => x.date).join(",")}`;
+  if (signature === roomCalSignature && grid.childElementCount) return;
+  roomCalSignature = signature;
   const monthEl = $("navCalMonth");
   const monthEnEl = $("navCalMonthEn");
   if (monthEl) monthEl.textContent = String(now.getMonth() + 1);
@@ -1442,20 +1470,26 @@ function renderRoomCalendar() {
 }
 
 // 画面ポップアップ：初期表示は部屋のみ。オブジェクトを押すと部屋の上に被さって開く
+// 非表示パネルは display:none で捨てず panel-off（content-visibility:hidden）で
+// 描画状態を保持し、開くたびの再レイアウト・再描画を避ける
 const tabBtns = [...document.querySelectorAll("[data-tab]")];
 const panels = [...document.querySelectorAll("[data-panel]")];
-let openTab = null;
+panels.forEach((panel) => { panel.classList.add("panel-off"); panel.removeAttribute("hidden"); });
 let closeTimer = null;
+let warmupCancelled = false;
 function openScreen(tab) {
   clearTimeout(closeTimer);
+  warmupCancelled = true;
+  const center = document.querySelector(".scene-center");
+  if (center) center.classList.remove("warming");
+  if (panelsDirty.has(tab)) renderPanelNow(tab);
   openTab = tab;
   document.body.dataset.openTab = tab;
   tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-  panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== tab; });
+  panels.forEach((panel) => { panel.classList.toggle("panel-off", panel.dataset.panel !== tab); });
   document.body.classList.add("popup-open");
   if (tab === "shelf") renderSpines();
   if (tab === "today") applyResume();
-  const center = document.querySelector(".scene-center");
   if (center) center.scrollTop = 0;
 }
 function closeScreen() {
@@ -1465,7 +1499,31 @@ function closeScreen() {
   document.body.classList.remove("popup-open");
   // フェードアウトが終わってから中身を隠す（かくつき防止）
   clearTimeout(closeTimer);
-  closeTimer = setTimeout(() => { if (!openTab) panels.forEach((panel) => { panel.hidden = true; }); }, 260);
+  closeTimer = setTimeout(() => { if (!openTab) panels.forEach((panel) => { panel.classList.add("panel-off"); }); }, 260);
+}
+// 起動直後の空き時間に各画面を一度だけ見えないまま描画しておき、
+// 初めて開くときの描画コストを先に払っておく
+function warmupPanels() {
+  const center = document.querySelector(".scene-center");
+  if (!center) return;
+  const queue = panels.map((p) => p.dataset.panel);
+  const idle = window.requestIdleCallback
+    ? (fn) => window.requestIdleCallback(fn, { timeout: 1200 })
+    : (fn) => setTimeout(fn, 60);
+  const step = () => {
+    if (warmupCancelled || openTab) { center.classList.remove("warming"); return; }
+    const tab = queue.shift();
+    if (!tab) {
+      panels.forEach((panel) => panel.classList.add("panel-off"));
+      center.classList.remove("warming");
+      return;
+    }
+    center.classList.add("warming");
+    panels.forEach((panel) => panel.classList.toggle("panel-off", panel.dataset.panel !== tab));
+    // 2フレーム待って描画を確定させてから次へ
+    requestAnimationFrame(() => requestAnimationFrame(() => idle(step)));
+  };
+  idle(step);
 }
 tabBtns.forEach((btn) => btn.addEventListener("click", () => {
   if (openTab === btn.dataset.tab) closeScreen();
@@ -1490,6 +1548,7 @@ syncFinishedUnknownVisibility();
 buildRoomShelf();
 render();
 applyResume();
+warmupPanels();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => { /* オフライン対応は任意 */ });
