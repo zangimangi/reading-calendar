@@ -1547,3 +1547,142 @@ section[data-panel].panel-off{
 /* 起動直後の描画ウォームアップ中は見えないまま描画だけ済ませる */
 .scene-center.warming{visibility:visible!important;opacity:0!important;
   pointer-events:none!important;transition:none!important}
+
+/* ============================================================
+   v78: ピクセルで作った森の洋館
+   部屋全体をドット絵に統一（背景はピクセルSVG、質感はフラット＋
+   硬い影＋四角い角）。ポップアップの中身は可読性優先で現行維持、
+   枠と見出しだけピクセル調に寄せる。
+   ============================================================ */
+/* 背景ピクセルシーン */
+.room-bg{background:#22301f}
+.px-scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.room-vignette{background:radial-gradient(ellipse 94% 88% at 50% 44%,transparent 62%,rgba(0,0,0,.38) 100%)}
+.px-w1{fill:#44513c}.px-w2{fill:#3c4836}.px-seam{fill:#26301f}.px-grain{fill:#37422f}.px-knot{fill:#2c3626}
+.px-beam{fill:#4a3220}.px-beamD{fill:#33200f}.px-peg{fill:#6b4a2c}.px-trim{fill:#5a4030}
+.px-wains{fill:#3d2b1d}.px-wainsD{fill:#2a1c12}
+.px-floor1{fill:#5a4030}.px-floor2{fill:#4e3728}.px-floorD{fill:#38261a}
+.px-rug{fill:#5c2e35}.px-rugB{fill:#c9a45c}
+.px-sky1{fill:#101c33}.px-sky2{fill:#16283f}.px-sky3{fill:#1d3a44}.px-sky4{fill:#27504a}
+.px-star{fill:#f4ecd2}.px-moon{fill:#f7ecc4}.px-moonD{fill:#ddc98f}
+.px-pineFar{fill:#2f6b52}.px-pineNear{fill:#173d2a}.px-ground{fill:#1a3325}.px-trunk{fill:#2a1c12}
+.px-firefly{fill:#ffe27a}
+.px-frame{fill:#4a3220}.px-frameL{fill:#6b4a2c}.px-sill{fill:#5a4030}
+.px-vine{fill:#2e5a3a}.px-leaf1{fill:#3f7a4a}.px-leaf2{fill:#5da364}.px-pot{fill:#8a4a32}
+/* ライト：昼の森 */
+body[data-theme="light"] .room-bg{background:#9cab87}
+body[data-theme="light"] .px-w1{fill:#a8b394}body[data-theme="light"] .px-w2{fill:#9cab87}
+body[data-theme="light"] .px-seam{fill:#7d8c68}body[data-theme="light"] .px-grain{fill:#93a37c}
+body[data-theme="light"] .px-knot{fill:#7d8c68}
+body[data-theme="light"] .px-beam{fill:#7d5a3a}body[data-theme="light"] .px-beamD{fill:#5f4228}
+body[data-theme="light"] .px-peg{fill:#9a744c}body[data-theme="light"] .px-trim{fill:#8a6a4e}
+body[data-theme="light"] .px-wains{fill:#8a6a4e}body[data-theme="light"] .px-wainsD{fill:#6e5238}
+body[data-theme="light"] .px-floor1{fill:#a8845e}body[data-theme="light"] .px-floor2{fill:#9a7a56}
+body[data-theme="light"] .px-floorD{fill:#7d5f45}
+body[data-theme="light"] .px-rug{fill:#a8545e}body[data-theme="light"] .px-rugB{fill:#e8d3a2}
+body[data-theme="light"] .px-sky1{fill:#bfe0ee}body[data-theme="light"] .px-sky2{fill:#a8d4e8}
+body[data-theme="light"] .px-sky3{fill:#93c8dc}body[data-theme="light"] .px-sky4{fill:#7fb8c8}
+body[data-theme="light"] .px-star{fill:#fff8d8}body[data-theme="light"] .px-moon{fill:#fff3b0}
+body[data-theme="light"] .px-moonD{fill:#f4dc8a}
+body[data-theme="light"] .px-pineFar{fill:#5d8a5a}body[data-theme="light"] .px-pineNear{fill:#3f6e42}
+body[data-theme="light"] .px-ground{fill:#6e9a5e}body[data-theme="light"] .px-firefly{fill:#fff2a0}
+body[data-theme="light"] .px-frame{fill:#7d5a3a}body[data-theme="light"] .px-frameL{fill:#9a744c}
+body[data-theme="light"] .px-sill{fill:#8a6a4e}
+body[data-theme="light"] .px-vine{fill:#4a7a4a}body[data-theme="light"] .px-leaf1{fill:#5da364}
+body[data-theme="light"] .px-leaf2{fill:#7ab87a}body[data-theme="light"] .px-pot{fill:#a85f42}
+body[data-theme="light"] .room-vignette{background:radial-gradient(ellipse 94% 88% at 50% 44%,transparent 64%,rgba(90,64,32,.26) 100%)}
+
+/* ロゴ・ラベル：ドット絵フォント（見出し程度まで） */
+.brand h1{font-family:"DotGothic16",var(--serif);letter-spacing:.18em;text-shadow:3px 3px 0 rgba(0,0,0,.55)}
+.eyebrow{font-family:"DotGothic16",var(--logo)}
+.scene-obj .plate{font-family:"DotGothic16",var(--serif);border-radius:0;border:3px solid #2c1f10;
+  background:#c9a45c;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
+.scene-obj.active::after{border-radius:0;background:#e3c98f;height:5px}
+h2{font-family:"DotGothic16",var(--serif);letter-spacing:.08em}
+
+/* 照明：ピクセルのランタン（ぼかしなし、段付きの光） */
+.lamp-cord{width:4px;background:repeating-linear-gradient(180deg,#241407 0 6px,#4a3220 6px 12px)}
+.lamp-shade{background:#2e5a44;clip-path:polygon(36% 0,64% 0,64% 22%,82% 22%,82% 52%,100% 52%,100% 100%,0 100%,0 52%,18% 52%,18% 22%,36% 22%);
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.35)}
+.lamp-bulb{width:13px;height:13px;border-radius:0;background:#ffe9a8;
+  box-shadow:0 0 0 6px rgba(255,226,140,.20),0 0 0 13px rgba(255,226,140,.11),0 0 0 22px rgba(255,226,140,.05)}
+.lamp-glow{display:none}
+body[data-theme="light"] .lamp-shade{background:#3f6e42}
+
+/* 本棚：木の板＋フラットな背表紙 */
+.shelf-frame{border-radius:0;border:4px solid #241407;
+  background:repeating-linear-gradient(90deg,#4a3220 0 26px,#3d2a1a 26px 52px);
+  box-shadow:8px 8px 0 rgba(0,0,0,.38),inset 0 0 0 3px rgba(201,164,92,.35)}
+.nav-shelf-row{background:#1e2a1c;border-bottom:10px solid #4a3220;box-shadow:0 5px 0 rgba(0,0,0,.55)}
+.nav-spine{border-radius:0;box-shadow:inset 3px 0 0 rgba(255,255,255,.38),inset -3px 0 0 rgba(0,0,0,.30)}
+.nav-spine::before{left:0;right:0;top:8px;height:4px;background:rgba(201,164,92,.85);box-shadow:0 8px 0 rgba(0,0,0,.28)}
+.shelf-plinth{background:#33200f;border:3px solid #241407;border-top:none;box-shadow:6px 6px 0 rgba(0,0,0,.38)}
+.room-shelf::before{background:none}
+.room-shelf:hover{transform:translateX(4px)}
+.room-shelf.guide-glow::after{border-radius:0;background:rgba(227,201,143,.20)}
+
+/* 壁掛けカレンダー：四角い紙＋ピクセルのピン */
+.room-calendar:hover{transform:translateY(-3px)}
+.room-cal-pin{width:12px;height:12px;border-radius:0;background:#c9a45c;border:2px solid #2c1f10;box-shadow:2px 2px 0 rgba(0,0,0,.45)}
+.room-cal-body{border-radius:0;border:3px solid #4a3220;
+  background:repeating-linear-gradient(0deg,rgba(120,95,60,.14) 0 2px,transparent 2px 6px),
+  repeating-linear-gradient(90deg,rgba(120,95,60,.14) 0 2px,transparent 2px 6px),#efe4cb;
+  box-shadow:6px 6px 0 rgba(0,0,0,.45)}
+.room-cal-grid i{border-radius:0}
+.room-cal-grid i.read{background:#c9a45c}
+.room-cal-grid i.today{outline:2px solid #a33b3b}
+
+/* 机・積読・タブレット：フラット＋硬い影 */
+.room-desk{border-radius:0;border:3px solid #241407;background:#5a4030;box-shadow:6px 6px 0 rgba(0,0,0,.42)}
+.room-desk::before,.room-desk::after{background:#3d2a1a;box-shadow:none}
+.stack-book{border-radius:0;border:2px solid rgba(36,20,7,.75);box-shadow:3px 3px 0 rgba(0,0,0,.4);
+  transform:none!important;transition:transform .18s steps(3)}
+.stack-book:nth-child(1){background:#7fb8a4!important}
+.stack-book:nth-child(2){background:#df9db0!important}
+.stack-book:nth-child(3){background:#8fa5d8!important}
+.stack-book:nth-child(4){background:#e2c078!important}
+.stack-book::after{border-radius:0;background:repeating-linear-gradient(0deg,#efe4cb 0 3px,#d8c69e 3px 6px)}
+.room-draft:hover .stack-book.top{transform:translate(6px,-6px)!important}
+.tablet-body{border-radius:4px;border:3px solid #0d0d0f;background:#26262b;transform:none;
+  box-shadow:6px 6px 0 rgba(0,0,0,.45),inset 0 0 0 2px rgba(201,164,92,.4)}
+.tablet-body::before{width:5px;height:5px;border-radius:0;background:#5a6a7a}
+.tablet-body::after{border-radius:0;background:rgba(232,220,195,.65)}
+.tablet-display{border-radius:0;background:#e9dfc2;box-shadow:inset 0 0 0 2px rgba(90,64,32,.35)}
+.room-stats:hover .tablet-body{filter:brightness(1.12);transform:translateY(-4px)}
+
+/* 設定の歯車：階段状の八角形 */
+.room-gear{border-radius:0;background:#c9a45c;
+  clip-path:polygon(30% 0,70% 0,70% 12%,88% 12%,88% 30%,100% 30%,100% 70%,88% 70%,88% 88%,70% 88%,70% 100%,30% 100%,30% 88%,12% 88%,12% 70%,0 70%,0 30%,12% 30%,12% 12%,30% 12%);
+  box-shadow:none;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.45))}
+.room-gear svg{shape-rendering:crispEdges}
+
+/* 下部の一人称の本：フラットなドット絵 */
+.fg-cover{border-radius:0;background:#2e5a44;border:4px solid #1c382a;border-bottom:none;
+  box-shadow:0 -8px 0 rgba(0,0,0,.35),inset 0 0 0 3px rgba(201,164,92,.5)}
+.fg-page{border-radius:0!important;background:#f2e6c8;transition:none}
+.fg-page.left{box-shadow:inset -14px 0 0 rgba(90,64,32,.28)}
+.fg-page.right{box-shadow:inset 14px 0 0 rgba(90,64,32,.28)}
+.room-read:hover .fg-page.left,.room-read:hover .fg-page.right{transform:none}
+.fg-lines{background:repeating-linear-gradient(0deg,transparent 0 12px,rgba(92,70,48,.5) 12px 16px,transparent 16px 28px)}
+.fg-ribbon{background:#7a3542;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.room-read{transition:transform .2s steps(4),opacity .3s ease}
+.room-read:hover{transform:translateX(-50%) translateY(-20px)}
+
+/* ポップアップ枠：四角＋硬い影（中身は現行維持） */
+.open-book,.dictionary{border-radius:0;border:4px solid #2a1408;box-shadow:10px 10px 0 rgba(0,0,0,.48)}
+.open-book .page-left,.open-book .page-right,
+.dictionary .page-left,.dictionary .page-right{border-radius:0}
+.bookcase,.writing-desk{border-radius:0;border:4px solid #1f140d;box-shadow:10px 10px 0 rgba(0,0,0,.48)}
+.wall-calendar .cal-sheet{border-radius:0;border:4px solid #4a3220;box-shadow:10px 10px 0 rgba(0,0,0,.48)}
+.scrapbook{border-radius:6px;border:3px solid #0d0d0f;box-shadow:10px 10px 0 rgba(0,0,0,.48)}
+.scrapbook-spread{border-radius:2px}
+.scrapbook::after{border-radius:0}
+.modal-card,.fav-popup-card{border-radius:0;border:4px solid #2a1408;box-shadow:10px 10px 0 rgba(0,0,0,.5)}
+.screen-close{border-radius:0;border:3px solid #2c1f10;background:#c9a45c;
+  box-shadow:4px 4px 0 rgba(0,0,0,.5);font-family:"DotGothic16",var(--sans)}
+.screen-close:hover{transform:translate(-2px,-2px)}
+.filters button{border-radius:2px}
+
+/* ロゴは天井の梁に重ねない */
+.brand{top:32px}
+@media(max-width:820px){.brand{top:14px}}
