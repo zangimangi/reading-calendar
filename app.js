@@ -1164,7 +1164,7 @@ function renderStats() {
   const cx = (i) => padL + slot * i + slot / 2;
   const yPages = (v) => padT + plotH - (v / maxPages) * plotH;
   const yMinutes = (v) => padT + plotH - (v / maxMinutes) * plotH;
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${periodLabel}のページ数・分数・読了冊数">`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" role="img" aria-label="${periodLabel}のページ数・分数・読了冊数">`;
   for (let i = 0; i <= divisions; i += 1) {
     const y = padT + plotH - (plotH / divisions) * i;
     svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" class="chart-grid"/>`;
@@ -1175,21 +1175,24 @@ function renderStats() {
   if (seriesVisible.finished) {
     months.forEach((m, i) => {
       const y = yFinished(m.finished);
-      svg += `<rect x="${cx(i) - barW / 2}" y="${y}" width="${barW}" height="${Math.max(padT + plotH - y, m.finished ? 2 : 0)}" rx="3" class="bar-finished"/>`;
+      svg += `<rect x="${cx(i) - barW / 2}" y="${y}" width="${barW}" height="${Math.max(padT + plotH - y, m.finished ? 2 : 0)}" class="bar-finished"/>`;
     });
   }
+  // 折れ線は段付き（水平→垂直）に描き、マーカーは四角いドットにする
+  const steppedPath = (yOf) => months.map((m, i) => {
+    const x = cx(i), y = yOf(m);
+    return i === 0 ? `M${x},${y}` : `H${x}V${y}`;
+  }).join("");
   if (seriesVisible.pages) {
-    const pts = months.map((m, i) => `${cx(i)},${yPages(m.pages)}`).join(" ");
-    svg += `<polyline points="${pts}" class="line-pages"/>`;
+    svg += `<path d="${steppedPath((m) => yPages(m.pages))}" class="line-pages"/>`;
     months.forEach((m, i) => {
-      svg += `<circle cx="${cx(i)}" cy="${yPages(m.pages)}" r="3.5" class="dot-pages"/>`;
+      svg += `<rect x="${cx(i) - 3.5}" y="${yPages(m.pages) - 3.5}" width="7" height="7" class="dot-pages"/>`;
     });
   }
   if (seriesVisible.minutes) {
-    const pts = months.map((m, i) => `${cx(i)},${yMinutes(m.minutes)}`).join(" ");
-    svg += `<polyline points="${pts}" class="line-minutes"/>`;
+    svg += `<path d="${steppedPath((m) => yMinutes(m.minutes))}" class="line-minutes"/>`;
     months.forEach((m, i) => {
-      svg += `<circle cx="${cx(i)}" cy="${yMinutes(m.minutes)}" r="3.5" class="dot-minutes"/>`;
+      svg += `<rect x="${cx(i) - 3.5}" y="${yMinutes(m.minutes) - 3.5}" width="7" height="7" class="dot-minutes"/>`;
     });
   }
   months.forEach((m, i) => {
