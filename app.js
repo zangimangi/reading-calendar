@@ -1304,6 +1304,7 @@ els.autoBreakToggle.addEventListener("change", () => {
 function render() {
   document.body.dataset.theme = state.theme === "light" ? "light" : "dark";
   els.todaySummary.textContent = `今日 ${pagesOn(todayKey())}ページ`;
+  renderRoomCalendar();
 
   els.todayList.innerHTML = "";
   const todaySessions = sessionsOn(todayKey());
@@ -1366,6 +1367,56 @@ els.importFile.addEventListener("change", async () => {
   } catch { toast("インポートに失敗しました（JSON形式を確認してください）"); }
 });
 
+
+// ---------- 部屋型ナビ（本棚の背表紙・壁掛けカレンダーの生成） ----------
+function buildRoomShelf() {
+  const frame = $("navShelfFrame");
+  if (!frame || frame.childElementCount) return;
+  const colors = ["#f2b8c6","#a8d8c8","#c3b2e0","#9ec8e8","#f6c9a0","#f4e3b2","#b5cfae","#f2dc8e","#f6cdd5","#a5dcd8","#cdb4e4","#f8cfae","#e8a7b8","#bfe0a8","#aebfe8","#d9b8e6","#ecd2c0","#f4b49a"];
+  let seed = 42;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  for (let r = 0; r < 4; r++) {
+    const row = document.createElement("span");
+    row.className = "nav-shelf-row";
+    let w = 0;
+    const frameW = frame.clientWidth || 292;
+    const scale = frameW < 160 ? 0.42 : 1;
+    while (w < frameW - 40) {
+      const bw = (11 + rnd() * 13) * scale;
+      const spine = document.createElement("span");
+      spine.className = "nav-spine";
+      spine.style.width = `${bw}px`;
+      spine.style.height = `${62 + rnd() * 30}%`;
+      const c = colors[Math.floor(rnd() * colors.length)];
+      spine.style.background = `linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.14) 30%,rgba(0,0,0,.12)),${c}`;
+      if (rnd() < 0.14) spine.style.transform = "rotate(-4deg)";
+      row.appendChild(spine);
+      w += bw + 2;
+    }
+    frame.appendChild(row);
+  }
+}
+function renderRoomCalendar() {
+  const grid = $("navCalGrid");
+  if (!grid) return;
+  const now = new Date();
+  const monthEl = $("navCalMonth");
+  const monthEnEl = $("navCalMonthEn");
+  if (monthEl) monthEl.textContent = String(now.getMonth() + 1);
+  if (monthEnEl) monthEnEl.textContent = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"][now.getMonth()];
+  const readDays = new Set(state.sessions.filter((x) => x.pages > 0).map((x) => x.date));
+  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  grid.innerHTML = "";
+  for (let d = 1; d <= lastDay; d++) {
+    const cell = document.createElement("i");
+    cell.textContent = String(d);
+    const key = dayKey(new Date(now.getFullYear(), now.getMonth(), d));
+    if (d === now.getDate()) cell.className = "today";
+    else if (readDays.has(key)) cell.className = "read";
+    grid.appendChild(cell);
+  }
+}
+
 // タブ切り替え（最初は「読む」だけ表示）
 const tabBtns = [...document.querySelectorAll("[data-tab]")];
 const panels = [...document.querySelectorAll("[data-panel]")];
@@ -1374,7 +1425,7 @@ tabBtns.forEach((btn) => btn.addEventListener("click", () => {
   panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== btn.dataset.tab; });
   if (btn.dataset.tab === "shelf") renderSpines();
   if (btn.dataset.tab === "today") applyResume();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  const center = document.querySelector(".scene-center"); if (center) center.scrollTo({ top: 0, behavior: "smooth" });
 }));
 
 els.spineSort.value = currentSortMode();
@@ -1382,6 +1433,7 @@ els.manualDate.value = todayKey();
 els.focusCustom.value = state.focusMinutes;
 els.breakCustom.value = state.breakMinutes || 5;
 syncFinishedUnknownVisibility();
+buildRoomShelf();
 render();
 applyResume();
 
