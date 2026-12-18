@@ -10,7 +10,7 @@ const els = {
   todayList: $("todayList"),
   manualForm: $("manualForm"), manualFinish: $("manualFinish"), favPopup: $("favPopup"), favPopupClose: $("favPopupClose"), favPopupStar: $("favPopupStar"), favPopupBook: $("favPopupBook"), favPopupMemo: $("favPopupMemo"), manualDate: $("manualDate"), manualPages: $("manualPages"),
   manualBookSelect: $("manualBookSelect"),
-  bookForm: $("bookForm"), bookTitle: $("bookTitle"), bookAuthor: $("bookAuthor"),
+  bookForm: $("bookForm"), bookTitle: $("bookTitle"), bookAuthor: $("bookAuthor"), bookIsbn: $("bookIsbn"), isbnLookup: $("isbnLookup"), isbnStatus: $("isbnStatus"),
   bookTotalPages: $("bookTotalPages"), bookStatus: $("bookStatus"), bookFinishedUnknown: $("bookFinishedUnknown"), bookFinishedUnknownLabel: $("bookFinishedUnknownLabel"), filterCount: $("filterCount"), spineSort: $("spineSort"),
   finishedTotal: $("finishedTotal"), favoriteCount: $("favoriteCount"), totalPages: $("totalPages"), totalMinutes: $("totalMinutes"),
   calPrev: $("calPrev"), calNext: $("calNext"), calTitle: $("calTitle"),
@@ -309,6 +309,77 @@ els.filterBtns.forEach((btn) => btn.addEventListener("click", () => {
   els.filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
   renderBooks();
 }));
+// ---------- ISBN自動入力（openBD） ----------
+function normalizeIsbn(raw) {
+  const s = String(raw || "").replace(/[\s-]/g, "").toUpperCase();
+  if (/^97[89]\d{10}$/.test(s)) {
+    const sum = [...s.slice(0, 12)].reduce((a, ch, i) => a + Number(ch) * (i % 2 ? 3 : 1), 0);
+    return (10 - (sum % 10)) % 10 === Number(s[12]) ? s : null;
+  }
+  if (/^\d{9}[\dX]$/.test(s)) {
+    const sum = [...s].reduce((a, ch, i) => a + (ch === "X" ? 10 : Number(ch)) * (10 - i), 0);
+    if (sum % 11 !== 0) return null;
+    const core = `978${s.slice(0, 9)}`;
+    const check = (10 - ([...core].reduce((a, ch, i) => a + Number(ch) * (i % 2 ? 3 : 1), 0) % 10)) % 10;
+    return core + check; // ISBN-10は13桁に変換して問い合わせる
+  }
+  return null;
+}
+function openBdAuthor(item) {
+  const contributors = item?.onix?.DescriptiveDetail?.Contributor || [];
+  const list = Array.isArray(contributors) ? contributors : [contributors];
+  const nameOf = (c) => {
+    const n = c?.PersonName;
+    return (typeof n === "string" ? n : n?.content || "").replace(/\s+/g, " ").trim();
+  };
+  const roles = (c) => (Array.isArray(c?.ContributorRole) ? c.ContributorRole : [c?.ContributorRole]);
+  const primary = list.find((c) => roles(c).includes("A01") && nameOf(c)) || list.find((c) => nameOf(c));
+  if (primary) return nameOf(primary);
+  // summary.author は「著者名／著」形式。主要な著者だけ取る
+  return String(item?.summary?.author || "").split(/[／/]/)[0].trim();
+}
+function openBdPages(item) {
+  const extents = item?.onix?.DescriptiveDetail?.Extent || [];
+  const list = Array.isArray(extents) ? extents : [extents];
+  const main = list.find((e) => e?.ExtentType === "00") || list[0];
+  const pages = Number(main?.ExtentValue);
+  return Number.isFinite(pages) && pages > 0 ? pages : null;
+}
+async function lookupIsbn() {
+  const isbn = normalizeIsbn(els.bookIsbn.value);
+  if (!isbn) { els.isbnStatus.textContent = "ISBNを確認してください"; return; }
+  els.isbnStatus.textContent = "取得中…";
+  els.isbnLookup.disabled = true;
+  try {
+    const controller = new AbortController();
+    const timerId = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(`https://api.openbd.jp/v1/get?isbn=${isbn}`, { signal: controller.signal });
+    clearTimeout(timerId);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const item = Array.isArray(data) ? data[0] : null;
+    if (!item?.summary?.title) {
+      els.isbnStatus.textContent = "見つかりませんでした。手入力してください";
+      return;
+    }
+    const volume = String(item.summary.volume || "").trim();
+    els.bookTitle.value = volume && !item.summary.title.endsWith(volume)
+      ? `${item.summary.title} ${volume}` : item.summary.title;
+    const author = openBdAuthor(item);
+    if (author) els.bookAuthor.value = author;
+    const pages = openBdPages(item);
+    els.bookTotalPages.value = pages || "";
+    els.isbnStatus.textContent = "入力しました";
+  } catch {
+    els.isbnStatus.textContent = "取得できませんでした。手入力してください";
+  } finally {
+    els.isbnLookup.disabled = false;
+  }
+}
+els.isbnLookup.addEventListener("click", lookupIsbn);
+els.bookIsbn.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); lookupIsbn(); }
+});
 function syncFinishedUnknownVisibility() {
   const show = els.bookStatus.value === "finished";
   els.bookFinishedUnknownLabel.hidden = !show;
@@ -329,6 +400,7 @@ els.bookForm.addEventListener("submit", (e) => {
     createdAt: todayKey(),
   });
   els.bookForm.reset();
+  els.isbnStatus.textContent = "";
   els.bookStatus.value = "want";
   syncFinishedUnknownVisibility();
   save(); render();

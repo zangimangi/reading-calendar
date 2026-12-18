@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=68">
+  <link rel="stylesheet" href="style.css?v=69">
 </head>
 <body>
   <main class="wrap">
@@ -185,6 +185,11 @@
         </div>
       </div>
       <form id="bookForm" class="book-form">
+        <div class="isbn-row">
+          <input id="bookIsbn" type="text" inputmode="numeric" autocomplete="off" placeholder="ISBNで自動入力（任意）" aria-label="ISBN">
+          <button id="isbnLookup" type="button">自動入力</button>
+          <span id="isbnStatus" class="isbn-status" role="status" aria-live="polite"></span>
+        </div>
         <input id="bookTitle" type="text" placeholder="本のタイトル" required>
         <input id="bookAuthor" type="text" placeholder="著者（任意）">
         <input id="bookTotalPages" type="number" min="1" placeholder="総ページ数">
@@ -480,6 +485,6 @@
       </form>
     </div>
   </div>
-  <script src="app.js?v=68"></script>
+  <script src="app.js?v=69"></script>
 </body>
 </html>
