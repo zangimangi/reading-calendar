@@ -354,6 +354,105 @@ section[data-panel]:not([hidden]){animation:objectIn .38s cubic-bezier(.22,1,.36
 .spine-empty{color:#cdbd9c;font-size:14px;padding:26px 8px;text-align:center;font-family:var(--serif);letter-spacing:.03em}
 
 /* ============================================================
+   本のデザインテーマ（背表紙・編集ポップアップ表紙に共通）
+   ============================================================ */
+/* 洋館の書斎：革の粒感と金箔。文字は金箔風に暗い影で浮かせる */
+.spine-theme-mansion .spine-title{text-shadow:0 1px 2px rgba(0,0,0,.75)}
+.spine-theme-mansion.pattern-0{--pat:
+  linear-gradient(180deg,transparent 11px,var(--sa) 11px 12.5px,transparent 12.5px 15px,var(--sa) 15px 16px,transparent 16px calc(100% - 16px),var(--sa) calc(100% - 16px) calc(100% - 15px),transparent calc(100% - 15px) calc(100% - 12.5px),var(--sa) calc(100% - 12.5px) calc(100% - 11px),transparent calc(100% - 11px)),
+  radial-gradient(130% 55% at 28% 18%,rgba(255,255,255,.10),transparent 60%),
+  radial-gradient(110% 50% at 75% 82%,rgba(0,0,0,.30),transparent 62%)}
+.spine-theme-mansion.pattern-7 .spine-title{
+  background:linear-gradient(180deg,#efe0ba,#d9c491);color:#4a3517;border-color:var(--sa);
+  box-shadow:inset 0 0 0 2px rgba(255,250,230,.55),inset 0 0 12px rgba(150,115,60,.4),0 1px 3px rgba(0,0,0,.5);
+}
+/* 和装古書：和紙の繊維と題箋。角は控えめに */
+.spine.spine-theme-waso{border-radius:3px 3px 2px 2px;letter-spacing:.1em}
+.spine-theme-waso .spine-title{text-shadow:0 1px 1px rgba(0,0,0,.28)}
+.spine-theme-waso.pattern-0{--pat:
+  linear-gradient(180deg,transparent 11px,var(--sa) 11px 12px,transparent 12px calc(100% - 12px),var(--sa) calc(100% - 12px) calc(100% - 11px),transparent calc(100% - 11px)),
+  repeating-linear-gradient(87deg,rgba(255,255,255,.10) 0 1px,transparent 1px 5px),
+  repeating-linear-gradient(3deg,rgba(0,0,0,.06) 0 1px,transparent 1px 6px)}
+.spine-theme-waso.pattern-3{--pat:
+  linear-gradient(180deg,transparent 12px,var(--sa) 12px 13px,transparent 13px calc(100% - 13px),var(--sa) calc(100% - 13px) calc(100% - 12px),transparent calc(100% - 12px)),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 4px,transparent 4px 10px,rgba(0,0,0,.10) 10px 11px,transparent 11px 17px)}
+.spine-theme-waso.pattern-7 .spine-title{
+  background:linear-gradient(180deg,#f8f1de,#ece0c4);color:#38302a;border:1px solid rgba(90,74,52,.65);
+  box-shadow:inset 0 0 10px rgba(150,125,80,.28),0 1px 2px rgba(0,0,0,.35);
+}
+/* モダンミニマル：単色フラット＋細い罫。質感レイヤーを外す */
+.spine.spine-theme-minimal{
+  border-radius:3px;font-family:var(--sans);font-weight:500;letter-spacing:.14em;
+  background-image:linear-gradient(90deg,rgba(0,0,0,.16),transparent 22%,transparent 82%,rgba(0,0,0,.14)),var(--pat,linear-gradient(transparent,transparent));
+  box-shadow:2px 0 4px rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.4);
+}
+.spine.spine-theme-minimal::before{display:none}
+.spine-theme-minimal .spine-title{text-shadow:none}
+.spine-theme-minimal.pattern-0{--pat:
+  linear-gradient(180deg,transparent 13px,var(--sa) 13px 14px,transparent 14px calc(100% - 14px),var(--sa) calc(100% - 14px) calc(100% - 13px),transparent calc(100% - 13px))}
+.spine-theme-minimal.pattern-3{--pat:
+  linear-gradient(180deg,transparent 22px,var(--sa) 22px 23px,transparent 23px calc(100% - 23px),var(--sa) calc(100% - 23px) calc(100% - 22px),transparent calc(100% - 22px))}
+.spine-theme-minimal.pattern-6{--pat:
+  linear-gradient(180deg,transparent 0 10%,var(--sa) 10% calc(10% + 2px),transparent calc(10% + 2px) calc(90% - 2px),var(--sa) calc(90% - 2px) 90%,transparent 90%)}
+.book-edit-card.spine-theme-minimal{
+  background-image:
+    linear-gradient(90deg,var(--sd,#999) 0 22px,rgba(255,255,255,.25) 22px 23px,rgba(0,0,0,.28) 23px 25px,transparent 34px),
+    var(--pat,linear-gradient(transparent,transparent)),
+    linear-gradient(105deg,var(--sl,#eee),var(--sb,#ccc) 34%,var(--sb,#ccc));
+  background-size:auto,auto,auto;
+}
+.book-edit-card.spine-theme-minimal::before{border:1px solid var(--sa,#999);box-shadow:none;opacity:.75}
+.book-edit-card.spine-theme-minimal .cover-title,
+.book-edit-card.spine-theme-minimal .book-edit-form label{text-shadow:none}
+/* 魔法書：金細工の格子・箔ドット・宝石 */
+.spine-theme-magic .spine-title{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 7px rgba(201,169,97,.35)}
+.spine-theme-magic.pattern-4{--pat:
+  repeating-linear-gradient(45deg,rgba(216,180,106,.55) 0 1.2px,transparent 1.2px 11px),
+  repeating-linear-gradient(-45deg,rgba(216,180,106,.38) 0 1.2px,transparent 1.2px 11px)}
+.spine-theme-magic.pattern-5{--pat:
+  radial-gradient(circle,var(--sa) 1.7px,transparent 2.4px),
+  radial-gradient(circle,rgba(240,220,176,.75) 1.1px,transparent 1.8px)}
+.spine-theme-magic.pattern-1{--pat:
+  radial-gradient(circle at 50% 9%,#f3d9e2 0 1.6px,#c24363 2.6px,#6e2434 4.2px,rgba(201,169,97,.9) 4.8px,transparent 6px),
+  linear-gradient(180deg,transparent 0 14%,rgba(0,0,0,.42) 14% 16.5%,rgba(216,180,106,.5) 16.5% 17.3%,transparent 17.3% 34%,rgba(0,0,0,.42) 34% 36.5%,rgba(216,180,106,.5) 36.5% 37.3%,transparent 37.3% 54%,rgba(0,0,0,.42) 54% 56.5%,rgba(216,180,106,.5) 56.5% 57.3%,transparent 57.3% 74%,rgba(0,0,0,.42) 74% 76.5%,rgba(216,180,106,.5) 76.5% 77.3%,transparent 77.3%),
+  radial-gradient(130% 55% at 28% 18%,rgba(255,255,255,.10),transparent 60%)}
+.spine-theme-magic.pattern-7 .spine-title{
+  background:linear-gradient(180deg,rgba(20,14,34,.88),rgba(34,22,52,.88));color:#ecd9a8;border:1px solid var(--sa);
+  box-shadow:inset 0 0 0 2px rgba(216,180,106,.28),inset 0 0 12px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.6);
+  text-shadow:0 1px 2px rgba(0,0,0,.8);
+}
+/* 暗い表紙（洋館・魔法書）の編集ポップアップは文字影を暗くする */
+.book-edit-card.spine-theme-mansion .cover-title,
+.book-edit-card.spine-theme-magic .cover-title,
+.book-edit-card.spine-theme-mansion .book-edit-form label,
+.book-edit-card.spine-theme-magic .book-edit-form label{text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.book-edit-card.spine-theme-mansion::before,
+.book-edit-card.spine-theme-magic::before{opacity:.85}
+
+/* 設定：本のデザイン選択 */
+.design-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px;margin:4px 0 18px}
+.design-option{
+  display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px 8px 10px;cursor:pointer;
+  background:linear-gradient(180deg,#f6efdb,#e9dcbd);border:1px solid #b39b6e;border-radius:10px;
+  box-shadow:0 2px 6px rgba(60,40,15,.22);transition:transform .18s,box-shadow .18s;font-family:var(--sans);
+}
+.design-option:hover{transform:translateY(-1px)}
+.design-option.active{outline:2px solid var(--brass);outline-offset:1px;box-shadow:0 0 0 1px rgba(180,154,104,.5),0 6px 16px rgba(60,40,15,.35)}
+.design-option.active .design-name{font-weight:700}
+.design-preview{
+  display:flex;align-items:flex-end;gap:3px;height:84px;padding:8px 10px 7px;border-radius:5px;
+  background:
+    radial-gradient(92% 72% at 50% 0%,rgba(255,205,140,.16),transparent 65%),
+    linear-gradient(180deg,rgba(0,0,0,.5),rgba(24,15,9,.3) 55%,rgba(0,0,0,.45)),
+    linear-gradient(180deg,rgba(255,228,190,.5) 0 2px,#6f4f32 2px 5px,#3a291c 42%,#241811);
+  background-size:auto,auto,100% 12px;background-position:0 0,0 0,0 100%;background-repeat:no-repeat;
+  box-shadow:inset 0 10px 14px -8px rgba(0,0,0,.85),inset 10px 0 12px -8px rgba(0,0,0,.7),inset -10px 0 12px -8px rgba(0,0,0,.7);
+}
+.design-preview .spine{cursor:default;pointer-events:none;padding:7px 2px 6px;transition:none}
+.design-preview .spine:hover{transform:none}
+.design-name{font-size:13px;color:var(--text);letter-spacing:.04em}
+
+/* ============================================================
    ドラフト：執筆机（対戦カード＝原稿用紙の紙片）
    ============================================================ */
 .writing-desk{

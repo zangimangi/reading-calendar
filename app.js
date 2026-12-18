@@ -23,6 +23,7 @@ const els = {
   annualGoalInput: $("annualGoalInput"), annualGoalYearLabel: $("annualGoalYearLabel"), annualGoalText: $("annualGoalText"),
   goalRingFill: $("goalRingFill"), goalRingText: $("goalRingText"),
   themeBtns: [...document.querySelectorAll("[data-theme]")],
+  bookDesignBtns: $("bookDesignBtns"),
   sessionModal: $("sessionModal"), sessionSummary: $("sessionSummary"),
   sessionForm: $("sessionForm"), sessionPages: $("sessionPages"),
   sessionBookSelect: $("sessionBookSelect"), sessionSkip: $("sessionSkip"), sessionFinish: $("sessionFinish"),
@@ -35,7 +36,7 @@ const els = {
 Object.keys(els).forEach((k) => { if (els[k] == null) els[k] = document.createElement("div"); });
 
 function defaultState() {
-  return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "dark", sound: true, annualGoal: 12, draftHistory: [] };
+  return { books: [], sessions: [], focusMinutes: 25, breakMinutes: 5, theme: "dark", sound: true, annualGoal: 12, draftHistory: [], bookDesign: "colorful" };
 }
 function loadState() {
   const rawText = localStorage.getItem(SAVE_KEY);
@@ -351,7 +352,7 @@ function openBookEdit(book) {
   els.editFinishedUnknown.checked = !!book.finishedUnknown;
   // ポップアップを棚から取り出した1冊の本にする（背表紙と同じ色・模様を引き継ぐ）
   const look = spineLook(book);
-  els.bookEditCard.className = `fav-popup-card book-edit-card pattern-${look.pattern}`;
+  els.bookEditCard.className = `fav-popup-card book-edit-card spine-theme-${look.theme} pattern-${look.pattern}`;
   applySpineVars(els.bookEditCard, look.color);
   els.bookEditCard.style.backgroundColor = look.color.bg;
   els.bookEditCard.style.color = look.color.fg;
@@ -430,41 +431,117 @@ function fillBookSelects() {
 
 
 // 背表紙の見た目：本ごとに色と模様が決定的に決まる（同じ本は常に同じ装丁）
-// 色は彩度を強めたパステルカラーを中心に、暗い書棚背景で映える明るさにする。文字は濃色で読めるようにする
-const SPINE_PALETTE = [
-  { bg: "#f9a1b3", fg: "#5a2e3a", accent: "#c54366", dark: "#e57891", light: "#fbc6d0" }, // 淡ピンク
-  { bg: "#9be8bd", fg: "#274a38", accent: "#3f9061", dark: "#71cd98", light: "#c4f5d6" }, // ミント
-  { bg: "#bba3f3", fg: "#40325e", accent: "#6c52bc", dark: "#9477df", light: "#d8c8fb" }, // ラベンダー
-  { bg: "#93cef8", fg: "#2c465e", accent: "#447fb8", dark: "#66afe7", light: "#c6e6fb" }, // 空色
-  { bg: "#f8bd93", fg: "#5e3a24", accent: "#d3702d", dark: "#f49958", light: "#fbd9be" }, // 桃色
-  { bg: "#f8de93", fg: "#57451e", accent: "#b48619", dark: "#ecc058", light: "#faebb8" }, // クリーム
-  { bg: "#bcd897", fg: "#3d4a2c", accent: "#6e8b44", dark: "#98be6b", light: "#dbeebd" }, // セージ
-  { bg: "#f7e187", fg: "#5a4a16", accent: "#bd9a11", dark: "#f3d049", light: "#faecb0" }, // 淡い黄色
-  { bg: "#fab1c6", fg: "#63303f", accent: "#ce5275", dark: "#f488a4", light: "#fcd2dc" }, // 桜色
-  { bg: "#93e6e0", fg: "#274a4a", accent: "#3f908a", dark: "#68cfc7", light: "#c4f5f1" }, // 水色ミント
-  { bg: "#a0b1f1", fg: "#323e63", accent: "#5269bc", dark: "#758fdf", light: "#c9d5fb" }, // 藤色
-  { bg: "#f8ca91", fg: "#63431f", accent: "#d18829", dark: "#f5af5e", light: "#fbe1bb" }, // アプリコット
-  { bg: "#f890a6", fg: "#5e2f3a", accent: "#c24363", dark: "#e76a86", light: "#fbc3cf" }, // ローズ
-  { bg: "#c4f285", fg: "#3f5226", accent: "#77a23a", dark: "#a0d75c", light: "#e0fab6" }, // 若草
-  { bg: "#8fa5f8", fg: "#303c66", accent: "#475fc2", dark: "#6681e7", light: "#c5cffb" }, // ペリウィンクル
-  { bg: "#dba2ed", fg: "#4e3060", accent: "#9652ba", dark: "#bc79d9", light: "#eccbf8" }, // ライラック
-  { bg: "#f5c098", fg: "#5c4030", accent: "#b37247", dark: "#e09f70", light: "#fbddc2" }, // ベージュピンク
-  { bg: "#f8a58a", fg: "#63382c", accent: "#cc5f42", dark: "#f07c59", light: "#fbcebe" }, // サーモン
-];
-const SPINE_PATTERNS = 8; // 布織り／革粒／マーブル／ストライプ／ダイヤ格子／箔ドット／金箔帯／題箋
+// デザインテーマは設定で切り替え可能。テーマごとにパレットと模様の割り当て（patternMap）が変わる
+const SPINE_THEMES = {
+  // デフォルト（カラフル）：彩度を強めたパステルカラー中心。文字は濃色
+  colorful: {
+    label: "デフォルト",
+    palette: [
+      { bg: "#f9a1b3", fg: "#5a2e3a", accent: "#c54366", dark: "#e57891", light: "#fbc6d0" }, // 淡ピンク
+      { bg: "#9be8bd", fg: "#274a38", accent: "#3f9061", dark: "#71cd98", light: "#c4f5d6" }, // ミント
+      { bg: "#bba3f3", fg: "#40325e", accent: "#6c52bc", dark: "#9477df", light: "#d8c8fb" }, // ラベンダー
+      { bg: "#93cef8", fg: "#2c465e", accent: "#447fb8", dark: "#66afe7", light: "#c6e6fb" }, // 空色
+      { bg: "#f8bd93", fg: "#5e3a24", accent: "#d3702d", dark: "#f49958", light: "#fbd9be" }, // 桃色
+      { bg: "#f8de93", fg: "#57451e", accent: "#b48619", dark: "#ecc058", light: "#faebb8" }, // クリーム
+      { bg: "#bcd897", fg: "#3d4a2c", accent: "#6e8b44", dark: "#98be6b", light: "#dbeebd" }, // セージ
+      { bg: "#f7e187", fg: "#5a4a16", accent: "#bd9a11", dark: "#f3d049", light: "#faecb0" }, // 淡い黄色
+      { bg: "#fab1c6", fg: "#63303f", accent: "#ce5275", dark: "#f488a4", light: "#fcd2dc" }, // 桜色
+      { bg: "#93e6e0", fg: "#274a4a", accent: "#3f908a", dark: "#68cfc7", light: "#c4f5f1" }, // 水色ミント
+      { bg: "#a0b1f1", fg: "#323e63", accent: "#5269bc", dark: "#758fdf", light: "#c9d5fb" }, // 藤色
+      { bg: "#f8ca91", fg: "#63431f", accent: "#d18829", dark: "#f5af5e", light: "#fbe1bb" }, // アプリコット
+      { bg: "#f890a6", fg: "#5e2f3a", accent: "#c24363", dark: "#e76a86", light: "#fbc3cf" }, // ローズ
+      { bg: "#c4f285", fg: "#3f5226", accent: "#77a23a", dark: "#a0d75c", light: "#e0fab6" }, // 若草
+      { bg: "#8fa5f8", fg: "#303c66", accent: "#475fc2", dark: "#6681e7", light: "#c5cffb" }, // ペリウィンクル
+      { bg: "#dba2ed", fg: "#4e3060", accent: "#9652ba", dark: "#bc79d9", light: "#eccbf8" }, // ライラック
+      { bg: "#f5c098", fg: "#5c4030", accent: "#b37247", dark: "#e09f70", light: "#fbddc2" }, // ベージュピンク
+      { bg: "#f8a58a", fg: "#63382c", accent: "#cc5f42", dark: "#f07c59", light: "#fbcebe" }, // サーモン
+    ],
+    patternMap: [0, 1, 2, 3, 4, 5, 6, 7], // 布織り／革粒／マーブル／ストライプ／ダイヤ格子／箔ドット／金箔帯／題箋
+  },
+  // 洋館の書斎：深い革装丁に金箔。文字は金箔風の明るい色
+  mansion: {
+    label: "洋館の書斎",
+    palette: [
+      { bg: "#23483c", fg: "#e8d9ae", accent: "#c9a961", dark: "#16302a", light: "#356655" }, // 深緑
+      { bg: "#5a2a33", fg: "#ecd9b0", accent: "#c9a961", dark: "#3d1c23", light: "#77404c" }, // バーガンディ
+      { bg: "#26354f", fg: "#e3d5ae", accent: "#c0a15e", dark: "#182338", light: "#3a4f73" }, // 紺
+      { bg: "#54382a", fg: "#ecd9ae", accent: "#cda863", dark: "#38241a", light: "#73503a" }, // 茶
+      { bg: "#33261e", fg: "#e6d3a8", accent: "#bfa05f", dark: "#201712", light: "#4c3a2e" }, // 黒褐色
+      { bg: "#6b2230", fg: "#f0dcb2", accent: "#d0aa5e", dark: "#471620", light: "#8a3547" }, // 深紅
+      { bg: "#454a2c", fg: "#e9dcb2", accent: "#c6a75e", dark: "#2e321d", light: "#5f6540" }, // オリーブ
+      { bg: "#3c2f4f", fg: "#e6d6ae", accent: "#c6a45e", dark: "#271e36", light: "#54426d" }, // 紫紺
+      { bg: "#6b4429", fg: "#f0dfb4", accent: "#d3ae64", dark: "#472c1a", light: "#8a5c39" }, // 濃茶
+      { bg: "#1f4442", fg: "#e5d8ae", accent: "#c3a35e", dark: "#132c2b", light: "#30605d" }, // 青緑
+    ],
+    patternMap: [1, 6, 0, 1, 7, 6, 1, 0], // 隆起バンド／金箔帯／箔押し罫／題箋
+  },
+  // 和装古書：和紙と天然染料の渋い色、題箋中心。文字は墨色（濃い地では生成り）
+  waso: {
+    label: "和装古書",
+    palette: [
+      { bg: "#e8dcc0", fg: "#3d3226", accent: "#8a6d4a", dark: "#cdbb94", light: "#f5eedd" }, // 生成り
+      { bg: "#33506e", fg: "#ece0c4", accent: "#a8b8c4", dark: "#22364c", light: "#4a6b8c" }, // 藍
+      { bg: "#9a5a38", fg: "#f3e6cc", accent: "#d8b184", dark: "#71401f", light: "#ba7a52" }, // 柿渋
+      { bg: "#7d8f5a", fg: "#f2ecd4", accent: "#c9d1a4", dark: "#5a6a3e", light: "#9cad7c" }, // 抹茶
+      { bg: "#8d9299", fg: "#2f3338", accent: "#5d646c", dark: "#6a7076", light: "#aeb4ba" }, // 鼠
+      { bg: "#b0503c", fg: "#f6e8d2", accent: "#e0aa8a", dark: "#843a2a", light: "#c6715c" }, // 朱
+      { bg: "#8a7fa8", fg: "#f0eaf2", accent: "#c4bcd6", dark: "#655c82", light: "#a89cc0" }, // 藤
+      { bg: "#c2a24d", fg: "#463a1e", accent: "#8a6d2c", dark: "#9a7f36", light: "#d8be78" }, // 辛子
+      { bg: "#6f9a9e", fg: "#eef2e4", accent: "#bcd2cc", dark: "#4e7478", light: "#92b8ba" }, // 浅葱
+      { bg: "#3c3a38", fg: "#e8e0cc", accent: "#9a9284", dark: "#272625", light: "#575450" }, // 墨
+    ],
+    patternMap: [7, 7, 0, 7, 3, 7, 6, 7], // 題箋中心
+  },
+  // モダンミニマル：単色フラット＋細い罫。余白の多い現代的な背表紙
+  minimal: {
+    label: "モダンミニマル",
+    palette: [
+      { bg: "#f2efe9", fg: "#3a3a38", accent: "#b9b4a8", dark: "#ddd8cc", light: "#faf8f3" }, // 白
+      { bg: "#2b2b2e", fg: "#e8e6e0", accent: "#6a6a70", dark: "#1c1c1f", light: "#44444a" }, // 黒
+      { bg: "#9aa0a3", fg: "#2e3234", accent: "#6e7478", dark: "#7a8085", light: "#bcc0c2" }, // グレー
+      { bg: "#d8c9ae", fg: "#4a3f2e", accent: "#a8946e", dark: "#bfae8e", light: "#e9dfca" }, // ベージュ
+      { bg: "#c06b4d", fg: "#f6ece2", accent: "#e0a184", dark: "#9a5238", light: "#d38c6e" }, // テラコッタ
+      { bg: "#9db29a", fg: "#33402f", accent: "#71856c", dark: "#7e947c", light: "#bfcdbb" }, // セージ
+      { bg: "#6d8299", fg: "#eef2f4", accent: "#a4b6c4", dark: "#52687e", light: "#8fa5b8" }, // スレートブルー
+      { bg: "#d3a94e", fg: "#4a3a16", accent: "#a8842f", dark: "#b18c36", light: "#e5c47c" }, // マスタード
+    ],
+    patternMap: [0, 3, 6, 0, 3, 6, 0, 3], // 細い罫の位置違いのみ
+  },
+  // 魔法書：濃い地に金細工と宝石風の装飾。文字は金色系
+  magic: {
+    label: "魔法書",
+    palette: [
+      { bg: "#3a2456", fg: "#e9d8a8", accent: "#c9a961", dark: "#26173a", light: "#543a78" }, // 濃紫
+      { bg: "#1e1c26", fg: "#e6d6a4", accent: "#bfa05f", dark: "#12101a", light: "#343040" }, // 黒
+      { bg: "#5e1830", fg: "#f0dcb0", accent: "#d0aa5e", dark: "#3f0f20", light: "#7e2a46" }, // 深紅
+      { bg: "#1d2f5e", fg: "#e8dcb2", accent: "#c6a75e", dark: "#121f40", light: "#30487e" }, // 深青
+      { bg: "#14453c", fg: "#e8dcb0", accent: "#c9a961", dark: "#0c2e28", light: "#226357" }, // エメラルド
+      { bg: "#55204e", fg: "#eedcb4", accent: "#d3ae64", dark: "#381436", light: "#74356a" }, // 紫紅
+      { bg: "#1e3a2a", fg: "#e6d8aa", accent: "#bfa05f", dark: "#12261a", light: "#2f5440" }, // 闇緑
+      { bg: "#6e2434", fg: "#f2e0b4", accent: "#d8b46a", dark: "#4a1622", light: "#8f3a4c" }, // 臙脂
+    ],
+    patternMap: [5, 4, 2, 5, 1, 4, 5, 7], // 箔ドット／ダイヤ格子／マーブル／隆起バンド／題箋
+  },
+};
+function currentBookDesign() {
+  return SPINE_THEMES[state.bookDesign] ? state.bookDesign : "colorful";
+}
 function spineHash(title) {
   let hash = 0;
   for (const ch of title || "") hash = (hash * 31 + ch.codePointAt(0)) % 9973;
   return hash;
 }
 // 色と模様は別のハッシュ成分から取る（組み合わせの偏りを避ける）
-function spineLook(book) {
+function spineLook(book, themeKey) {
+  const theme = SPINE_THEMES[themeKey] ? themeKey : currentBookDesign();
+  const def = SPINE_THEMES[theme];
   const hash = spineHash(book.title);
   const hash2 = spineHash([...(book.title || "")].reverse().join("") + (book.author || ""));
   return {
     hash,
-    color: SPINE_PALETTE[hash % SPINE_PALETTE.length],
-    pattern: hash2 % SPINE_PATTERNS,
+    theme,
+    color: def.palette[hash % def.palette.length],
+    pattern: def.patternMap[hash2 % def.patternMap.length],
   };
 }
 function applySpineVars(el, color) {
@@ -499,8 +576,8 @@ function spineLayout(book) {
 function spineWidth(book) {
   return spineLayout(book).width;
 }
-function styleSpine(el, book) {
-  const look = spineLook(book);
+function styleSpine(el, book, themeKey) {
+  const look = spineLook(book, themeKey);
   const layout = spineLayout(book);
   el.style.width = `${layout.width}px`;
   el.style.height = `${layout.height}px`;
@@ -508,7 +585,8 @@ function styleSpine(el, book) {
   applySpineVars(el, look.color);
   el.style.backgroundColor = look.color.bg;
   el.style.color = look.color.fg;
-  el.classList.add(`pattern-${look.pattern}`);
+  el.classList.add(`spine-theme-${look.theme}`, `pattern-${look.pattern}`);
+  return look;
 }
 
 // ---------- 本棚ビジュアル（背表紙・全冊表示） ----------
@@ -992,6 +1070,52 @@ els.statsNext.addEventListener("click", () => {
 els.themeBtns.forEach((btn) => btn.addEventListener("click", () => {
   state.theme = btn.dataset.theme; save(); render();
 }));
+// 本のデザイン選択（背表紙数冊のミニプレビュー付き）
+const DESIGN_PREVIEW_BOOKS = [
+  { title: "こころ", author: "夏目漱石" },
+  { title: "雪国", author: "川端康成" },
+  { title: "羅生門", author: "芥川龍之介" },
+  { title: "草枕", author: "夏目漱石" },
+  { title: "破戒", author: "島崎藤村" },
+];
+function renderBookDesignOptions() {
+  const current = currentBookDesign();
+  els.bookDesignBtns.innerHTML = "";
+  Object.entries(SPINE_THEMES).forEach(([key, def]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `design-option${key === current ? " active" : ""}`;
+    btn.dataset.bookDesign = key;
+    btn.setAttribute("aria-pressed", key === current ? "true" : "false");
+    const preview = document.createElement("span");
+    preview.className = "design-preview";
+    preview.setAttribute("aria-hidden", "true");
+    DESIGN_PREVIEW_BOOKS.forEach((sample) => {
+      const mini = document.createElement("span");
+      mini.className = "spine";
+      const look = styleSpine(mini, sample, key);
+      mini.style.width = "21px";
+      mini.style.height = `${60 + (look.hash % 3) * 5}px`;
+      mini.style.fontSize = "9px";
+      const titleEl = document.createElement("span");
+      titleEl.className = "spine-title";
+      titleEl.textContent = sample.title;
+      mini.appendChild(titleEl);
+      preview.appendChild(mini);
+    });
+    const name = document.createElement("span");
+    name.className = "design-name";
+    name.textContent = def.label;
+    btn.append(preview, name);
+    els.bookDesignBtns.appendChild(btn);
+  });
+}
+els.bookDesignBtns.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-book-design]");
+  if (!btn || !SPINE_THEMES[btn.dataset.bookDesign]) return;
+  state.bookDesign = btn.dataset.bookDesign;
+  save(); render();
+});
 els.soundToggle.addEventListener("change", () => {
   state.sound = els.soundToggle.checked; save();
 });
@@ -1029,6 +1153,7 @@ function render() {
   els.totalMinutes.textContent = state.sessions.reduce((a, s) => a + (s.minutes || 0), 0);
 
   els.themeBtns.forEach((b) => b.classList.toggle("active", b.dataset.theme === (state.theme === "light" ? "light" : "dark")));
+  renderBookDesignOptions();
   els.soundToggle.checked = state.sound !== false;
   const wantBooks = state.books.filter((b) => b.status === "want");
   renderDraftHistory();
