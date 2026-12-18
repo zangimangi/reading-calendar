@@ -325,25 +325,68 @@ function normalizeIsbn(raw) {
   }
   return null;
 }
+// openBDの著者名は「夏目, 漱石, 1867-1916」「新海,誠,1973-」等の生形式で来るため整形する
+function cleanAuthorName(raw) {
+  let s = String(raw || "").split(/[／/]/)[0].trim(); // 「著者名／著」形式の役割部分を除去
+  s = s.replace(/[（(]\s*\d{4}\s*[-–—~〜]\s*\d{0,4}\s*[）)]/g, "").trim();
+  const parts = s.split(/[,、]/).map((p) => p.trim()).filter(Boolean)
+    .filter((p) => !/^\d{4}\s*[-–—~〜]?\s*\d{0,4}$/.test(p)); // 生没年の断片を除去
+  if (!parts.length) return "";
+  let name;
+  if (parts.length >= 2 && /[぀-ヿ一-鿿]/.test(parts.join(""))) {
+    name = parts.join(""); // 日本語名は「姓, 名」→「姓名」
+  } else if (parts.length >= 2) {
+    name = [parts[1], parts[0], ...parts.slice(2)].join(" "); // 欧文名は「Smith, John」→「John Smith」
+  } else {
+    name = parts[0];
+  }
+  name = name.replace(/\s*\d{4}\s*[-–—~〜]\s*\d{0,4}\s*$/, "").trim(); // 末尾に残った生没年
+  // 日本語名の中の空白（全角含む）は詰める。「小倉　義光」→「小倉義光」
+  if (/[぀-ヿ一-鿿]/.test(name)) name = name.replace(/[\s　]+/g, "");
+  return name;
+}
 function openBdAuthor(item) {
   const contributors = item?.onix?.DescriptiveDetail?.Contributor || [];
   const list = Array.isArray(contributors) ? contributors : [contributors];
   const nameOf = (c) => {
     const n = c?.PersonName;
-    return (typeof n === "string" ? n : n?.content || "").replace(/\s+/g, " ").trim();
+    return cleanAuthorName(typeof n === "string" ? n : n?.content || "");
   };
   const roles = (c) => (Array.isArray(c?.ContributorRole) ? c.ContributorRole : [c?.ContributorRole]);
   const primary = list.find((c) => roles(c).includes("A01") && nameOf(c)) || list.find((c) => nameOf(c));
   if (primary) return nameOf(primary);
-  // summary.author は「著者名／著」形式。主要な著者だけ取る
-  return String(item?.summary?.author || "").split(/[／/]/)[0].trim();
+  return cleanAuthorName(item?.summary?.author || "");
 }
 function openBdPages(item) {
-  const extents = item?.onix?.DescriptiveDetail?.Extent || [];
-  const list = Array.isArray(extents) ? extents : [extents];
-  const main = list.find((e) => e?.ExtentType === "00") || list[0];
-  const pages = Number(main?.ExtentValue);
-  return Number.isFinite(pages) && pages > 0 ? pages : null;
+  const detail = item?.onix?.DescriptiveDetail || {};
+  const extents = detail.Extent || [];
+  const list = (Array.isArray(extents) ? extents : [extents]).filter(Boolean);
+  const valueOf = (e) => {
+    const m = String(e?.ExtentValue ?? "").match(/\d+/);
+    const n = m ? Number(m[0]) : NaN;
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  // JPRO-onixではページ数はExtentType「11」・ExtentUnit「03」（ページ）で入ることが多い
+  const ranked = [
+    list.find((e) => e.ExtentType === "11" && e.ExtentUnit === "03"),
+    list.find((e) => e.ExtentType === "00"),
+    list.find((e) => e.ExtentType === "11"),
+    list.find((e) => e.ExtentUnit === "03"),
+    list[0],
+  ];
+  for (const e of ranked) {
+    const pages = e && valueOf(e);
+    if (pages) return pages;
+  }
+  // Extentがないレコード向けの予備: Collation文字列（例「320p ; 19cm」）や数値フィールド
+  const collation = String(detail.Collation || item?.onix?.Collation || "");
+  const cm = collation.match(/(\d+)\s*(?:p\b|ページ)/i);
+  if (cm) return Number(cm[1]);
+  for (const v of [item?.summary?.pages, item?.summary?.pageCount, item?.hanmoto?.pages]) {
+    const n = Number(v);
+    if (Number.isFinite(n) && n > 0) return n;
+  }
+  return null; // openBD側にページ数がないレコードもある。その場合は手入力
 }
 async function lookupIsbn() {
   const isbn = normalizeIsbn(els.bookIsbn.value);
@@ -369,7 +412,7 @@ async function lookupIsbn() {
     if (author) els.bookAuthor.value = author;
     const pages = openBdPages(item);
     els.bookTotalPages.value = pages || "";
-    els.isbnStatus.textContent = "入力しました";
+    els.isbnStatus.textContent = pages ? "入力しました" : "入力しました（総ページ数は手入力してください）";
   } catch {
     els.isbnStatus.textContent = "取得できませんでした。手入力してください";
   } finally {
